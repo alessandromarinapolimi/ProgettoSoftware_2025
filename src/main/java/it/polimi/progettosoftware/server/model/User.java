@@ -1,0 +1,93 @@
+package it.polimi.progettosoftware.server.model;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class User {
+    private ArrayList<Lapillus> lapilli;
+    private String username;
+    private boolean turnToken;
+    private boolean isMaster;
+    private int score;
+
+    public User() {
+        score = 0;
+        lapilli = new ArrayList<>();
+        isMaster = false;
+    }
+
+    public User(String username) {
+        this();
+        this.username = username;
+    }
+
+    public ArrayList<Lapillus> getLapilli() {
+        return lapilli;
+    }
+    public void setLapilli(ArrayList<Lapillus> lapilli ) {
+        this. lapilli = lapilli;
+    }
+
+
+    public String getUsername() {
+        return username;
+    }
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void giveLapilli() {
+        this.lapilli = new ArrayList<>(3);
+    }
+
+    private int calculatePoints(int position) {
+        return switch (position) {
+            case 0 -> 7;
+            case 1 -> 8;
+            case 2 -> 3;
+            case 3 -> 2;
+            case 4 -> 1;
+            case 5 -> 0;
+            case 6 -> 5;
+            case 7 -> 6;
+            case 8 -> 4;
+            default -> throw new IllegalArgumentException("Invalid position: " + position);
+        };
+    }
+    public void placeLapillus(int position) {
+        int points = calculatePoints(position);
+        this.score += points;
+    }
+    public void moveLapillus(int newPosition, int oldPosition) {
+        int oldPoints = calculatePoints(oldPosition);
+        int newPoints = calculatePoints(newPosition);
+
+        this.score -= oldPoints;
+        this.score += newPoints;
+    }
+
+    public boolean getTurnToken() {
+        return turnToken;
+    }
+
+    public void setTurnToken(boolean tokenValue) {
+        this.turnToken = tokenValue;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public void setScore(int score) {
+        this.score = score;
+    }
+
+    public boolean isMaster() {
+        return this.isMaster;
+    }
+    public void setMaster(boolean isMaster) {
+         this.isMaster = isMaster;
+    }
+}

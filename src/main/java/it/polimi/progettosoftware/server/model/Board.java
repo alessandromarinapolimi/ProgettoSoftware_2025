@@ -1,0 +1,89 @@
+package it.polimi.progettosoftware.server.model;
+
+import com.google.gson.Gson;
+import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.io.Serializable;
+import java.nio.charset.Charset;
+import java.util.*;
+
+
+/**
+ * Represents the game board containing the player's lapilli.
+ */
+public class Board implements Serializable {
+
+    private ArrayList<Lapillus> lapilli;
+    private boolean[] availablePositions;
+
+    public Board() throws IOException {
+        this.availablePositions = new boolean[]{true, true, true, true, true, true, true, true, true};
+        this.lapilli = new ArrayList<>(9);
+    }
+
+    /**
+     * Converts a JSON string to a board object.
+     *
+     * @param json The JSON string to deserialize.
+     * @return The deserialized board object.
+     */
+    public static Board deserialize(String json) {
+        Gson gson = new Gson();
+        return gson.fromJson(json, Board.class);
+    }
+
+
+    public boolean[] getAvailablePositions() {
+        return this.availablePositions.clone();
+    }
+
+
+    public void updateNewAvailablePositions(int newPosition) {
+        this.availablePositions[newPosition] = false;
+    }
+    public void updateOldAvailablePositions(int oldPosition) {
+        this.availablePositions[oldPosition] = true;
+    }
+    public void placeLapillus(@NotNull Lapillus lapillus, int position) {
+        this.lapilli.set(position, lapillus);
+    }
+    public void moveLapillus(int newPosition, int oldPosition) {
+        Lapillus lapillus = this.lapilli.get(oldPosition);
+        this.lapilli.set(oldPosition, null);
+        this.lapilli.set(newPosition, lapillus);
+    }
+    public boolean hasPlayerWon(@NotNull User player) {
+        String username = player.getUsername();
+        int score = player.getScore();
+
+        return score == 21 ||
+                (score == 12 && Objects.equals(this.lapilli.get(8).getName(), username)) ||
+                this.isTrioAtIndex(username,0,6,7) ||
+                this.isTrio(username);
+    }
+    private boolean isTrioAtIndex(String username, int firstIndex,  int secondIndex,  int thirdIndex) {
+        return Objects.equals(this.lapilli.get(firstIndex).getName(), username) &&
+                Objects.equals(this.lapilli.get(secondIndex).getName(), username) &&
+                Objects.equals(this.lapilli.get(thirdIndex).getName(), username);
+    }
+    private boolean isTrio(String username) {
+        for (int i = 0; i < 6; i++) {
+            if (this.isTrioAtIndex(username, i, i+1, i+2)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+
+
+    public ArrayList<Lapillus> getLapilli() {
+        return lapilli;
+    }
+
+    public void setLapilli(ArrayList<Lapillus> lapilli) {
+        this.lapilli = lapilli;
+    }
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Button?>
+
+<VBox fx:controller="it.polimi.progettosoftware.client.view.GUI.StartScreenController"
+      xmlns:fx="http://javafx.com/fxml"
+      alignment="CENTER"
+      spacing="20"
+      styleClass="start-game-menu">
+
+    <Button text="Nuova Partita"
+            onAction="#onNewGameClicked"
+            styleClass="menu-button"/>
+
+    <Button text="Carica Partita"
+            onAction="#onLoadGameClicked"
+            styleClass="menu-button"/>
+</VBox>

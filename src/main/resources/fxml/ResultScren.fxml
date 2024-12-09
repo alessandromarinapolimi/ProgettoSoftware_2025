@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+
+<VBox fx:controller="it.polimi.progettosoftware.client.view.GUI.ResultScreenController"
+      xmlns:fx="http://javafx.com/fxml"
+      alignment="CENTER"
+      spacing="20"
+      styleClass="result-screen">
+
+    <Label fx:id="winnerLabel"
+           styleClass="winner-label"/>
+
+    <Label fx:id="loserLabel"
+           styleClass="loser-label"/>
+</VBox>
