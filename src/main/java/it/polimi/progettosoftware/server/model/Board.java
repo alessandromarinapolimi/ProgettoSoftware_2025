@@ -5,17 +5,19 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.nio.charset.Charset;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Objects;
+import java.util.stream.IntStream;
 
 
 /**
  * Represents the game board containing the player's lapilli.
  */
+@SuppressWarnings("SpellCheckingInspection")
 public class Board implements Serializable {
 
+    private final boolean[] availablePositions;
     private ArrayList<Lapillus> lapilli;
-    private boolean[] availablePositions;
 
     public Board() throws IOException {
         this.availablePositions = new boolean[]{true, true, true, true, true, true, true, true, true};
@@ -42,41 +44,49 @@ public class Board implements Serializable {
     public void updateNewAvailablePositions(int newPosition) {
         this.availablePositions[newPosition] = false;
     }
+
     public void updateOldAvailablePositions(int oldPosition) {
         this.availablePositions[oldPosition] = true;
     }
+
     public void placeLapillus(@NotNull Lapillus lapillus, int position) {
         this.lapilli.set(position, lapillus);
     }
+
     public void moveLapillus(int newPosition, int oldPosition) {
         Lapillus lapillus = this.lapilli.get(oldPosition);
         this.lapilli.set(oldPosition, null);
         this.lapilli.set(newPosition, lapillus);
     }
+
     public boolean hasPlayerWon(@NotNull User player) {
         String username = player.getUsername();
         int score = player.getScore();
 
         return score == 21 ||
                 (score == 12 && Objects.equals(this.lapilli.get(8).getName(), username)) ||
-                this.isTrioAtIndex(username,0,6,7) ||
+                this.isTrioAtIndex(username, 0, 6, 7) ||
                 this.isTrio(username);
     }
-    private boolean isTrioAtIndex(String username, int firstIndex,  int secondIndex,  int thirdIndex) {
+
+    private boolean isTrioAtIndex(String username, int firstIndex, int secondIndex, int thirdIndex) {
         return Objects.equals(this.lapilli.get(firstIndex).getName(), username) &&
                 Objects.equals(this.lapilli.get(secondIndex).getName(), username) &&
                 Objects.equals(this.lapilli.get(thirdIndex).getName(), username);
     }
+
+    //    private boolean isTrio(String username) {
+    //        for (int i = 0; i < 6; i++) {
+    //            if (this.isTrioAtIndex(username, i, i+1, i+2)) {
+    //                return true;
+    //            }
+    //        }
+    //        return false;
+    //    }
     private boolean isTrio(String username) {
-        for (int i = 0; i < 6; i++) {
-            if (this.isTrioAtIndex(username, i, i+1, i+2)) {
-                return true;
-            }
-        }
-        return false;
+        return IntStream.range(0, 6)
+                .anyMatch(i -> isTrioAtIndex(username, i, i + 1, i + 2));
     }
-
-
 
 
     public ArrayList<Lapillus> getLapilli() {

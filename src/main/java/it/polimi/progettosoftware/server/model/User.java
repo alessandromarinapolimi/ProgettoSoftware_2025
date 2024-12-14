@@ -1,10 +1,8 @@
 package it.polimi.progettosoftware.server.model;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.ArrayList;
-import java.util.List;
 
+@SuppressWarnings("SpellCheckingInspection")
 public class User {
     private ArrayList<Lapillus> lapilli;
     private String username;

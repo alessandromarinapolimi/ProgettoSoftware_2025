@@ -1,10 +1,10 @@
 package it.polimi.progettosoftware.server.model;
 
-import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
+@SuppressWarnings("SpellCheckingInspection")
 public class Lobby implements Serializable {
 
     private ArrayList<User> players;
@@ -31,7 +31,7 @@ public class Lobby implements Serializable {
         this.master = master;
     }
 
-    public void addPlayerToLobby(User player){
+    public void addPlayerToLobby(User player) {
         if (players.size() < 3) {
             if (players.isEmpty())
                 this.master = 0;
@@ -121,5 +121,9 @@ public class Lobby implements Serializable {
 
     public void setRanking(ArrayList<User> ranking) {
         this.ranking = ranking;
+    }
+
+    public int getNumOfPlayers() {
+        return players.size();
     }
 }

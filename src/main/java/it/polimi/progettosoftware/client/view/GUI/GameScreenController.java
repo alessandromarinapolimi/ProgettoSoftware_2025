@@ -1,28 +1,33 @@
 package it.polimi.progettosoftware.client.view.GUI;
 
-
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
+import javafx.stage.Stage;
 
-public class GameScreenController {
-    @FXML private AnchorPane rootPane;
-    @FXML private ImageView backgroundImage;
-    @FXML private Label player1Label;
-    @FXML private Label player2Label;
-    @FXML private Label centerTitleLabel;
+import java.io.IOException;
 
+public class GameScreenController extends GUIController {
+    @FXML
+    private ImageView backgroundImage;
+    @FXML
+    private Label player1Label;
+    @FXML
+    private Label player2Label;
+    @FXML
+    private Label centerTitleLabel;
 
+    @FXML
     public void initialize() {
-        // Configurazione iniziale del controller
-        setupBackgroundImage();
-        setupPlayerLabels();
-    }
-
-    private void setupBackgroundImage() {
         // Carica l'immagine di sfondo
-        // backgroundImage.setImage(new Image("path/to/background.jpg"));
+        backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
+        backgroundImage.setPreserveRatio(true);
+        backgroundImage.setFitWidth(800);
+
+        setupPlayerLabels();
     }
 
     private void setupPlayerLabels() {
@@ -32,6 +37,20 @@ public class GameScreenController {
 
     public void updateCenterTitle(String title) {
         centerTitleLabel.setText(title);
+    }
+
+    public void gameOver() {
+        try {
+            // Carica la schermata dei risultati
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/ResultScreen.fxml"));
+            Parent resultScene = loader.load();
+
+            // Ottieni lo stage corrente
+            Stage stage = (Stage) backgroundImage.getScene().getWindow();
+            stage.setScene(new Scene(resultScene));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public void showConfetti() {

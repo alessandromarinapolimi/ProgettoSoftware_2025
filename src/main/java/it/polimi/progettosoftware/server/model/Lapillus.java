@@ -2,6 +2,7 @@ package it.polimi.progettosoftware.server.model;
 
 import com.google.gson.Gson;
 
+@SuppressWarnings("SpellCheckingInspection")
 public class Lapillus {
     private int position;
     private String url;

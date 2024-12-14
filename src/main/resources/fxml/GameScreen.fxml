@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.control.Label?>
-
-<AnchorPane fx:controller="it.polimi.progettosoftware.client.view.GUI.GameScreenController"
-            xmlns:fx="http://javafx.com/fxml"
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="it.polimi.progettosoftware.client.view.GUI.GameScreenController"
             styleClass="main-game-background">
 
-    <ImageView fx:id="backgroundImage"  preserveRatio="true"/>
+    <ImageView fx:id="backgroundImage"
+               preserveRatio="true"
+               fitWidth="800"
+               fitHeight="600"/>
 
     <Label fx:id="player1Label"
            styleClass="player-label"

@@ -23,7 +23,8 @@ public class Launcher {
     private static boolean isValidIP(@NonNls final String ip) {
         return null != ip && Launcher.IP_PATTERN.matcher(ip.trim()).matches();
     }
-    private static boolean isPartialMatch( @NotNull String input, @NotNull String option) {    // Method to check for partial matches between the input string and the available option
+
+    private static boolean isPartialMatch(@NotNull String input, @NotNull String option) {    // Method to check for partial matches between the input string and the available option
         final String lowerCase = input.toLowerCase(Locale.ROOT);
         return lowerCase.contains(option.toLowerCase(Locale.ROOT)) || option.toLowerCase(Locale.ROOT).contains(lowerCase);
     }
@@ -51,7 +52,9 @@ public class Launcher {
             else
                 System.out.println("Invalid input. Please enter a valid mode.");
         } catch (final IOException | RuntimeException e) {
-            Server.launch();
+            //  Server.launch();
+
+            System.out.println(e);
         }
     }
 

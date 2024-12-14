@@ -1,0 +1,23 @@
+.blurred-background {
+    -fx-opacity: 0.5;
+}
+
+.start-game-overlay, .waiting-room-overlay, .result-overlay {
+    -fx-background-color: rgba(255, 255, 255, 0.8);
+    -fx-background-radius: 10px;
+    -fx-padding: 20px;
+}
+
+.main-game-background {
+    -fx-background-color: transparent;
+}
+
+.start-screen, .waiting-room-screen, .result-screen {
+    -fx-background-color: transparent;
+}
+
+.main-menu-overlay, .waiting-room-overlay, .result-overlay {
+    -fx-background-color: rgba(255, 255, 255, 0.8);
+    -fx-background-radius: 10px;
+    -fx-padding: 20px;
+}

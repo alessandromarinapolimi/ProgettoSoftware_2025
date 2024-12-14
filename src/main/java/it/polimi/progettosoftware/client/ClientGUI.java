@@ -15,7 +15,11 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Timer;
+import java.util.TimerTask;
+
 /**
  * ClientGUI handles the graphical user interface (GUI) for the client side of the game.
  * It communicates with the server, updates the game state, and responds to user interactions.
@@ -79,6 +83,7 @@ public class ClientGUI extends Client implements Runnable {
             System.out.println();
         }
     }
+
     /**
      * Handles responses from the server based on the received stream of objects.
      *
@@ -126,10 +131,10 @@ public class ClientGUI extends Client implements Runnable {
                 showLobbyClosed();
                 break;
             case "STARTGAME":
-                if (lobby.getPlayers().contains(player)) {
-                    player.setGameClosed(false);
-                    startGame();
-                }
+//                if (lobby.getPlayers().contains(player)) {
+//                    player.setGameClosed(false);
+                startGame();
+                //  }
                 break;
             case "STARTTURN":
                 if (lobby.getPlayers().contains(player))
@@ -144,8 +149,8 @@ public class ClientGUI extends Client implements Runnable {
                 lobby.setIsInGame(false);
                 break;
             case "GAMECLOSED":
-                if (lobby.getPlayers().contains(player))
-                    player.setGameClosed(true);
+                //   if (lobby.getPlayers().contains(player))
+                //      player.setGameClosed(true);
                 break;
             case "DISABLEALL":
                 String username = (String) streamObjects.get(1);
@@ -197,54 +202,54 @@ public class ClientGUI extends Client implements Runnable {
             }
         }
     }
+
     /**
      * Disables all GUI elements when a player is disconnected.
      *
-     * @param username the username of the disconnected player
+     * @param username          the username of the disconnected player
      * @param disableQuitButton true to disable the quit button, false otherwise
      */
     public void disableAll(String username, boolean disableQuitButton) {
         Platform.runLater(() -> {
-            if (lobby.isInGame()) {
-                mainGameController.guideLabel.setText(username + " DISCONNECTED FROM THE GAME");
-                mainGameController.handPane.setDisable(true);
-                mainGameController.saveGameButton.setDisable(true);
-                mainGameController.confirmButton.setDisable(true);
-                mainGameController.gameScreenPane.setDisable(true);
-                mainGameController.gameScrollPane.setDisable(true);
-                mainGameController.drawDecksPane.setDisable(true);
-                mainGameController.confirmButton.setVisible(false);
-                if (disableQuitButton)
-                    mainGameController.quitGameButton.setDisable(true);
-                if (resultScreenController != null)
-                    if (resultScreenController.closeGameButton != null)
-                        resultScreenController.closeGameButton.setDisable(true);
-            } else {
-                if (startScreenController != null) {
-                    if (startScreenController.numberOfPlayers != null) {
-                        startScreenController.numberOfPlayers.setDisable(true);
-                        startScreenController.joinGameButton.setDisable(true);
-                        startScreenController.loadGameButton.setDisable(true);
-                        startScreenController.usernameField.setDisable(true);
-                    }
-                }
-                if (waitingRoomController != null) {
-                    if (waitingRoomController.startGameButton != null) {
-                        waitingRoomController.startGameButton.setDisable(true);
-                        waitingRoomController.backButton.setDisable(true);
-                    }
-                }
-            }
+//            if (lobby.isInGame()) {
+//                mainGameController.guideLabel.setText(username + " DISCONNECTED FROM THE GAME");
+//                mainGameController.handPane.setDisable(true);
+//                mainGameController.saveGameButton.setDisable(true);
+//                mainGameController.confirmButton.setDisable(true);
+//                mainGameController.gameScreenPane.setDisable(true);
+//                mainGameController.gameScrollPane.setDisable(true);
+//                mainGameController.drawDecksPane.setDisable(true);
+//                mainGameController.confirmButton.setVisible(false);
+//                if (disableQuitButton)
+//                    mainGameController.quitGameButton.setDisable(true);
+//                if (resultScreenController != null)
+//                    if (resultScreenController.closeGameButton != null)
+//                        resultScreenController.closeGameButton.setDisable(true);
+//            } else {
+//                if (startScreenController != null) {
+//                    if (startScreenController.numberOfPlayers != null) {
+//                        startScreenController.numberOfPlayers.setDisable(true);
+//                        startScreenController.joinGameButton.setDisable(true);
+//                        startScreenController.loadGameButton.setDisable(true);
+//                        startScreenController.usernameField.setDisable(true);
+//                    }
+//                }
+//                if (waitingRoomController != null) {
+//                    if (waitingRoomController.startGameButton != null) {
+//                        waitingRoomController.startGameButton.setDisable(true);
+//                        waitingRoomController.backButton.setDisable(true);
+//                    }
+//                }
+//            }
         });
     }
-
 
 
     @Override
     public void endGame() {
         Platform.runLater(() -> {
-            mainGameController.guideLabel.setText("CALCULATING OBJECTIVE POINTS...");
-            mainGameController.handPane.setDisable(true);
+//            mainGameController.guideLabel.setText("CALCULATING OBJECTIVE POINTS...");
+//            mainGameController.handPane.setDisable(true);
         });
     }
 
@@ -253,17 +258,16 @@ public class ClientGUI extends Client implements Runnable {
         GUIApplication.setClient(this);
         if (mainGameController != null)
             Platform.runLater(() -> {
-                mainGameController.saveGameButton.setDisable(true);
-                mainGameController.quitGameButton.setDisable(true);
-                mainGameController.guideLabel.setText("GAME ENDED");
-                mainGameController.confirmButton.setText("go to result screen");
-                mainGameController.confirmButton.setDisable(false);
-                mainGameController.confirmButton.setVisible(true);
-                mainGameController.handPane.setDisable(true);
-                mainGameController.drawDecksPane.setDisable(true);
+//                mainGameController.saveGameButton.setDisable(true);
+//                mainGameController.quitGameButton.setDisable(true);
+//                mainGameController.guideLabel.setText("GAME ENDED");
+//                mainGameController.confirmButton.setText("go to result screen");
+//                mainGameController.confirmButton.setDisable(false);
+//                mainGameController.confirmButton.setVisible(true);
+//                mainGameController.handPane.setDisable(true);
+//                mainGameController.drawDecksPane.setDisable(true);
             });
     }
-
 
 
     /**
@@ -273,8 +277,10 @@ public class ClientGUI extends Client implements Runnable {
     public void updateBoard(Board boardParam) {
         board = boardParam;
         if (mainGameController != null) {
-            mainGameController.flippedCardsPreparation();
-            mainGameController.deckPreparation();
+            Platform.runLater(() -> {
+//            mainGameController.flippedCardsPreparation();
+//            mainGameController.deckPreparation();
+            });
         }
     }
 
@@ -284,16 +290,20 @@ public class ClientGUI extends Client implements Runnable {
     @Override
     public void updatePlayer(User playerParam) {
         player = playerParam;
+
         if (mainGameController != null && lobby.isInGame())
-            mainGameController.handPlayerPreparation();
+            Platform.runLater(() -> {
+//           mainGameController.handPlayerPreparation();
+            });
+
     }
 
     public void startTurn(String currentPlayerUsername, boolean isEnding) {
-        mainGameController.saveGameButton.setDisable(false);
-        if (Objects.equals(player.getUsername(), currentPlayerUsername))
-            mainGameController.myTurn(isEnding);
-        else
-            mainGameController.waitYourTurn(currentPlayerUsername);
+//        mainGameController.saveGameButton.setDisable(false);
+//        if (Objects.equals(player.getUsername(), currentPlayerUsername))
+//            mainGameController.myTurn(isEnding);
+//        else
+//            mainGameController.waitYourTurn(currentPlayerUsername);
     }
 
     /**
@@ -301,13 +311,13 @@ public class ClientGUI extends Client implements Runnable {
      */
     public void responseLobbyEmpty(boolean lobbyAlreadyExists) {
         Platform.runLater(() -> {
-            if (startScreenController != null) {
-                startScreenController.numberOfPlayers.setVisible(!lobbyAlreadyExists);
-                startScreenController.newGameButton.setVisible(!lobbyAlreadyExists);
-                startScreenController.loadGameButton.setVisible(!lobbyAlreadyExists);
-                startScreenController.joinGameButton.setVisible(lobbyAlreadyExists);
-                startScreenController.joinGameButton.setText(lobbyAlreadyExists ? "Join Game" : " ");
-            }
+//            if (startScreenController != null) {
+//                startScreenController.numberOfPlayers.setVisible(!lobbyAlreadyExists);
+//                startScreenController.newGameButton.setVisible(!lobbyAlreadyExists);
+//                startScreenController.loadGameButton.setVisible(!lobbyAlreadyExists);
+//                startScreenController.joinGameButton.setVisible(lobbyAlreadyExists);
+//                startScreenController.joinGameButton.setText(lobbyAlreadyExists ? "Join Game" : " ");
+//            }
         });
     }
 
@@ -347,6 +357,7 @@ public class ClientGUI extends Client implements Runnable {
     public void setResultScreenController(ResultScreenController resultScreenController) {
         this.resultScreenController = resultScreenController;
     }
+
     /**
      * Updates the lobby and changes the scene if necessary.
      *
@@ -356,38 +367,39 @@ public class ClientGUI extends Client implements Runnable {
     public void updateLobbyChangeScene(Lobby lobby) {
         updateLobby(lobby);
         Platform.runLater(() -> {
-            if (waitingRoomController.playerOneNameLabel != null) {
-                waitingRoomController.setWaitingRoomLabelText();
-                if (Objects.equals(persistentMode, "join"))
-                    waitingRoomController.startGameButton.setDisable(lobby.getNumOfPlayers() <= 1);
-                else
-                    waitingRoomController.startGameButton.setDisable(lobby.getNumOfPlayers() < lobby.getLobbySize());
-            }
-            if (mainGameController != null && lobby.getPlayers().contains(player)) {
-                mainGameController.addPointsToPlayer();
-                boolean go = true;
-                for (User user : lobby.getPlayers())
-                    if (user.getHand().size() < 3) {
-                        go = false;
-                        break;
-                    }
-                if (go)
-                    mainGameController.backCardsPreparation();
-
-                int positionSpiedPlayerInLobby = player.getPositionSpiedPlayerInLobby();
-                User spiedPlayer = lobby.getPlayers().get(positionSpiedPlayerInLobby);
-                if (!Objects.equals(spiedPlayer.getUsername(), player.getUsername())) {
-                    for (User user : lobby.getPlayers()) {
-                        if (spiedPlayer.equals(user))
-                            player.setSpiedPlayer(user);
-                    }
-                    mainGameController.gameScreenPane.getChildren().clear();
-                    mainGameController.drawCodexNaturalis(player.getSpiedPlayer().getCodex());
-                    mainGameController.handPane.setDisable(true);
-                } else if (lobby.isPreGameEnded())
-                    if (player.getTurnStartToken() && player.getHand().size() >= 3)
-                        mainGameController.handPane.setDisable(false);
-            }
+//            if (waitingRoomController.playerOneNameLabel != null) {
+//                waitingRoomController.setWaitingRoomLabelText();
+//                if (Objects.equals(persistentMode, "join"))
+//                    waitingRoomController.startGameButton.setDisable(lobby.getNumOfPlayers() <= 1);
+//                else
+//                    waitingRoomController.startGameButton.setDisable(lobby.getNumOfPlayers() < lobby.getLobbySize());
+//            }
+//            if (mainGameController != null && lobby.getPlayers().contains(player)) {
+//                mainGameController.addPointsToPlayer();
+//                boolean go = true;
+//                for (User user : lobby.getPlayers())
+//                    if (user.getHand().size() < 3) {
+//                        go = false;
+//                        break;
+//                    }
+//                if (go)
+//                    mainGameController.backCardsPreparation();
+//
+//                int positionSpiedPlayerInLobby = player.getPositionSpiedPlayerInLobby();
+//                User spiedPlayer = lobby.getPlayers().get(positionSpiedPlayerInLobby);
+//                if (!Objects.equals(spiedPlayer.getUsername(), player.getUsername())) {
+//                    for (User user : lobby.getPlayers()) {
+//                        if (spiedPlayer.equals(user))
+//                            player.setSpiedPlayer(user);
+//                    }
+//                    mainGameController.gameScreenPane.getChildren().clear();
+//                    mainGameController.drawCodexNaturalis(player.getSpiedPlayer().getCodex());
+//                    mainGameController.handPane.setDisable(true);
+//                } else if (lobby.isPreGameEnded())
+//                    if (player.getTurnStartToken() && player.getHand().size() >= 3)
+//                        mainGameController.handPane.setDisable(false);
+//            }
+//
         });
     }
 
@@ -398,12 +410,14 @@ public class ClientGUI extends Client implements Runnable {
     }
 
     public void showLobbyClosed() {
-        if (waitingRoomController != null) {
-            if (waitingRoomController.lobbyClosedLabel != null) {
-                waitingRoomController.lobbyClosedLabel.setVisible(true);
-                waitingRoomController.waitingRoomVBox.setVisible(false);
+        Platform.runLater(() -> {
+            if (waitingRoomController != null) {
+//            if (waitingRoomController.lobbyClosedLabel != null) {
+//                waitingRoomController.lobbyClosedLabel.setVisible(true);
+//                waitingRoomController.waitingRoomVBox.setVisible(false);
+//            }
             }
-        }
+        });
     }
 
     public void setStage(Stage stage) {

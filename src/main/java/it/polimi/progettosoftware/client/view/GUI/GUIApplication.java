@@ -85,7 +85,7 @@ public class GUIApplication extends Application {
     @Override
     public void start(@NotNull Stage stage) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/StartScreen.fxml.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/StartScreen.fxml"));
             Parent root = loader.load();
             StartScreenController startScreenController = loader.getController();
             client.setStartScreenController(startScreenController);

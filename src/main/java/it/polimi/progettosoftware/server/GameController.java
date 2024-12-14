@@ -6,10 +6,8 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import it.polimi.progettosoftware.server.model.*;
-import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
-import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -158,7 +156,6 @@ public class GameController {
     /**
      * Saves the current game state to a file.
      */
-    //// IF AT ANY TIME ACTION "SAVE" creates gameDateTime.json
     public void saveGame(boolean createNewFile) {
         String savesDirectory = "saves/";
         String filePath;

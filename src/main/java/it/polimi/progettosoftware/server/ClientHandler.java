@@ -8,7 +8,10 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import static it.polimi.progettosoftware.client.ClientGUI.getObjects;
 
@@ -18,12 +21,12 @@ public class ClientHandler implements Runnable {
     private final ObjectInputStream in;
     private final ObjectOutputStream out;
     private final Server server;
+    private final String fileName;
     private boolean pong;
     private boolean disconnection;
     private User player;
     private String mode;
     private String persistentMode;
-    private String fileName;
 
     public ClientHandler(@NotNull Server server, @NotNull Socket socket) throws IOException {
         this.disconnection = false;
@@ -42,7 +45,7 @@ public class ClientHandler implements Runnable {
             try {
                 List<Object> streamObjects = readObjects(in);
                 if (!streamObjects.isEmpty()) {
-                    if (streamObjects.getFirst().toString() == null)
+                    if (streamObjects.get(0).toString() == null)
                         streamObjects.set(0, "CLOSE");
                     handleServerResponse(streamObjects);
                 }
@@ -72,7 +75,7 @@ public class ClientHandler implements Runnable {
         Board board = game.getBoard();
         Lobby lobby = game.getLobby();
         ArrayList<User> players = lobby.getPlayers();
-        switch (streamObjects.getFirst().toString()) {
+        switch (streamObjects.get(0).toString()) {
             case "CONNECTION":
                 connection(lobby);
                 break;
@@ -88,20 +91,14 @@ public class ClientHandler implements Runnable {
                 else
                     sendObjects("RESPONSELOBBYEMPTY", lobby.getNumOfPlayers() > 0);
                 break;
-            case "ISABLETOPLACE":
-                player.setIsAbleToPlace((boolean) streamObjects.get(1));
-                player.setSpiedPlayer((User) streamObjects.get(2));
-                player.setPositionSpiedPlayerInLobby((int) streamObjects.get(3));
-                sendObjects("UPDATEPLAYER", player);
-                break;
             case "UPDATEPLAYERREQUEST":
-                updatePlayerRequest((Board) streamObjects.get(1), gameController);
+                //   updatePlayerRequest((Board) streamObjects.get(1), gameController);
                 break;
             case "UPDATEPLAYERONCLIENTHANDLER":
                 this.player = (User) streamObjects.get(1);
                 break;
             case "UPDATELOBBYONCLIENTHANDLER":
-                updateLobbyOnClientHandler(lobby, players, (GameCard) streamObjects.get(1), gameController);
+                //   updateLobbyOnClientHandler(lobby, players, (GameCard) streamObjects.get(1), gameController);
                 this.server.broadcast("UPDATELOBBY", lobby);
                 break;
             case "UPDATELOBBYREQUEST":
@@ -121,16 +118,16 @@ public class ClientHandler implements Runnable {
                 removePlayerFromLobby(lobby);
                 break;
             case "READYTOPLAY":
-                readyToPlay(lobby);
+                //   readyToPlay(lobby);
                 break;
             case "TURNREQUEST":
-                sendObjects("STARTTURN", gameController.getCurrentPlayer().getUsername(), game.isEnding());
+                //  sendObjects("STARTTURN", gameController.getCurrentPlayer().getUsername(), game.isEnding());
                 break;
             case "LAPILLUSPLACED":
-                lapillusPlaced(lobby, players, (GameCard) streamObjects.get(1), (String) streamObjects.get(2), gameController, board);
+                lapillusPlaced(lobby, players, (Lapillus) streamObjects.get(1), (int) streamObjects.get(2), gameController, board);
                 break;
             case "LAPILLUSMOVED":
-                lapillusMoved(lobby, players, (GameCard) streamObjects.get(1), (String) streamObjects.get(2), gameController, board);
+                lapillusMoved(lobby, players, (int) streamObjects.get(1), (int) streamObjects.get(2), gameController, board);
                 break;
             case "SAVEGAME":
                 gameController.saveGame(true);
@@ -237,35 +234,17 @@ public class ClientHandler implements Runnable {
         this.server.broadcast("GOTORESULTSCREEN");
     }
 
-    // TODO: sarà lapillusPlaced
-    public void cardDrawn(ArrayList<GameCard> deck, Board board, Lobby lobby, Game game, ArrayList<User> players, GameCard cardDrawn, @NotNull GameController gameController) throws IOException {
-        gameController.drawCard(cardDrawn, deck);
-        checkDeckSize(board);
-        this.server.broadcast("UPDATEBOARD", board);
-        this.player = updatePlayerFromLobby(this.player, players);
-        this.server.broadcast("UPDATEPLAYERFROMLOBBY", lobby);
-        sendObjects("UPDATEPLAYER", this.player);
-        this.server.broadcast("UPDATELOBBY", lobby);
-        if (gameController.isEnded())
-            endGame(gameController, lobby);
-        else
-            this.server.broadcast("STARTTURN", gameController.getCurrentPlayer().getUsername(), game.isEnding());
-    }
-
     // TODO
-    public void lapillusPlaced(Lobby lobby, ArrayList<User> players, GameCard handCardSelected, int position, @NotNull GameController gameController, @NotNull Board board) throws IOException {
+    public void lapillusPlaced(Lobby lobby, ArrayList<User> players, Lapillus handCardSelected, int position, @NotNull GameController gameController, @NotNull Board board) throws IOException {
         gameController.placeLapillus(position);
 
 
-        this.player = updatePlayerFromLobby(this.player, players);
-        sendObjects("UPDATEPLAYER", this.player);
-        if (board.getResourceDeck().isEmpty() && board.getGoldDeck().isEmpty() && board.getFlippedResourceCards().isEmpty() && board.getFlippedGoldCards().isEmpty())
-            endGame(gameController, lobby);
-        else {
-            this.server.broadcast("UPDATELOBBY", lobby);
-            sendObjects("DRAWCARD");
-        }
+        //  this.player = updatePlayerFromLobby(this.player, players);
 
+        sendObjects("UPDATEPLAYER", this.player);
+        this.server.broadcast("UPDATELOBBY", lobby);
+
+        //TODO forse "PASSTURN"? endGame
 
     }
 
@@ -275,16 +254,11 @@ public class ClientHandler implements Runnable {
         gameController.moveLapillus(newPosition, oldPosition);
 
 
-        this.player = updatePlayerFromLobby(this.player, players);
+        //   this.player = updatePlayerFromLobby(this.player, players);
+
         sendObjects("UPDATEPLAYER", this.player);
-        if (board.getResourceDeck().isEmpty() && board.getGoldDeck().isEmpty() && board.getFlippedResourceCards().isEmpty() && board.getFlippedGoldCards().isEmpty())
-            endGame(gameController, lobby);
-        else {
-            this.server.broadcast("UPDATELOBBY", lobby);
-            sendObjects("DRAWCARD");
-        }
-
-
+        this.server.broadcast("UPDATELOBBY", lobby);
+        //TODO forse "PASSTURN"? endGame
     }
 
 
@@ -322,7 +296,6 @@ public class ClientHandler implements Runnable {
 //            lobbySize = lobbyTracker(this.fileName).getNumOfPlayers();
 //        }
         this.player = new User(username);
-        player.setPositionSpiedPlayerInLobby(lobby.getNumOfPlayers());
         addPlayerToLobbyAndNotifyAllClients(lobby, players);
     }
 
@@ -390,7 +363,6 @@ public class ClientHandler implements Runnable {
 //                }
 //        this.server.broadcast("STARTGAME", lobby.isInGame());
 //    }
-
 
 
 //    private @Nullable User updatePlayerFromLobby(User user, @NotNull ArrayList<User> players) {
