@@ -9,14 +9,15 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.File;
 import java.io.IOException;
 
 public class StartScreenController extends GUIController {
@@ -81,60 +82,87 @@ public class StartScreenController extends GUIController {
      * @throws IOException if an I/O exception occurs while loading the WaitingScreen.fxml file
      */
     public void switchToWaitingRoomScreen(@NotNull Event event) throws IOException {
+        String username = usernameField.getText();
 
-        if (!client.getLobby().isInGame()) {
-            if (client.getLobby().getNumOfPlayers() == 2) {
-
-                String username = usernameField.getText();
-
-                if (!client.getLobby().getPlayersUsernames().contains(username)) {
-                    client.setPlayer(new User(username));
-
-                    if (client.getLobby().getNumOfPlayers() == 0)
-                        client.getPlayer().setMaster(true);
-
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/WaitingRoomScreen.fxml"));
-                    Parent root = loader.load();
-
-                    WaitingRoomScreenController waitingRoomController = loader.getController();
-                    client.setWaitingRoomController(waitingRoomController);
-
-                    stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                    //  stage.fullScreenProperty().addListener((observable, oldValue, newValue) -> waitingRoomController.setFullScreenBefore(newValue));
-                    configureStage(stage, root, 800, 1500, stage.isFullScreen());
-                    client.sendMessages("JOINLOBBY", username, "join", 2);
-
-                } else {
-                    showAlert("The username: " + username + " has already been taken");
-                }
-            } else {
-                showAlert("The lobby is full");
-            }
-        } else {
+        // Validate lobby conditions
+        if (getLobby().isInGame()) {
             showAlert("Game already started");
+            return;
         }
+        if (getLobby().getNumOfPlayers() == 2) {
+            showAlert("The lobby is full");
+            return;
+        }
+        if (getLobby().getPlayersUsernames().contains(username)) {
+            showAlert("The username: " + username + " has already been taken");
+            return;
+        }
+
+        // Create and set the player
+        client.setPlayer(new User(username));
+
+        // Load the waiting room
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/WaitingRoomScreen.fxml"));
+        Parent root = loader.load();
+
+        // Get the controller and set it in the client
+        WaitingRoomScreenController waitingRoomController = loader.getController();
+        client.setWaitingRoomController(waitingRoomController);
+
+        // Set the client in the waiting room controller
+        setClient(client);
+
+        // Configure and show the stage
+        stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        configureStage(stage, root, 800, 1500, stage.isFullScreen());
+
+        // Send join lobby message
+        client.sendMessages("JOINLOBBY", username, "join", 2);
     }
 
 
-    @FXML
-    private void onNewGameClicked() {
-        try {
-            // Carica la schermata della waiting room
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/WaitingRoomScreen.fxml"));
-            Parent waitingRoomScene = loader.load();
+    public void loadGame(@NotNull ActionEvent event) throws IOException {
 
-            // Ottieni lo stage corrente
-            Stage stage = (Stage) backgroundImage.getScene().getWindow();
-            stage.setScene(new Scene(waitingRoomScene));
-        } catch (IOException e) {
-            e.printStackTrace();
+        String username = usernameField.getText();
+
+
+        client.setPlayer(new User(username));
+
+        if (client.getLobby().getNumOfPlayers() == 0)
+            client.getPlayer().setMaster(true);
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Game File");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("JSON Files", "*.json"),
+                new FileChooser.ExtensionFilter("All Files", "*.*")
+        );
+
+        File initialDirectory = new File(System.getProperty("user.dir"), "saves");
+        fileChooser.setInitialDirectory(initialDirectory);
+
+        stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        File selectedFile = fileChooser.showOpenDialog(stage);
+
+        if (selectedFile == null) return;
+
+        if (!client.getLobby().getPlayers().isEmpty()) {
+            showAlert("A lobby has just been created");
+            return;
         }
-    }
 
-    @FXML
-    private void onLoadGameClicked() {
-        // Logica per caricare una partita salvata
-        // Implementa la logica di caricamento partita
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/WaitingRoomScreen.fxml"));
+        Parent root = loader.load();
+
+        WaitingRoomScreenController waitingRoomController = loader.getController();
+        client.setWaitingRoomController(waitingRoomController);
+
+        //  stage.fullScreenProperty().addListener((observable, oldValue, newValue) -> waitingRoomController.setFullScreenBefore(newValue));
+        configureStage(stage, root, 800, 1500, stage.isFullScreen());
+        client.sendMessages("JOINLOBBY", username, "load", selectedFile.getName());
+        client.sendMessages("ASKMODE");
+
+
     }
 
     @FXML

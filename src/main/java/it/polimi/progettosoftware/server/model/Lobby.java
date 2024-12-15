@@ -13,6 +13,7 @@ public class Lobby implements Serializable {
     private int isPreGameEnded;
     private boolean isWaiting;
     private boolean isInGame;
+    private String code;
 
     public Lobby() {
         this(new ArrayList<>());
@@ -24,6 +25,7 @@ public class Lobby implements Serializable {
         this.isPreGameEnded = 0;
         this.isWaiting = false;
         this.isInGame = false;
+        this.code = "TEST";
     }
 
     public Lobby(ArrayList<User> players, int master) {
@@ -125,5 +127,13 @@ public class Lobby implements Serializable {
 
     public int getNumOfPlayers() {
         return players.size();
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
     }
 }

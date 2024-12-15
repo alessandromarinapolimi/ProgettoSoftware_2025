@@ -3,9 +3,10 @@ package it.polimi.progettosoftware.server.model;
 import com.google.gson.Gson;
 
 import java.io.IOException;
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Game  {
+public class Game implements Serializable {
     private Board board;
     private Lobby lobby;
 
@@ -13,6 +14,7 @@ public class Game  {
         this.lobby = lobby;
         this.board = new Board();
     }
+
     /**
      * Converts a JSON string to a Game object.
      *

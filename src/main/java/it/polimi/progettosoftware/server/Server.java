@@ -12,7 +12,7 @@ public class Server implements Runnable {
     private static ArrayList<ClientHandler> clientList;
     private static GameController gameController;
     private static ArrayList<String> loadUsernames;
-    private Lobby lobby;
+    private ArrayList<Lobby> lobbies;
 
     public Server() {
         super();
@@ -37,12 +37,13 @@ public class Server implements Runnable {
     @Override
     public void run() {
         System.out.println("Server started");
-        this.lobby = new Lobby();
+        this.lobbies = new ArrayList<>();
+        this.lobbies.add(new Lobby());
         ConnectionUtil conn = new ConnectionUtil();
         try {
             ServerSocket serverSocket = new ServerSocket(conn.port);
+            this.setGameController(new GameController(lobbies.get(0)));
             System.out.println("Listening on port " + conn.port + "...");
-            this.setGameController(new GameController(lobby));
             while (true) {
                 Socket clientSocket = serverSocket.accept();
                 ClientHandler client = new ClientHandler(this, clientSocket);
@@ -72,12 +73,20 @@ public class Server implements Runnable {
         return clientList;
     }
 
+    public Lobby getLobby(int index) {
+        return this.lobbies.get(index);
+    }
+
     public Lobby getLobby() {
-        return this.lobby;
+        return this.lobbies.get(0);
     }
 
     public void setLobby(Lobby lobbyParam) {
-        lobby = lobbyParam;
+        lobbies.set(0, lobbyParam);
+    }
+
+    public void setLobby(Lobby lobbyParam, int index) {
+        lobbies.set(index, lobbyParam);
     }
 
     public ArrayList<String> getLoadUsernames() {

@@ -37,12 +37,12 @@
 
         <Button fx:id="newGameButton"
                 text="Nuova Partita"
-                onAction="#onNewGameClicked"
+                onAction="#switchToWaitingRoomScreen"
                 styleClass="menu-button"/>
 
         <Button fx:id="loadGameButton"
                 text="Carica Partita"
-                onAction="#onLoadGameClicked"
+                onAction="#switchToWaitingRoomScreen"
                 styleClass="menu-button"/>
 
         <Button fx:id="joinGameButton"

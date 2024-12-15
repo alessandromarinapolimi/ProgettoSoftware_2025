@@ -1,9 +1,10 @@
 package it.polimi.progettosoftware.server.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 @SuppressWarnings("SpellCheckingInspection")
-public class User {
+public class User implements Serializable {
     private ArrayList<Lapillus> lapilli;
     private String username;
     private boolean turnToken;
@@ -24,14 +25,16 @@ public class User {
     public ArrayList<Lapillus> getLapilli() {
         return lapilli;
     }
-    public void setLapilli(ArrayList<Lapillus> lapilli ) {
-        this. lapilli = lapilli;
+
+    public void setLapilli(ArrayList<Lapillus> lapilli) {
+        this.lapilli = lapilli;
     }
 
 
     public String getUsername() {
         return username;
     }
+
     public void setUsername(String username) {
         this.username = username;
     }
@@ -54,10 +57,12 @@ public class User {
             default -> throw new IllegalArgumentException("Invalid position: " + position);
         };
     }
+
     public void placeLapillus(int position) {
         int points = calculatePoints(position);
         this.score += points;
     }
+
     public void moveLapillus(int newPosition, int oldPosition) {
         int oldPoints = calculatePoints(oldPosition);
         int newPoints = calculatePoints(newPosition);
@@ -85,7 +90,8 @@ public class User {
     public boolean isMaster() {
         return this.isMaster;
     }
+
     public void setMaster(boolean isMaster) {
-         this.isMaster = isMaster;
+        this.isMaster = isMaster;
     }
 }

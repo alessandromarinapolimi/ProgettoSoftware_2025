@@ -41,7 +41,7 @@ public class Launcher {
                         ipAddress = args[1]; // Use the second argument as IP address if provided
                     }
                 } else if (Launcher.isValidIP(args[0]))
-                    ipAddress = args[0];// Use the first argument as IP address if provided
+                    ipAddress = args[0]; // Use the first argument as IP address if provided
                 else
                     System.out.println("IP given doesn't exist, localhost will be used instead");
             }

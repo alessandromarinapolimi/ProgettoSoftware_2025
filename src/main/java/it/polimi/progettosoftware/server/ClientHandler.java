@@ -45,6 +45,7 @@ public class ClientHandler implements Runnable {
             try {
                 List<Object> streamObjects = readObjects(in);
                 if (!streamObjects.isEmpty()) {
+                    System.out.println(streamObjects.get(0));
                     if (streamObjects.get(0).toString() == null)
                         streamObjects.set(0, "CLOSE");
                     handleServerResponse(streamObjects);
@@ -68,7 +69,6 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    // TODO: pulire la maggior parte delle chiamate
     private void handleServerResponse(@NotNull List<Object> streamObjects) throws Exception {
         GameController gameController = this.server.getGameController();
         Game game = gameController.getGame();
@@ -284,25 +284,21 @@ public class ClientHandler implements Runnable {
 
 
     public void joinLobby(Lobby lobby, ArrayList<User> players, String username, Object thirdObject) throws Exception {
-        if (usernameTaken(username, players)) {
-            sendObjects("SHOWALERT", "The username: " + username + " has already been taken, retry");
-            return;
-        }
-        int lobbySize = 2;
-//        if (Objects.equals(this.mode, "load")) {
-//            persistentMode = "load";
-//            assert thirdObject instanceof String;
-//            this.fileName = (String) thirdObject;
-//            lobbySize = lobbyTracker(this.fileName).getNumOfPlayers();
-//        }
+        //      int lobbySize = 2;
+        //        if (Objects.equals(this.mode, "load")) {
+        //            persistentMode = "load";
+        //            assert thirdObject instanceof String;
+        //            this.fileName = (String) thirdObject;
+        //            lobbySize = lobbyTracker(this.fileName).getNumOfPlayers();
+        //        }
         this.player = new User(username);
         addPlayerToLobbyAndNotifyAllClients(lobby, players);
     }
 
-//    private Lobby lobbyTracker(String fileName) {
-//        GameController gameController = new GameController(fileName);
-//        return gameController.getGame().getLobby();
-//    }
+    //    private Lobby lobbyTracker(String fileName) {
+    //        GameController gameController = new GameController(fileName);
+    //        return gameController.getGame().getLobby();
+    //    }
 
     /**
      * add player to lobby
@@ -321,6 +317,9 @@ public class ClientHandler implements Runnable {
         lobby.addPlayerToLobby(this.player);
         this.server.addLoadUsernames(this.player.getUsername());
         this.server.broadcast("UPDATELOBBY", lobby);
+
+        System.out.println("----------- f");
+
     }
 
     /**
@@ -333,63 +332,63 @@ public class ClientHandler implements Runnable {
         return false;
     }
 
-//    public void readyToPlay(@NotNull Lobby lobby) throws IOException {
-//        lobby.setIsInGame(true);
-//        GameController gameController;
-//        if (Objects.equals(this.persistentMode, "join")) {
-//            lobby.resetPreGameEnded();
-//            server.setGameController(new GameController(lobby));
-//            gameController = server.getGameController();
-//            gameController.newGame();
-//        } else {
-//            server.setGameController(new GameController(this.fileName));
-//            gameController = server.getGameController();
-//        }
-//        Game game = gameController.getGame();
-//        Board board = game.getBoard();
-//        this.server.broadcast("UPDATEBOARD", board);
-//        lobby = game.getLobby();
-//        ArrayList<User> players = lobby.getPlayers();
-//        if (Objects.equals(this.persistentMode, "load"))
-//            for (int userIndex = 0; userIndex < players.size(); userIndex++)
-//                players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
-//        this.server.removeAllUsernames();
-//        this.server.broadcast("UPDATELOBBY", lobby);
-//        for (int i = 0; i < players.size(); i++)
-//            for (int j = 0; j < server.getClientList().size(); j++)
-//                if (players.get(i).equals(this.server.getClientList().get(j).player)) {
-//                    players.get(i).setPositionSpiedPlayerInLobby(i);
-//                    this.server.getClientList().get(j).sendObjects("UPDATEPLAYER", players.get(i));
-//                }
-//        this.server.broadcast("STARTGAME", lobby.isInGame());
-//    }
+    //    public void readyToPlay(@NotNull Lobby lobby) throws IOException {
+    //        lobby.setIsInGame(true);
+    //        GameController gameController;
+    //        if (Objects.equals(this.persistentMode, "join")) {
+    //            lobby.resetPreGameEnded();
+    //            server.setGameController(new GameController(lobby));
+    //            gameController = server.getGameController();
+    //            gameController.newGame();
+    //        } else {
+    //            server.setGameController(new GameController(this.fileName));
+    //            gameController = server.getGameController();
+    //        }
+    //        Game game = gameController.getGame();
+    //        Board board = game.getBoard();
+    //        this.server.broadcast("UPDATEBOARD", board);
+    //        lobby = game.getLobby();
+    //        ArrayList<User> players = lobby.getPlayers();
+    //        if (Objects.equals(this.persistentMode, "load"))
+    //            for (int userIndex = 0; userIndex < players.size(); userIndex++)
+    //                players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
+    //        this.server.removeAllUsernames();
+    //        this.server.broadcast("UPDATELOBBY", lobby);
+    //        for (int i = 0; i < players.size(); i++)
+    //            for (int j = 0; j < server.getClientList().size(); j++)
+    //                if (players.get(i).equals(this.server.getClientList().get(j).player)) {
+    //                    players.get(i).setPositionSpiedPlayerInLobby(i);
+    //                    this.server.getClientList().get(j).sendObjects("UPDATEPLAYER", players.get(i));
+    //                }
+    //        this.server.broadcast("STARTGAME", lobby.isInGame());
+    //    }
 
 
-//    private @Nullable User updatePlayerFromLobby(User user, @NotNull ArrayList<User> players) {
-//        for (User lobbyPlayer : players)
-//            if (Objects.equals(user.getUsername(), lobbyPlayer.getUsername()))
-//                return lobbyPlayer;
-//        return null;
-//    }
+    //    private @Nullable User updatePlayerFromLobby(User user, @NotNull ArrayList<User> players) {
+    //        for (User lobbyPlayer : players)
+    //            if (Objects.equals(user.getUsername(), lobbyPlayer.getUsername()))
+    //                return lobbyPlayer;
+    //        return null;
+    //    }
 
 
-//    public void updateLobbyOnClientHandler(@NotNull Lobby lobby, ArrayList<User> players, GameCard terrainCard, @NotNull GameController gameController) {
-//        gameController.placeCard(terrainCard, terrainCard.getPosition());
-//        for (int i = 0; i < lobby.getNumOfPlayers(); i++)
-//            if (Objects.equals(players.get(i).getUsername(), this.player.getUsername())) {
-//                players.get(i).setCodex(this.player.getCodex());
-//                players.get(i).setHand(this.player.getHand());
-//                players.get(i).setScore(this.player.getScore());
-//                players.get(i).setTurnToken(this.player.getTurnToken());
-//                players.get(i).setStartTurnToken(this.player.getTurnStartToken());
-//            }
-//    }
+    //    public void updateLobbyOnClientHandler(@NotNull Lobby lobby, ArrayList<User> players, GameCard terrainCard, @NotNull GameController gameController) {
+    //        gameController.placeCard(terrainCard, terrainCard.getPosition());
+    //        for (int i = 0; i < lobby.getNumOfPlayers(); i++)
+    //            if (Objects.equals(players.get(i).getUsername(), this.player.getUsername())) {
+    //                players.get(i).setCodex(this.player.getCodex());
+    //                players.get(i).setHand(this.player.getHand());
+    //                players.get(i).setScore(this.player.getScore());
+    //                players.get(i).setTurnToken(this.player.getTurnToken());
+    //                players.get(i).setStartTurnToken(this.player.getTurnStartToken());
+    //            }
+    //    }
 
-//    public void updatePlayerRequest(Board board, @NotNull GameController gameController) throws IOException {
-//        gameController.giveCardsToPlayers(board);
-//        gameController.giveTerrainToPlayers(board);
-//        sendObjects(this.player);
-//    }
+    //    public void updatePlayerRequest(Board board, @NotNull GameController gameController) throws IOException {
+    //        gameController.giveCardsToPlayers(board);
+    //        gameController.giveTerrainToPlayers(board);
+    //        sendObjects(this.player);
+    //    }
 
     public void close(@NotNull Lobby lobby) throws IOException {
         ArrayList<User> players = lobby.getPlayers();

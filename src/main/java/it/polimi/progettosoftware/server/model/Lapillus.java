@@ -2,8 +2,10 @@ package it.polimi.progettosoftware.server.model;
 
 import com.google.gson.Gson;
 
+import java.io.Serializable;
+
 @SuppressWarnings("SpellCheckingInspection")
-public class Lapillus {
+public class Lapillus implements Serializable {
     private int position;
     private String url;
     private int id;
@@ -12,11 +14,13 @@ public class Lapillus {
     public Lapillus() {
         this.position = -1;
     }
+
     public Lapillus(int id, String name) {
-       this();
-       this.id = id;
-       this.name = name;
+        this();
+        this.id = id;
+        this.name = name;
     }
+
     /**
      * Converts a JSON string to a Game object.
      *
@@ -27,8 +31,14 @@ public class Lapillus {
         Gson gson = new Gson();
         return gson.fromJson(json, Lapillus.class);
     }
-    public int getPosition() {return this.position;}
-    public void setPosition(int position) {this.position = position;}
+
+    public int getPosition() {
+        return this.position;
+    }
+
+    public void setPosition(int position) {
+        this.position = position;
+    }
 
     public String getUrl() {
         return url;
