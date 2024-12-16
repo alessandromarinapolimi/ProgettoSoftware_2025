@@ -8,10 +8,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.*;
 
 import static it.polimi.progettosoftware.client.ClientGUI.getObjects;
 
@@ -118,7 +115,7 @@ public class ClientHandler implements Runnable {
                 removePlayerFromLobby(lobby);
                 break;
             case "READYTOPLAY":
-                //   readyToPlay(lobby);
+                readyToPlay(lobby);
                 break;
             case "TURNREQUEST":
                 //  sendObjects("STARTTURN", gameController.getCurrentPlayer().getUsername(), game.isEnding());
@@ -154,6 +151,37 @@ public class ClientHandler implements Runnable {
             default:
                 break;
         }
+    }
+
+    private void readyToPlay(@NotNull Lobby lobby) throws IOException {
+        lobby.setIsInGame(true);
+        GameController gameController;
+        if (Objects.equals(this.persistentMode, "join")) {
+            lobby.resetPreGameEnded();
+            server.setGameController(new GameController(lobby));
+            gameController = server.getGameController();
+            gameController.newGame();
+        } else {
+            server.setGameController(new GameController(this.fileName));
+            gameController = server.getGameController();
+        }
+        Game game = gameController.getGame();
+        Board board = game.getBoard();
+        this.server.broadcast("UPDATEBOARD", board);
+        lobby = game.getLobby();
+        ArrayList<User> players = lobby.getPlayers();
+        if (Objects.equals(this.persistentMode, "load"))
+            for (int userIndex = 0; userIndex < players.size(); userIndex++)
+                players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
+        this.server.removeAllUsernames();
+        this.server.broadcast("UPDATELOBBY", lobby);
+//        for (int i = 0; i < players.size(); i++)
+//            for (int j = 0; j < server.getClientList().size(); j++)
+//                if (players.get(i).equals(this.server.getClientList().get(j).player)) {
+//                    players.get(i).setPositionSpiedPlayerInLobby(i);
+//                    this.server.getClientList().get(j).sendObjects("UPDATEPLAYER", players.get(i));
+//                }
+        this.server.broadcast("STARTGAME", lobby.isInGame());
     }
 
     private void stopGame(@NotNull Lobby lobby, @NotNull GameController gameController) {
@@ -317,8 +345,6 @@ public class ClientHandler implements Runnable {
         lobby.addPlayerToLobby(this.player);
         this.server.addLoadUsernames(this.player.getUsername());
         this.server.broadcast("UPDATELOBBY", lobby);
-
-        System.out.println("----------- f");
 
     }
 

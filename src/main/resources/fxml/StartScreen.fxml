@@ -37,7 +37,7 @@
 
         <Button fx:id="newGameButton"
                 text="Nuova Partita"
-                onAction="#switchToWaitingRoomScreen"
+                onAction="#loadGame"
                 styleClass="menu-button"/>
 
         <Button fx:id="loadGameButton"
@@ -47,7 +47,7 @@
 
         <Button fx:id="joinGameButton"
                 text="Unisciti a Partita"
-                onAction="#onJoinGameClicked"
+                onAction="#switchToWaitingRoomScreen"
                 styleClass="menu-button"/>
         <Label fx:id="usernameWarningLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="89.0"
                prefWidth="248.0" style="-fx-background-color: FIREBRICK;"

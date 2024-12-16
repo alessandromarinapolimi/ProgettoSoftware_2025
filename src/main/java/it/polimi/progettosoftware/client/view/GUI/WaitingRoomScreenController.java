@@ -3,15 +3,20 @@ package it.polimi.progettosoftware.client.view.GUI;
 import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -32,6 +37,28 @@ public class WaitingRoomScreenController extends GUIController {
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
         backgroundImage.setPreserveRatio(true);
         backgroundImage.setFitWidth(800);
+
+        if (backButton != null) {
+            backButton.setOnAction(event -> {
+                try {
+                    switchBackToStartScreen(event);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            });
+
+            backButton.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.BACK_SPACE) {
+                    try {
+                        switchBackToStartScreen(new ActionEvent(backButton, null));
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
+            });
+        }
+        if (startGameButton != null) onStartGameEnter();
+
     }
 
     public void addPlayer(String playerName) {
@@ -45,18 +72,26 @@ public class WaitingRoomScreenController extends GUIController {
     }
 
     @FXML
-    private void onStartGameClicked() {
-        try {
-            // Carica la schermata di gioco
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/GameScreen.fxml"));
-            Parent gameScene = loader.load();
+    private void onStartGameEnter() {
+        if (startGameButton.getScene() != null)
+            startGameButton.getScene().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    boolean condition;
+                    if (Objects.equals(client.getPersistentMode(), "join"))
+                        condition = client.getPlayer().isMaster() && client.getLobby().getNumOfPlayers() == 2;
+                    else
+                        condition = client.getPlayer().isMaster() && client.getLobby().getNumOfPlayers() == 2;
 
-            // Ottieni lo stage corrente
-            Stage stage = (Stage) startGameButton.getScene().getWindow();
-            stage.setScene(new Scene(gameScene));
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+                    if (condition) {
+                        event.consume();
+                        onStartGame();
+                    } else if (!client.getPlayer().isMaster()) {
+                        event.consume();
+                    } else {
+                        event.consume();
+                    }
+                }
+            });
     }
 
     public ListView<String> getPlayerListView() {
@@ -106,19 +141,49 @@ public class WaitingRoomScreenController extends GUIController {
             playerListViewClear();
 
             // Add players' usernames to the list view
-            for (User player : lobby.getPlayers()) {
-                if (getPlayerListView() != null)
+            if (getPlayerListView() != null)
+                for (User player : lobby.getPlayers())
                     getPlayerListView().getItems().add(player.getUsername());
-            }
 
             setWaitingRoomLabelText();
 
             // Enable/disable start game button based on number of players
-            if (getStartGameButton() != null)
+            if (getStartGameButton() != null) {
                 if (Objects.equals(client.getPersistentMode(), "join"))
                     getStartGameButton().setDisable(lobby.getNumOfPlayers() <= 1);
                 else
                     getStartGameButton().setDisable(lobby.getNumOfPlayers() < 2);
+            }
         });
+    }
+
+    /**
+     * Method triggered when "< Back" button is clicked
+     * Switches back to the previous screen from present screen.
+     *
+     * @param event the event that triggers this method is the button "< Back"
+     * @throws IOException if an I/O exception occurs while loading the StartScreen.fxml file
+     */
+    public void switchBackToStartScreen(@NotNull Event event) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/StartScreen.fxml"));
+        Parent root = loader.load();
+
+        StartScreenController startScreenController = loader.getController();
+        client.setStartScreenController(startScreenController);
+
+        if (client.getLobby().getNumOfPlayers() > 0)
+            client.sendMessages("REMOVEPLAYERFROMLOBBY");
+        client.sendMessages("ASKIFEMPTYLOBBY");
+
+        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        configureStage(stage, root, 800, 1000, stage.isFullScreen());
+    }
+
+
+    /**
+     * Sends a message to the server indicating that the client is ready to start the game.
+     */
+    public void onStartGame() {
+        client.sendMessages("READYTOPLAY");
     }
 }

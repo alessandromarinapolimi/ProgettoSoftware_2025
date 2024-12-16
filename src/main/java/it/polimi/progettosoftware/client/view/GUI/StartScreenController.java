@@ -31,49 +31,53 @@ public class StartScreenController extends GUIController {
 
     @FXML
     public void initialize() {
-        // Carica l'immagine di sfondo
-        backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
-        backgroundImage.setPreserveRatio(true);
-        backgroundImage.setFitWidth(800); // Imposta larghezza desiderata
+
+        Platform.runLater(() -> {
+
+            // Carica l'immagine di sfondo
+            backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
+            backgroundImage.setPreserveRatio(true);
+            backgroundImage.setFitWidth(800); // Imposta larghezza desiderata
 
 
-        newGameButton.setDisable(true);
-        usernameWarningLabel.setVisible(false);
+            newGameButton.setDisable(true);
+            usernameWarningLabel.setVisible(false);
 
-        usernameField.textProperty().addListener((observableValue, oldValue, newValue) -> {
-            if (newValue.length() > 12) {
-                usernameField.setText(oldValue);
-                usernameWarningLabel.setVisible(true);
-            } else {
-                boolean isValid = newValue.matches("^[a-zA-Z0-9_-]{3,12}$");
-                newGameButton.setDisable(newValue.isEmpty() || !isValid);
-                loadGameButton.setDisable(newValue.isEmpty() || !isValid);
-                joinGameButton.setDisable(newValue.isEmpty() || !isValid);
-                usernameWarningLabel.setVisible(!isValid);
+            usernameField.textProperty().addListener((observableValue, oldValue, newValue) -> {
+                if (newValue.length() > 12) {
+                    usernameField.setText(oldValue);
+                    usernameWarningLabel.setVisible(true);
+                } else {
+                    boolean isValid = newValue.matches("^[a-zA-Z0-9_-]{3,12}$");
+                    newGameButton.setDisable(newValue.isEmpty() || !isValid);
+                    loadGameButton.setDisable(newValue.isEmpty() || !isValid);
+                    joinGameButton.setDisable(newValue.isEmpty() || !isValid);
+                    usernameWarningLabel.setVisible(!isValid);
 
-                EventHandler<ActionEvent> switchToWaitingRoomHandler = event -> {
-                    try {
-                        switchToWaitingRoomScreen(event);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                };
-                newGameButton.setOnAction(switchToWaitingRoomHandler);
+                    EventHandler<ActionEvent> switchToWaitingRoomHandler = event -> {
+                        try {
+                            switchToWaitingRoomScreen(event);
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                    };
+                    newGameButton.setOnAction(switchToWaitingRoomHandler);
 
-                usernameField.setOnKeyPressed(event -> {
-                    if (event.getCode() == KeyCode.ENTER && isValid)
-                        switchToWaitingRoomHandler.handle(new ActionEvent(usernameField, null));
-                });
-            }
-        });
-
-        if (exitGameButton != null)
-            Platform.runLater(() -> {
-                exitGameButton.setOnAction(this::exitGame);
-                Stage primaryStage = (Stage) exitGameButton.getScene().getWindow();
-                if (primaryStage != null)
-                    primaryStage.setOnCloseRequest(this::exitGame);
+                    usernameField.setOnKeyPressed(event -> {
+                        if (event.getCode() == KeyCode.ENTER && isValid)
+                            switchToWaitingRoomHandler.handle(new ActionEvent(usernameField, null));
+                    });
+                }
             });
+
+            if (exitGameButton != null)
+                Platform.runLater(() -> {
+                    exitGameButton.setOnAction(this::exitGame);
+                    Stage primaryStage = (Stage) exitGameButton.getScene().getWindow();
+                    if (primaryStage != null)
+                        primaryStage.setOnCloseRequest(this::exitGame);
+                });
+        });
     }
 
     /**

@@ -132,10 +132,10 @@ public class ClientGUI extends Client implements Runnable {
                 showLobbyClosed();
                 break;
             case "STARTGAME":
-//                if (lobby.getPlayers().contains(player)) {
-//                    player.setGameClosed(false);
+                //  if (lobby.getPlayers().contains(player)) {
+                // player.setGameClosed(false); // TODO
                 startGame();
-                //  }
+                //   }
                 break;
             case "STARTTURN":
                 if (lobby.getPlayers().contains(player))
@@ -326,10 +326,8 @@ public class ClientGUI extends Client implements Runnable {
      * change scene from waitingRoomScreen.fxml to gameScreen.fxml
      */
     public void startGame() {
-        if (lobby.getPlayers().contains(player)) {
-            sendMessages("UPDATEPLAYERONCLIENTHANDLER", player);
-            GUIController.changeScene("/fxml/GameScreen.fxml", GUIController.stage, "/css/MainGameScreen.css");
-        }
+        sendMessages("UPDATEPLAYERONCLIENTHANDLER", player);
+        GUIController.changeScene("/fxml/GameScreen.fxml", GUIController.stage, "/css/MainGameScreen.css");
     }
 
 
@@ -369,14 +367,6 @@ public class ClientGUI extends Client implements Runnable {
             if (waitingRoomController != null) {
                 waitingRoomController.updateLobbyView(lobby);
             }
-            //            if (mainGameController != null && lobby.getPlayers().contains(player)) {
-            //                mainGameController.addPointsToPlayer();
-            //
-            //
-            //                if (lobby.isPreGameEnded())
-            //                    if (player.getTurnStartToken() && player.getHand().size() >= 3)
-            //                        mainGameController.handPane.setDisable(false);
-            //            }
         });
     }
 

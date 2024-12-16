@@ -27,7 +27,7 @@
                   styleClass="player-list"/>
 
         <Button text="Avvia Partita"
-                onAction="#onStartGameClicked"
+                onAction="#onStartGame"
                 fx:id="startGameButton"
                 disable="true"
                 styleClass="start-button"/>
