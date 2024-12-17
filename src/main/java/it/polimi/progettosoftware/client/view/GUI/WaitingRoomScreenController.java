@@ -33,32 +33,58 @@ public class WaitingRoomScreenController extends GUIController {
 
     @FXML
     public void initialize() {
-        // Carica l'immagine di sfondo
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
-        backgroundImage.setPreserveRatio(true);
-        backgroundImage.setFitWidth(800);
 
-        if (backButton != null) {
-            backButton.setOnAction(event -> {
+        backButton.setOnAction(event -> {
+            try {
+                switchBackToStartScreen(event);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+
+        backButton.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.BACK_SPACE) {
                 try {
-                    switchBackToStartScreen(event);
+                    switchBackToStartScreen(new ActionEvent(backButton, null));
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
-            });
+            }
+        });
 
-            backButton.setOnKeyPressed(event -> {
-                if (event.getCode() == KeyCode.BACK_SPACE) {
-                    try {
-                        switchBackToStartScreen(new ActionEvent(backButton, null));
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
-            });
+        if (startGameButton != null) {
+            // Initially hide start game button for non-masters
+            if (!client.getPlayer().isMaster()) {
+                startGameButton.setVisible(false);
+                startGameButton.setManaged(false);
+            }
+            onStartGameEnter();
         }
-        if (startGameButton != null) onStartGameEnter();
+    }
 
+    public void updateLobbyView(Lobby lobby) {
+        Platform.runLater(() -> {
+            playerListViewClear();
+
+            if (getPlayerListView() != null)
+                for (User player : lobby.getPlayers())
+                    getPlayerListView().getItems().add(player.getUsername());
+
+            setWaitingRoomLabelText();
+
+            if (getStartGameButton() != null) {
+                // Only master can start game
+                if (client.getPlayer().isMaster()) {
+                    startGameButton.setVisible(true);
+                    startGameButton.setManaged(true);
+                    startGameButton.setDisable(lobby.getNumOfPlayers() < 2);
+                } else {
+                    startGameButton.setVisible(false);
+                    startGameButton.setManaged(false);
+                }
+            }
+        });
     }
 
     public void addPlayer(String playerName) {
@@ -135,27 +161,6 @@ public class WaitingRoomScreenController extends GUIController {
         return startGameButton;
     }
 
-    public void updateLobbyView(Lobby lobby) {
-        Platform.runLater(() -> {
-            // Clear existing items
-            playerListViewClear();
-
-            // Add players' usernames to the list view
-            if (getPlayerListView() != null)
-                for (User player : lobby.getPlayers())
-                    getPlayerListView().getItems().add(player.getUsername());
-
-            setWaitingRoomLabelText();
-
-            // Enable/disable start game button based on number of players
-            if (getStartGameButton() != null) {
-                if (Objects.equals(client.getPersistentMode(), "join"))
-                    getStartGameButton().setDisable(lobby.getNumOfPlayers() <= 1);
-                else
-                    getStartGameButton().setDisable(lobby.getNumOfPlayers() < 2);
-            }
-        });
-    }
 
     /**
      * Method triggered when "< Back" button is clicked
@@ -176,7 +181,7 @@ public class WaitingRoomScreenController extends GUIController {
         client.sendMessages("ASKIFEMPTYLOBBY");
 
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        configureStage(stage, root, 800, 1000, stage.isFullScreen());
+        configureStage(stage, root, stage.isFullScreen());
     }
 
 

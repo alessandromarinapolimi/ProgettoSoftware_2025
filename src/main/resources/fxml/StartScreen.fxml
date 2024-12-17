@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.*?>
-<?import javafx.scene.Cursor?>
-<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.effect.GaussianBlur?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.StackPane?>
@@ -10,58 +8,56 @@
 <?import javafx.scene.text.Font?>
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="it.polimi.progettosoftware.client.view.GUI.StartScreenController"
-           styleClass="start-screen">
+           styleClass="start-screen"
+           stylesheets="/css/CommonStyles.css, /css/StartScreen.css">
 
     <ImageView fx:id="backgroundImage"
                preserveRatio="true"
-               fitWidth="800"
-               fitHeight="600">
+               fitHeight="720"
+               fitWidth="1280">
         <effect>
-            <GaussianBlur radius="10"/>
+            <GaussianBlur radius="15"/>
         </effect>
     </ImageView>
 
     <VBox alignment="CENTER"
           spacing="20"
-          styleClass="main-menu-overlay">
+          styleClass="main-menu-overlay"
+          maxWidth="600">
 
-        <TextField fx:id="usernameField" alignment="CENTER" maxHeight="60.0" maxWidth="300.0" minHeight="60.0"
-                   minWidth="130.0" prefHeight="60.0" prefWidth="300.0" promptText="Username">
+        <TextField fx:id="usernameField"
+                   alignment="CENTER"
+                   promptText="Choose Your Username"
+                   styleClass="username-field">
             <font>
-                <Font name="FreeMono" size="23.0"/>
+                <Font size="18"/>
             </font>
-            <cursor>
-                <Cursor fx:constant="TEXT"/>
-            </cursor>
         </TextField>
 
-        <Button fx:id="newGameButton"
-                text="Nuova Partita"
-                onAction="#loadGame"
-                styleClass="menu-button"/>
+        <VBox spacing="15" alignment="CENTER">
+            <Button fx:id="newGameButton"
+                    text="New Game"
+                    onAction="#switchToWaitingRoomScreen"
+                    styleClass="menu-button"/>
 
-        <Button fx:id="loadGameButton"
-                text="Carica Partita"
-                onAction="#switchToWaitingRoomScreen"
-                styleClass="menu-button"/>
+            <Button fx:id="loadGameButton"
+                    text="Load Game"
+                    onAction="#loadGame"
+                    styleClass="menu-button"/>
 
-        <Button fx:id="joinGameButton"
-                text="Unisciti a Partita"
-                onAction="#switchToWaitingRoomScreen"
-                styleClass="menu-button"/>
-        <Label fx:id="usernameWarningLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="89.0"
-               prefWidth="248.0" style="-fx-background-color: FIREBRICK;"
-               text="- Min 3 and max 12 characters&#10;- Alphanumeric characters&#10;- Allows &quot;-&quot; and &quot;_&quot;&#10;"
-               textFill="WHITE">
+            <Button fx:id="joinGameButton"
+                    text="Join Game"
+                    onAction="#switchToWaitingRoomScreen"
+                    styleClass="menu-button"
+                    disable="true"/> <!-- Added disable="true" -->
+        </VBox>
+
+        <Label fx:id="usernameWarningLabel"
+               styleClass="warning-label"
+               text="- 3-12 characters&#10;- Alphanumeric&#10;- Allows '-' and '_'">
             <font>
-                <Font name="Carlito Bold" size="16.0"/>
+                <Font size="14"/>
             </font>
-            <effect>
-                <DropShadow/>
-            </effect>
-            <cursor>
-                <Cursor fx:constant="TEXT"/>
-            </cursor>
         </Label>
     </VBox>
 </StackPane>

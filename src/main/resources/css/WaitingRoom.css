@@ -1,0 +1,36 @@
+/* /css/WaitingRoom.css */
+
+.waiting-room-screen {
+    -fx-background-color: rgba(0, 0, 0, 0.7);
+}
+
+.waiting-room-overlay {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 15px;
+    -fx-padding: 40px;
+    -fx-max-height: 500px;
+}
+
+.player-list {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-background-radius: 10px;
+}
+
+.start-button {
+    -fx-background-color: rgba(0, 200, 100, 0.7);
+    -fx-text-fill: white;
+    -fx-background-radius: 10px;
+    -fx-min-width: 200px;
+    -fx-min-height: 40px;
+    -fx-font-size: 16px;
+}
+
+.title-label {
+    -fx-font-size: 24px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.start-button:disabled {
+    -fx-background-color: rgba(128, 128, 128, 0.5);
+}

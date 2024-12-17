@@ -25,7 +25,7 @@ public class GameScreenController extends GUIController {
         // Carica l'immagine di sfondo
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
         backgroundImage.setPreserveRatio(true);
-        backgroundImage.setFitWidth(800);
+        backgroundImage.setFitWidth(720);
 
         setupPlayerLabels();
     }

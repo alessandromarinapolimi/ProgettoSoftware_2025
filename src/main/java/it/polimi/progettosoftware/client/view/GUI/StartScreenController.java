@@ -31,14 +31,8 @@ public class StartScreenController extends GUIController {
 
     @FXML
     public void initialize() {
-
         Platform.runLater(() -> {
-
-            // Carica l'immagine di sfondo
             backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
-            backgroundImage.setPreserveRatio(true);
-            backgroundImage.setFitWidth(800); // Imposta larghezza desiderata
-
 
             newGameButton.setDisable(true);
             usernameWarningLabel.setVisible(false);
@@ -62,6 +56,7 @@ public class StartScreenController extends GUIController {
                         }
                     };
                     newGameButton.setOnAction(switchToWaitingRoomHandler);
+                    joinGameButton.setOnAction(switchToWaitingRoomHandler);
 
                     usernameField.setOnKeyPressed(event -> {
                         if (event.getCode() == KeyCode.ENTER && isValid)
@@ -118,7 +113,7 @@ public class StartScreenController extends GUIController {
 
         // Configure and show the stage
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        configureStage(stage, root, 800, 1500, stage.isFullScreen());
+        configureStage(stage, root, stage.isFullScreen());
 
         // Send join lobby message
         client.sendMessages("JOINLOBBY", username, "join", 2);
@@ -162,16 +157,11 @@ public class StartScreenController extends GUIController {
         client.setWaitingRoomController(waitingRoomController);
 
         //  stage.fullScreenProperty().addListener((observable, oldValue, newValue) -> waitingRoomController.setFullScreenBefore(newValue));
-        configureStage(stage, root, 800, 1500, stage.isFullScreen());
+        configureStage(stage, root, stage.isFullScreen());
         client.sendMessages("JOINLOBBY", username, "load", selectedFile.getName());
         client.sendMessages("ASKMODE");
 
 
     }
 
-    @FXML
-    private void onJoinGameClicked() {
-        // Logica per unirsi a una partita esistente
-        // Potrebbe aprire un dialogo di selezione partita o simile
-    }
 }

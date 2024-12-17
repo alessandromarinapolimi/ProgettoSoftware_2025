@@ -44,14 +44,35 @@ public class ClientGUI extends Client implements Runnable {
     }
 
     public static void launch(String[] args, String ipAddress) throws IOException {
-        conn = new ConnectionUtil();
-        conn.setHost(ipAddress);
-        Socket socket = new Socket(conn.host, conn.port);
-        ClientGUI client = new ClientGUI(socket);
-        client.sendMessages("CONNECTION");
-        Thread thread = new Thread(client);
-        thread.start();
-        GUIApplication.setClient(client);
+        // Use Platform.startup to ensure JavaFX Toolkit is initialized
+        Platform.startup(() -> {
+            try {
+                // Set up connection
+                conn = new ConnectionUtil();
+                conn.setHost(ipAddress);
+
+                // Create socket connection
+                Socket socket = new Socket(conn.host, conn.port);
+                ClientGUI client = new ClientGUI(socket);
+
+                // Send initial connection message
+                client.sendMessages("CONNECTION");
+
+                // Create and start client thread
+                Thread clientThread = new Thread(client);
+                clientThread.setDaemon(true); // Set as daemon thread to allow application to exit
+                clientThread.start();
+
+                // Set the client for the GUIApplication
+                GUIApplication.setClient(client);
+            } catch (IOException e) {
+                // Handle connection errors
+                System.err.println("Failed to establish connection: " + e.getMessage());
+                Platform.exit();
+            }
+        });
+
+        // Launch the JavaFX application
         GUIApplication.main(args);
     }
 

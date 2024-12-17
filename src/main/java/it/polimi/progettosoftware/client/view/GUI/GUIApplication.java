@@ -23,23 +23,6 @@ public class GUIApplication extends Application {
     protected static ClientGUI client;
 
     /**
-     * Method that configures the given stage with specified parameters.
-     *
-     * @param stage        the stage to configure
-     * @param root         the root node of the scene graph
-     * @param minHeight    the minimum height of the stage
-     * @param minWidth     the minimum width of the stage
-     * @param isFullScreen whether the stage should be full screen
-     */
-    static void configureStage(@NotNull Stage stage, Parent root, double minHeight, double minWidth, boolean isFullScreen) {
-        stage.setScene(new Scene(root));
-        stage.setMinHeight(minHeight);
-        stage.setMinWidth(minWidth);
-        stage.setFullScreen(isFullScreen);
-        stage.show();
-    }
-
-    /**
      * Sets the client for the GUI application.
      *
      * @param clientParam the client to set
@@ -78,6 +61,21 @@ public class GUIApplication extends Application {
     }
 
     /**
+     * Method that configures the given stage with specified parameters.
+     *
+     * @param stage         the stage to configure
+     * @param root          the root node of the scene graph
+     * @param wasFullScreen whether the stage should be full screen
+     */
+    public void configureStage(@NotNull Stage stage, Parent root, boolean wasFullScreen) {
+        Scene scene = new Scene(root, 1280, 720);
+        stage.setScene(scene);
+        stage.setFullScreen(wasFullScreen);
+        stage.centerOnScreen();
+        stage.show();
+    }
+
+    /**
      * The main entry point for JavaFX applications.
      *
      * @param stage the primary stage for this application, onto which the application scene can be set.
@@ -90,7 +88,7 @@ public class GUIApplication extends Application {
             StartScreenController startScreenController = loader.getController();
             client.setStartScreenController(startScreenController);
             client.sendMessages("ASKIFEMPTYLOBBY");
-            configureStage(stage, root, 800, 1000, false);
+            configureStage(stage, root, false);
         } catch (IOException e) {
             throw new RuntimeException();
         }
