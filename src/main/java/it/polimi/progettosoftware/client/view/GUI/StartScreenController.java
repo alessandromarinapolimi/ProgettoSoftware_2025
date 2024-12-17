@@ -34,9 +34,6 @@ public class StartScreenController extends GUIController {
         Platform.runLater(() -> {
             backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
 
-            newGameButton.setDisable(true);
-            usernameWarningLabel.setVisible(false);
-
             usernameField.textProperty().addListener((observableValue, oldValue, newValue) -> {
                 if (newValue.length() > 12) {
                     usernameField.setText(oldValue);

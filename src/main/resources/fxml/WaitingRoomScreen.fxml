@@ -23,18 +23,24 @@
     </ImageView>
 
     <VBox alignment="CENTER"
-          spacing="20"
+          spacing="25"
           styleClass="waiting-room-overlay"
-          maxWidth="600">
+          maxWidth="500"
+          minWidth="400">
 
         <Label text="Waiting Room"
                styleClass="title-label"/>
 
         <ListView fx:id="playerListView"
                   styleClass="player-list"
-                  prefHeight="300"/>
+                  prefHeight="120"
+                  maxHeight="150"
+                  fixedCellSize="60"
+                  mouseTransparent="true"
+                  focusTraversable="false"
+        />
 
-        <HBox spacing="10" alignment="CENTER">
+        <HBox spacing="15" alignment="CENTER">
             <Button text="Back"
                     onAction="#switchBackToStartScreen"
                     fx:id="backButton"

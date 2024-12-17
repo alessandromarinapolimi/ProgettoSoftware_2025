@@ -38,7 +38,8 @@
             <Button fx:id="newGameButton"
                     text="New Game"
                     onAction="#switchToWaitingRoomScreen"
-                    styleClass="menu-button"/>
+                    styleClass="menu-button"
+                    disable="true"/>
 
             <Button fx:id="loadGameButton"
                     text="Load Game"
@@ -49,12 +50,13 @@
                     text="Join Game"
                     onAction="#switchToWaitingRoomScreen"
                     styleClass="menu-button"
-                    disable="true"/> <!-- Added disable="true" -->
+                    disable="true"/>
         </VBox>
 
         <Label fx:id="usernameWarningLabel"
                styleClass="warning-label"
-               text="- 3-12 characters&#10;- Alphanumeric&#10;- Allows '-' and '_'">
+               text="- 3-12 characters&#10;- Alphanumeric&#10;- Allows '-' and '_'"
+               visible="false">
             <font>
                 <Font size="14"/>
             </font>

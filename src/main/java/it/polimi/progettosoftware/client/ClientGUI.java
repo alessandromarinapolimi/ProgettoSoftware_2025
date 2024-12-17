@@ -185,7 +185,7 @@ public class ClientGUI extends Client implements Runnable {
                     goToResultScreen();
                 break;
             case "GOBACKTOSTARTSCREEN":
-                GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage, "/css/MainGameScreen.css");
+                GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage, "/css/GameScreen.css");
                 break;
             case "STOPEXECUTION":
                 sendMessages("CLOSE");
@@ -348,7 +348,7 @@ public class ClientGUI extends Client implements Runnable {
      */
     public void startGame() {
         sendMessages("UPDATEPLAYERONCLIENTHANDLER", player);
-        GUIController.changeScene("/fxml/GameScreen.fxml", GUIController.stage, "/css/MainGameScreen.css");
+        GUIController.changeScene("/fxml/GameScreen.fxml", GUIController.stage, "/css/GameScreen.css");
     }
 
 
