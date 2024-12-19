@@ -46,7 +46,7 @@ public class WaitingRoomScreenController extends GUIController {
      * Updates the waiting room based on the number of players in the lobby.
      * Shows the player's username, and marks the current user with "(You)".
      */
-    public void setWaitingRoomLabelText() {
+    public void setWaitingRoomLabelText() { // TODO
         Lobby lobby = client.getLobby();
         int numPlayers = lobby.getNumOfPlayers();
         String currentUsername = client.getPlayer().getUsername();
@@ -105,7 +105,9 @@ public class WaitingRoomScreenController extends GUIController {
 
         if (client.getLobby().getNumOfPlayers() > 0)
             client.sendMessages("REMOVEPLAYERFROMLOBBY");
+
         client.sendMessages("ASKIFEMPTYLOBBY");
+
 
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         configureStage(stage, root, stage.isFullScreen());
@@ -133,6 +135,4 @@ public class WaitingRoomScreenController extends GUIController {
 
         event.consume();
     }
-
-
 }

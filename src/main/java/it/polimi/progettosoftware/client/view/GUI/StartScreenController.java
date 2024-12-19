@@ -21,19 +21,35 @@ import java.io.File;
 import java.io.IOException;
 
 public class StartScreenController extends GUIController {
-    public Button newGameButton;
-    public Button loadGameButton;
-    public Button joinGameButton;
-    public Button exitGameButton;
-    public Label usernameWarningLabel;
+    @FXML
+    private Button newGameButton;
+    @FXML
+    private Button loadGameButton;
+    @FXML
+    private Button joinGameButton;
+    @FXML
+    private Button exitGameButton;
+    @FXML
+    private Label usernameWarningLabel;
     @FXML
     private ImageView backgroundImage;
+
+    public Button getNewGameButton() {
+        return newGameButton;
+    }
+
+    public Button getLoadGameButton() {
+        return loadGameButton;
+    }
+
+    public Button getJoinGameButton() {
+        return joinGameButton;
+    }
 
     @FXML
     public void initialize() {
         Platform.runLater(() -> {
             backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
-
             usernameField.textProperty().addListener((observableValue, oldValue, newValue) -> {
                 if (newValue.length() > 12) {
                     usernameField.setText(oldValue);
@@ -52,7 +68,7 @@ public class StartScreenController extends GUIController {
                             e.printStackTrace();
                         }
                     };
-                    newGameButton.setOnAction(switchToWaitingRoomHandler);
+                    newGameButton.setOnAction(switchToWaitingRoomHandler);// TODO fare join e new differenti
                     joinGameButton.setOnAction(switchToWaitingRoomHandler);
 
                     usernameField.setOnKeyPressed(event -> {

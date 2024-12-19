@@ -124,9 +124,6 @@ public class ClientGUI extends Client implements Runnable {
             case "PONGRESPONSE":
                 this.ping = true;
                 break;
-            case "RESPONSELOBBYEMPTY":
-                responseLobbyEmpty((boolean) streamObjects.get(1));
-                break;
             case "UPDATEBOARD":
                 if (lobby.getPlayers().contains(player))
                     updateBoard((Board) streamObjects.get(1));
@@ -151,7 +148,8 @@ public class ClientGUI extends Client implements Runnable {
                 showAlert((String) streamObjects.get(1));
                 break;
             case "LOBBYCLOSED":
-                showLobbyClosed();
+                if (Objects.equals(this.lobby.getCode(), ((Lobby) streamObjects.get(1)).getCode()))
+                    GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage);
                 break;
             case "STARTGAME":
                 //  if (lobby.getPlayers().contains(player)) {
@@ -320,20 +318,6 @@ public class ClientGUI extends Client implements Runnable {
     }
 
     /**
-     * change start screen menu based on server response about if lobby is empty or not
-     */
-    public void responseLobbyEmpty(boolean lobbyAlreadyExists) {
-        Platform.runLater(() -> {
-            if (startScreenController != null) {
-                startScreenController.newGameButton.setVisible(!lobbyAlreadyExists);
-                startScreenController.loadGameButton.setVisible(!lobbyAlreadyExists);
-                startScreenController.joinGameButton.setVisible(lobbyAlreadyExists);
-                startScreenController.joinGameButton.setText(lobbyAlreadyExists ? "Join Game" : " ");
-            }
-        });
-    }
-
-    /**
      * set gameAlreadyStarted
      * update player on client handler
      * change scene from waitingRoomScreen.fxml to gameScreen.fxml
@@ -390,19 +374,8 @@ public class ClientGUI extends Client implements Runnable {
         GUIApplication.setClient(this);
     }
 
-    public void showLobbyClosed() {
-        Platform.runLater(() -> {
-            if (waitingRoomController != null) {
-//            if (waitingRoomController.lobbyClosedLabel != null) {
-//                waitingRoomController.lobbyClosedLabel.setVisible(true);
-//                waitingRoomController.waitingRoomVBox.setVisible(false);
-//            }
-            }
-        });
-    }
 
     public void setStage(Stage stage) {
         this.stage = stage;
     }
-
 }

@@ -5,12 +5,13 @@
 <?import javafx.scene.layout.AnchorPane?>
 <AnchorPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="it.polimi.progettosoftware.client.view.GUI.GameScreenController"
-            styleClass="main-game-background">
+            styleClass="main-game-background"
+            stylesheets="/css/CommonStyles.css, /css/GameScreen.css">>
 
     <ImageView fx:id="backgroundImage"
                preserveRatio="true"
-               fitWidth="800"
-               fitHeight="600"/>
+               fitHeight="720"
+               fitWidth="1280"/>
 
     <Label fx:id="player1Label"
            styleClass="player-label"

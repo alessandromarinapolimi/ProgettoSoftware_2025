@@ -83,12 +83,6 @@ public class ClientHandler implements Runnable {
             case "PINGRESPONSE":
                 this.pong = true;
                 break;
-            case "ASKIFEMPTYLOBBY":
-                if (!lobby.isInGame())
-                    this.server.broadcast("RESPONSELOBBYEMPTY", lobby.getNumOfPlayers() > 0);
-                else
-                    sendObjects("RESPONSELOBBYEMPTY", lobby.getNumOfPlayers() > 0);
-                break;
             case "UPDATEPLAYERREQUEST":
                 //   updatePlayerRequest((Board) streamObjects.get(1), gameController);
                 break;
@@ -135,7 +129,6 @@ public class ClientHandler implements Runnable {
                 lobby.setIsInGame(false);
                 server.broadcast("GAMECLOSED");
                 server.broadcast("RESETLOBBY");
-                server.broadcast("RESPONSELOBBYEMPTY", lobby.getNumOfPlayers() > 0);
                 break;
             case "QUIT":
                 quit(lobby, (User) streamObjects.get(1));
@@ -201,7 +194,6 @@ public class ClientHandler implements Runnable {
         }
         this.server.broadcast("FINALUPDATELOBBY", lobby);
         sendObjects("GOBACKTOSTARTSCREEN");
-        this.server.broadcast("RESPONSELOBBYEMPTY", lobby.getNumOfPlayers() > 0);
     }
 
     /**
@@ -287,7 +279,7 @@ public class ClientHandler implements Runnable {
         if (this.player.isMaster()) {
             lobby.removeAllPlayers();
             this.server.removeAllUsernames();
-            this.server.broadcast("LOBBYCLOSED");
+            this.server.broadcast("LOBBYCLOSED", lobby);
         } else {
             lobby.removePlayerFromLobby(this.player);
             this.server.removeLoadUsername(this.player.getUsername());
@@ -327,7 +319,6 @@ public class ClientHandler implements Runnable {
             this.player.setMaster(true);
             lobby.setMaster(players.indexOf(this.player));
             lobby.setWaiting(true);
-            this.server.broadcast("RESPONSELOBBYEMPTY", true);
         }
         sendObjects("UPDATEPLAYER", this.player);
         lobby.addPlayerToLobby(this.player);

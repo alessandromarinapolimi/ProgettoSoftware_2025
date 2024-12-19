@@ -64,11 +64,6 @@ public class GUIController extends GUIApplication {
                 boolean isFullScreenBefore = newStage != null && newStage.isFullScreen();
                 Scene scene = new Scene(root);
 
-                if (fxmlFileName.equals("/fxml/StartScreen.fxml")) {
-                    StartScreenController startScreenController = loader.getController();
-                    client.setStartScreenController(startScreenController);
-                }
-
                 if (newStage != null) {
                     newStage.setScene(scene);
                     newStage.setFullScreen(isFullScreenBefore);
