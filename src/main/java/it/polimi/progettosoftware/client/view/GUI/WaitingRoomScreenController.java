@@ -3,7 +3,6 @@ package it.polimi.progettosoftware.client.view.GUI;
 import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -20,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Objects;
 
 public class WaitingRoomScreenController extends GUIController {
     @FXML
@@ -31,102 +29,17 @@ public class WaitingRoomScreenController extends GUIController {
     private ImageView backgroundImage;
     private ArrayList<Label> playersLabel;
 
-    @FXML
-    public void initialize() {
-        backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
-
-        backButton.setOnAction(event -> {
-            try {
-                switchBackToStartScreen(event);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        });
-
-        backButton.setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.BACK_SPACE) {
-                try {
-                    switchBackToStartScreen(new ActionEvent(backButton, null));
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        });
-
-        if (startGameButton != null) {
-            // Initially hide start game button for non-masters
-            if (!client.getPlayer().isMaster()) {
-                startGameButton.setVisible(false);
-                startGameButton.setManaged(false);
-            }
-            onStartGameEnter();
-        }
-    }
-
-    public void updateLobbyView(Lobby lobby) {
-        Platform.runLater(() -> {
-            playerListViewClear();
-
-            if (getPlayerListView() != null)
-                for (User player : lobby.getPlayers())
-                    getPlayerListView().getItems().add(player.getUsername());
-
-            setWaitingRoomLabelText();
-
-            if (getStartGameButton() != null) {
-                // Only master can start game
-                if (client.getPlayer().isMaster()) {
-                    startGameButton.setVisible(true);
-                    startGameButton.setManaged(true);
-                    startGameButton.setDisable(lobby.getNumOfPlayers() < 2);
-                } else {
-                    startGameButton.setVisible(false);
-                    startGameButton.setManaged(false);
-                }
-            }
-        });
-    }
-
-    public void addPlayer(String playerName) {
-        playerListView.getItems().add(playerName);
-        checkLobbyStatus();
-    }
-
-    private void checkLobbyStatus() {
-        // Se la lobby è piena, abilita il bottone "Avvia"
-        startGameButton.setDisable(playerListView.getItems().size() < 2);
-    }
-
-    @FXML
-    private void onStartGameEnter() {
-        if (startGameButton.getScene() != null)
-            startGameButton.getScene().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                if (event.getCode() == KeyCode.ENTER) {
-                    boolean condition;
-                    if (Objects.equals(client.getPersistentMode(), "join"))
-                        condition = client.getPlayer().isMaster() && client.getLobby().getNumOfPlayers() == 2;
-                    else
-                        condition = client.getPlayer().isMaster() && client.getLobby().getNumOfPlayers() == 2;
-
-                    if (condition) {
-                        event.consume();
-                        onStartGame();
-                    } else if (!client.getPlayer().isMaster()) {
-                        event.consume();
-                    } else {
-                        event.consume();
-                    }
-                }
-            });
-    }
-
     public ListView<String> getPlayerListView() {
         return playerListView;
     }
 
-    public void playerListViewClear() {
-        if (playerListView != null)
-            playerListView.getItems().clear();
+    public Button getStartGameButton() {
+        return startGameButton;
+    }
+
+    @FXML
+    public void initialize() {
+        backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
     }
 
     /**
@@ -157,10 +70,24 @@ public class WaitingRoomScreenController extends GUIController {
         });
     }
 
-    public Button getStartGameButton() {
-        return startGameButton;
-    }
+    public void updateLobbyView(Lobby lobby) {
+        Platform.runLater(() -> {
 
+            if (playerListView != null) {
+                playerListView.getItems().clear();
+                for (User player : lobby.getPlayers())
+                    playerListView.getItems().add(player.getUsername());
+            }
+
+            if (startGameButton != null && client.getPlayer().isMaster()) {
+                startGameButton.setVisible(true);
+                startGameButton.setManaged(true);
+                startGameButton.setDisable(lobby.getNumOfPlayers() < 2);
+            }
+
+            setWaitingRoomLabelText();
+        });
+    }
 
     /**
      * Method triggered when "< Back" button is clicked
@@ -184,11 +111,28 @@ public class WaitingRoomScreenController extends GUIController {
         configureStage(stage, root, stage.isFullScreen());
     }
 
-
     /**
      * Sends a message to the server indicating that the client is ready to start the game.
      */
     public void onStartGame() {
         client.sendMessages("READYTOPLAY");
     }
+
+    public void onKeyPressed(@NotNull KeyEvent event) throws IOException {
+        if (event.getCode() == KeyCode.ENTER && client.getPlayer().isMaster() && client.getLobby().getNumOfPlayers() == 2) {
+            onStartGame();
+            event.consume();
+            return;
+        }
+
+        if (event.getCode() == KeyCode.BACK_SPACE) {
+            switchBackToStartScreen(event);
+            event.consume();
+            return;
+        }
+
+        event.consume();
+    }
+
+
 }

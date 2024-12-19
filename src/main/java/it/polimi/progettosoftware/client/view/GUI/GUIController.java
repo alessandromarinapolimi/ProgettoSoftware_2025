@@ -51,9 +51,8 @@ public class GUIController extends GUIApplication {
      *
      * @param fxmlFileName the name of the FXML file to load
      * @param newStage     the stage on which to set the new scene
-     * @param style        the CSS style file to apply to the new scene
      */
-    public static void changeScene(String fxmlFileName, Stage newStage, String style) {
+    public static void changeScene(String fxmlFileName, Stage newStage) {
         Platform.runLater(() -> {
             try {
                 URL fxmlUrl = GUIApplication.class.getResource(fxmlFileName);
@@ -64,12 +63,7 @@ public class GUIController extends GUIApplication {
 
                 boolean isFullScreenBefore = newStage != null && newStage.isFullScreen();
                 Scene scene = new Scene(root);
-                URL cssUrl = GUIApplication.class.getResource(style);
 
-                if (cssUrl != null)
-                    scene.getStylesheets().add(cssUrl.toExternalForm());
-                else
-                    System.err.println("CSS style not found");
                 if (fxmlFileName.equals("/fxml/StartScreen.fxml")) {
                     StartScreenController startScreenController = loader.getController();
                     client.setStartScreenController(startScreenController);

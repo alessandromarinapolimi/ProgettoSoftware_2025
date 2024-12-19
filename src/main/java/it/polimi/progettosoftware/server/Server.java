@@ -60,11 +60,7 @@ public class Server implements Runnable {
      */
     public void broadcast(String message, Object... objects) {
         for (ClientHandler client : clientList) {
-            try {
-                client.sendObjects(message, objects);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+            client.sendObjects(message, objects);
         }
     }
 

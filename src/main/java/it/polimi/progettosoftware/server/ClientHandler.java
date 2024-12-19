@@ -77,9 +77,10 @@ public class ClientHandler implements Runnable {
                 connection(lobby);
                 break;
             case "PONG":
-                sendObjects("PINGRESPONSE");
+                Thread.sleep(100);
+                sendObjects("PONGRESPONSE");
                 break;
-            case "PONGRESPONSE":
+            case "PINGRESPONSE":
                 this.pong = true;
                 break;
             case "ASKIFEMPTYLOBBY":
@@ -211,47 +212,34 @@ public class ClientHandler implements Runnable {
     public void connection(Lobby lobby) throws IOException {
         sendObjects("UPDATELOBBY", lobby);
         new Thread(this::ping).start();
-        sendObjects("STARTPING");
+        sendObjects("STARTPINGING");
     }
 
     /**
-     * set pong=false and ping it.polimi.ingsw.client to verify that is still connected
+     * set pong=false and ping client to verify that is still connected
      */
-    @SuppressWarnings("BusyWait")
     public void ping() {
         Timer timer = new Timer();
         ClientHandler handler = this;
         TimerTask task = new TimerTask() {
             @Override
             public void run() {
-                if (server.getClientList().contains(handler)) {
-                    if (pong) {
-                        pong = false;
-                        try {
-                            sendObjects("PING");
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    } else {
-                        System.out.println("Client disconnected");
-                        disconnection = true;
-                        timer.cancel();
-                    }
+                if (!server.getClientList().contains(handler)) {
+                    disconnection = true;
+                    timer.cancel();
+                    return;
+                }
+                if (pong) {
+                    pong = false;
+                    sendObjects("PING");
                 } else {
+                    System.out.println("Client " + handler + " disconnected");
                     disconnection = true;
                     timer.cancel();
                 }
             }
         };
         timer.scheduleAtFixedRate(task, 1000, 10000);
-        while (!disconnection) {
-            try {
-                Thread.sleep(1000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-        }
     }
 
     public void endGame(@NotNull GameController gameController, Lobby lobby) {
@@ -431,14 +419,18 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    public void sendObjects(Object @NotNull ... objects) throws IOException {
-        for (Object obj : objects) {
-            out.writeUnshared(obj);
+    public void sendObjects(Object @NotNull ... objects) {
+        try {
+            for (Object obj : objects) {
+                out.writeUnshared(obj);
+                out.flush();
+            }
+            out.writeObject(null);
+            out.reset();
             out.flush();
+        } catch (IOException e) {
+            System.out.println("Connection with client " + this + " failed");
         }
-        out.writeObject(null);
-        out.reset();
-        out.flush();
     }
 
     public @NotNull List<Object> readObjects(@NotNull ObjectInputStream in) throws IOException, ClassNotFoundException {

@@ -11,7 +11,8 @@
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="it.polimi.progettosoftware.client.view.GUI.WaitingRoomScreenController"
            styleClass="waiting-room-screen"
-           stylesheets="/css/CommonStyles.css, /css/WaitingRoom.css">
+           stylesheets="/css/CommonStyles.css, /css/WaitingRoom.css"
+           onKeyPressed="#onKeyPressed">
 
     <ImageView fx:id="backgroundImage"
                preserveRatio="true"
@@ -41,13 +42,15 @@
         />
 
         <HBox spacing="15" alignment="CENTER">
-            <Button text="Back"
+
+            <Button fx:id="backButton"
+                    text="Back"
                     onAction="#switchBackToStartScreen"
-                    fx:id="backButton"
                     styleClass="base-button"/>
-            <Button text="Start Game"
+
+            <Button fx:id="startGameButton"
+                    text="Start Game"
                     onAction="#onStartGame"
-                    fx:id="startGameButton"
                     styleClass="base-button"
                     visible="false"
                     managed="false"/>

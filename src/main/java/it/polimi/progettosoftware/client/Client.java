@@ -50,7 +50,6 @@ public abstract class Client {
     }
 
 
-
     public void sendMessages(Object @NotNull ... messages) {
         try {
             for (Object obj : messages) {
@@ -61,7 +60,7 @@ public abstract class Client {
             out.reset();
             out.flush();
         } catch (IOException e) {
-            System.out.println("Server closed");
+            System.out.println("Connection with server failed");
         }
     }
 

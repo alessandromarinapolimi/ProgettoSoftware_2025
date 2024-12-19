@@ -92,7 +92,7 @@ public class ClientGUI extends Client implements Runnable {
             } catch (EOFException e) {
                 disconnection = true;
                 throw new RuntimeException(e);
-            } catch (ClassNotFoundException | IOException e) {
+            } catch (ClassNotFoundException | IOException | InterruptedException e) {
                 System.out.println("Server closed");
                 disconnection = true;
             }
@@ -112,15 +112,16 @@ public class ClientGUI extends Client implements Runnable {
      * @param streamObjects the list of objects received from the server
      */
     @Override
-    public void handleResponse(@NotNull List<Object> streamObjects) {
+    public void handleResponse(@NotNull List<Object> streamObjects) throws InterruptedException {
         switch (streamObjects.get(0).toString()) {
-            case "STARTPING":
+            case "STARTPINGING":
                 new Thread(this::pong).start();
                 break;
             case "PING":
-                sendMessages("PONGRESPONSE");
+                Thread.sleep(100);
+                sendMessages("PINGRESPONSE");
                 break;
-            case "PINGRESPONSE":
+            case "PONGRESPONSE":
                 this.ping = true;
                 break;
             case "RESPONSELOBBYEMPTY":
@@ -185,7 +186,7 @@ public class ClientGUI extends Client implements Runnable {
                     goToResultScreen();
                 break;
             case "GOBACKTOSTARTSCREEN":
-                GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage, "/css/GameScreen.css");
+                GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage);
                 break;
             case "STOPEXECUTION":
                 sendMessages("CLOSE");
@@ -196,7 +197,6 @@ public class ClientGUI extends Client implements Runnable {
         }
     }
 
-    @SuppressWarnings("BusyWait")
     @Override
     public void pong() {
         Timer timer = new Timer();
@@ -215,14 +215,6 @@ public class ClientGUI extends Client implements Runnable {
             }
         };
         timer.scheduleAtFixedRate(task, 1000, 10000);
-        while (!disconnection) {
-            try {
-                Thread.sleep(1000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-        }
     }
 
     /**
@@ -348,7 +340,7 @@ public class ClientGUI extends Client implements Runnable {
      */
     public void startGame() {
         sendMessages("UPDATEPLAYERONCLIENTHANDLER", player);
-        GUIController.changeScene("/fxml/GameScreen.fxml", GUIController.stage, "/css/GameScreen.css");
+        GUIController.changeScene("/fxml/GameScreen.fxml", GUIController.stage);
     }
 
 
@@ -385,7 +377,7 @@ public class ClientGUI extends Client implements Runnable {
     public void updateLobbyChangeScene(Lobby lobby) {
         updateLobby(lobby);
         Platform.runLater(() -> {
-            if (waitingRoomController != null) {
+            if (waitingRoomController != null) { // TODO rendere robusto
                 waitingRoomController.updateLobbyView(lobby);
             }
         });
