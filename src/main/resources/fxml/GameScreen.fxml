@@ -1,30 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.AnchorPane?>
-<AnchorPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="it.polimi.progettosoftware.client.view.GUI.GameScreenController"
-            styleClass="main-game-background"
-            stylesheets="/css/CommonStyles.css, /css/GameScreen.css">>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.paint.Color?>
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="it.polimi.progettosoftware.client.view.GUI.GameScreenController"
+           fx:id="root"
+           styleClass="game-screen"
+           stylesheets="/css/CommonStyles.css, /css/GameScreen.css">
 
     <ImageView fx:id="backgroundImage"
                preserveRatio="true"
                fitHeight="720"
-               fitWidth="1280"/>
+               fitWidth="1280">
+    </ImageView>
 
-    <Label fx:id="player1Label"
-           styleClass="player-label"
-           layoutX="20"
-           layoutY="20"/>
+    <AnchorPane>
+        <Label fx:id="player1Label"
+               styleClass="player-label, player-label-left"
+               AnchorPane.leftAnchor="30.0"
+               AnchorPane.topAnchor="20.0"
+               text="Player 1">
+            <effect>
+                <DropShadow>
+                    <color>
+                        <Color opacity="0.5"/>
+                    </color>
+                </DropShadow>
+            </effect>
+        </Label>
 
-    <Label fx:id="player2Label"
-           styleClass="player-label"
-           layoutX="-20"
-           layoutY="20"/>
+        <Label fx:id="player2Label"
+               styleClass="player-label, player-label-right"
+               AnchorPane.rightAnchor="30.0"
+               AnchorPane.topAnchor="20.0"
+               text="Player 2">
+            <effect>
+                <DropShadow>
+                    <color>
+                        <Color opacity="0.5"/>
+                    </color>
+                </DropShadow>
+            </effect>
+        </Label>
 
-    <Label fx:id="centerTitleLabel"
-           styleClass="center-title"
-           layoutX="50"
-           layoutY="50"/>
-</AnchorPane>
+        <Label fx:id="centerTitleLabel"
+               styleClass="center-title"
+               AnchorPane.topAnchor="50.0"
+               AnchorPane.leftAnchor="0.0"
+               AnchorPane.rightAnchor="0.0"/>
+    </AnchorPane>
+</StackPane>

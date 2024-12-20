@@ -1,6 +1,7 @@
 package it.polimi.progettosoftware.client.view.GUI;
 
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -81,6 +82,41 @@ public class GUIController extends GUIApplication {
     public void initialize() {
         stage = new Stage();
         client.setStage(stage);
+    }
+
+    protected void resizeManager(Node root, ImageView backgroundImage) {
+        Platform.runLater(() -> {
+            Scene scene = root.getScene();
+            if (scene != null) {
+                Stage stage = (Stage) scene.getWindow();
+                if (stage != null) {
+                    // Set initial minimum dimensions
+                    stage.setMinWidth(640);
+                    stage.setMinHeight(360);
+
+                    // Bind background image size to scene size
+                    backgroundImage.fitWidthProperty().bind(scene.widthProperty());
+                    backgroundImage.fitHeightProperty().bind(scene.heightProperty());
+
+                    // Single listener for both width and height
+                    ChangeListener<Number> dimensionListener = (obs, oldVal, newVal) -> {
+                        double width = stage.getWidth();
+                        double height = stage.getHeight();
+
+                        if (obs == stage.widthProperty()) {
+                            height = width * 9.0 / 16.0;
+                            stage.setHeight(height);
+                        } else {
+                            width = height * 16.0 / 9.0;
+                            stage.setWidth(width);
+                        }
+                    };
+
+                    stage.widthProperty().addListener(dimensionListener);
+                    stage.heightProperty().addListener(dimensionListener);
+                }
+            }
+        });
     }
 
     /**

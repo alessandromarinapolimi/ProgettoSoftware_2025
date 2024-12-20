@@ -152,10 +152,8 @@ public class ClientGUI extends Client implements Runnable {
                     GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage);
                 break;
             case "STARTGAME":
-                //  if (lobby.getPlayers().contains(player)) {
-                // player.setGameClosed(false); // TODO
-                startGame();
-                //   }
+                if (Objects.equals(this.lobby.getCode(), streamObjects.get(1)))
+                    startGame();
                 break;
             case "STARTTURN":
                 if (lobby.getPlayers().contains(player))
@@ -212,7 +210,7 @@ public class ClientGUI extends Client implements Runnable {
                 }
             }
         };
-        timer.scheduleAtFixedRate(task, 1000, 10000);
+        timer.scheduleAtFixedRate(task, 10000, 10000);
     }
 
     /**

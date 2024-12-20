@@ -175,7 +175,7 @@ public class ClientHandler implements Runnable {
 //                    players.get(i).setPositionSpiedPlayerInLobby(i);
 //                    this.server.getClientList().get(j).sendObjects("UPDATEPLAYER", players.get(i));
 //                }
-        this.server.broadcast("STARTGAME", lobby.isInGame());
+        this.server.broadcast("STARTGAME", lobby.getCode());
     }
 
     private void stopGame(@NotNull Lobby lobby, @NotNull GameController gameController) {
@@ -231,7 +231,7 @@ public class ClientHandler implements Runnable {
                 }
             }
         };
-        timer.scheduleAtFixedRate(task, 1000, 10000);
+        timer.scheduleAtFixedRate(task, 10000, 10000);
     }
 
     public void endGame(@NotNull GameController gameController, Lobby lobby) {

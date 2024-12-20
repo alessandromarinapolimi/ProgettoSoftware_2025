@@ -8,6 +8,7 @@
 <?import javafx.scene.text.Font?>
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="it.polimi.progettosoftware.client.view.GUI.StartScreenController"
+           fx:id="root"
            styleClass="start-screen"
            stylesheets="/css/CommonStyles.css, /css/StartScreen.css">
 

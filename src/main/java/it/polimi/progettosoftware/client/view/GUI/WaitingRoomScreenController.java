@@ -14,6 +14,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,6 +22,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 public class WaitingRoomScreenController extends GUIController {
+    @FXML
+    private StackPane root;
     @FXML
     private ListView<String> playerListView;
     @FXML
@@ -40,6 +43,7 @@ public class WaitingRoomScreenController extends GUIController {
     @FXML
     public void initialize() {
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
+        resizeManager(root, backgroundImage);
     }
 
     /**

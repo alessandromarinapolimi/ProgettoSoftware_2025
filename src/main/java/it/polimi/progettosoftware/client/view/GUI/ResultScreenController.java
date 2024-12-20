@@ -7,6 +7,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,6 +15,8 @@ import java.io.IOException;
 import java.util.List;
 
 public class ResultScreenController extends GUIController {
+    @FXML
+    private StackPane root;
     @FXML
     private ImageView backgroundImage;
     @FXML
@@ -23,6 +26,7 @@ public class ResultScreenController extends GUIController {
 
     @FXML
     public void initialize() {
+        resizeManager(root, backgroundImage);
         // Carica l'immagine di sfondo
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
         backgroundImage.setPreserveRatio(true);

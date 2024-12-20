@@ -13,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.StackPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
@@ -21,6 +22,8 @@ import java.io.File;
 import java.io.IOException;
 
 public class StartScreenController extends GUIController {
+    @FXML
+    private StackPane root;
     @FXML
     private Button newGameButton;
     @FXML
@@ -48,6 +51,8 @@ public class StartScreenController extends GUIController {
 
     @FXML
     public void initialize() {
+        resizeManager(root, backgroundImage);
+
         Platform.runLater(() -> {
             backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
             usernameField.textProperty().addListener((observableValue, oldValue, newValue) -> {
