@@ -86,7 +86,7 @@ public class WaitingRoomScreenController extends GUIController {
             if (startGameButton != null && client.getPlayer().isMaster()) {
                 startGameButton.setVisible(true);
                 startGameButton.setManaged(true);
-                startGameButton.setDisable(lobby.getNumOfPlayers() < 2);
+                startGameButton.setDisable(false); // todo lobby.getNumOfPlayers() < 2
             }
 
             setWaitingRoomLabelText();

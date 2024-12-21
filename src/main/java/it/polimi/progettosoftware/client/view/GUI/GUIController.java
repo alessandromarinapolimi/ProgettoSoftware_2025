@@ -22,6 +22,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 /**
@@ -94,24 +95,52 @@ public class GUIController extends GUIApplication {
                     stage.setMinWidth(640);
                     stage.setMinHeight(360);
 
-                    // Bind background image size to scene size
-                    backgroundImage.fitWidthProperty().bind(scene.widthProperty());
-                    backgroundImage.fitHeightProperty().bind(scene.heightProperty());
+                    // Configure background image
+                    backgroundImage.setPreserveRatio(true);
+
+                    // Use AtomicBoolean to prevent recursive calls
+                    AtomicBoolean isAdjusting = new AtomicBoolean(false);
 
                     // Single listener for both width and height
                     ChangeListener<Number> dimensionListener = (obs, oldVal, newVal) -> {
-                        double width = stage.getWidth();
-                        double height = stage.getHeight();
+                        if (!isAdjusting.get()) {
+                            isAdjusting.set(true);
 
-                        if (obs == stage.widthProperty()) {
-                            height = width * 9.0 / 16.0;
-                            stage.setHeight(height);
-                        } else {
-                            width = height * 16.0 / 9.0;
-                            stage.setWidth(width);
+                            double width = stage.getWidth();
+                            double height = stage.getHeight();
+                            double aspectRatio = 16.0 / 9.0;
+
+                            // Calcola le dimensioni target basate su quale proprietà è cambiata
+                            if (obs == stage.widthProperty()) {
+                                double targetHeight = width / aspectRatio;
+                                // Usa una soglia per evitare micro-aggiustamenti
+                                if (Math.abs(height - targetHeight) > 1) {
+                                    stage.setHeight(targetHeight);
+                                }
+                            } else {
+                                double targetWidth = height * aspectRatio;
+                                if (Math.abs(width - targetWidth) > 1) {
+                                    stage.setWidth(targetWidth);
+                                }
+                            }
+
+                            // Aggiorna le dimensioni dell'immagine di sfondo
+                            double sceneWidth = scene.getWidth();
+                            double sceneHeight = scene.getHeight();
+
+                            if (sceneWidth / sceneHeight > aspectRatio) {
+                                backgroundImage.setFitWidth(sceneWidth);
+                                backgroundImage.setFitHeight(sceneWidth / aspectRatio);
+                            } else {
+                                backgroundImage.setFitHeight(sceneHeight);
+                                backgroundImage.setFitWidth(sceneHeight * aspectRatio);
+                            }
+
+                            isAdjusting.set(false);
                         }
                     };
 
+                    // Aggiungi i listener una sola volta
                     stage.widthProperty().addListener(dimensionListener);
                     stage.heightProperty().addListener(dimensionListener);
                 }

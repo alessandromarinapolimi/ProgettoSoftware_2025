@@ -51,5 +51,14 @@
                AnchorPane.topAnchor="50.0"
                AnchorPane.leftAnchor="0.0"
                AnchorPane.rightAnchor="0.0"/>
+
+        <!-- Adding the circular button container -->
+        <Pane fx:id="circularButtonContainer"
+              styleClass="circular-container"
+              AnchorPane.topAnchor="0.0"
+              AnchorPane.bottomAnchor="0.0"
+              AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0">
+        </Pane>
     </AnchorPane>
 </StackPane>

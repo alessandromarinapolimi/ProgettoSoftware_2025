@@ -26,3 +26,34 @@
     -fx-alignment: center;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 10, 0, 0, 0);
 }
+
+.circular-container {
+    -fx-background-color: transparent;
+}
+
+.circle-button {
+    -fx-background-radius: 50%;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(255, 255, 255, 0.5);
+    -fx-border-radius: 50%;
+    -fx-border-width: 2px;
+    -fx-cursor: hand;
+}
+
+.circle-button:hover {
+    -fx-border-color: white;
+}
+
+.circle-button.with-pebble-black {
+    -fx-background-image: url('/images/pebble_black.png');
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+
+.circle-button.with-pebble-white {
+    -fx-background-image: url('/images/pebble_white.png');
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
