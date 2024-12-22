@@ -19,13 +19,18 @@ public class Lobby implements Serializable {
         this(new ArrayList<>());
     }
 
+    public Lobby(String code) {
+        this(new ArrayList<>());
+        this.code = code;
+    }
+
     public Lobby(ArrayList<User> players) {
         this.players = players;
         this.ranking = new ArrayList<>();
         this.isPreGameEnded = 0;
         this.isWaiting = false;
         this.isInGame = false;
-        this.code = "TEST";
+        this.code = "TEST"; // TODO
     }
 
     public Lobby(ArrayList<User> players, int master) {

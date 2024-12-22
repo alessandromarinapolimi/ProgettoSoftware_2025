@@ -12,13 +12,13 @@ public class Lapillus implements Serializable {
     private String name;
 
     public Lapillus() {
-        this.position = -1;
     }
 
-    public Lapillus(int id, String name) {
+    public Lapillus(int id, String name, int position) {
         this();
         this.id = id;
         this.name = name;
+        this.position = position;
     }
 
     /**

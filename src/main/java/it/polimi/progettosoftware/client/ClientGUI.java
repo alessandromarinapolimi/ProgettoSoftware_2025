@@ -115,7 +115,7 @@ public class ClientGUI extends Client implements Runnable {
     public void handleResponse(@NotNull List<Object> streamObjects) throws InterruptedException {
         switch (streamObjects.get(0).toString()) {
             case "STARTPINGING":
-                new Thread(this::pong).start();
+                //   new Thread(this::pong).start();
                 break;
             case "PING":
                 Thread.sleep(100);
@@ -369,6 +369,11 @@ public class ClientGUI extends Client implements Runnable {
     @Override
     public void updateLobby(Lobby lobbyParam) {
         lobby = lobbyParam;
+        //TODO rifarlo con gli id
+        player = lobby.getPlayers().stream()
+                .filter(p -> p.getUsername().equals(player.getUsername()))
+                .findFirst()
+                .orElse(player);
         GUIApplication.setClient(this);
     }
 

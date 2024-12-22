@@ -1,5 +1,6 @@
 package it.polimi.progettosoftware.client.view.GUI;
 
+import it.polimi.progettosoftware.server.model.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -20,7 +21,8 @@ public class GameScreenController extends GUIController {
     private static final int NUM_OUTER_BUTTONS = 8;
     private static final double BASE_BUTTON_SIZE = 60;
     private static final double BASE_WINDOW_WIDTH = 1280.0;
-    private final List<Button> circleButtons = new ArrayList<>();
+    private final List<LapillusButton> lapilliButtons = new ArrayList<>();
+
     @FXML
     private StackPane root;
     @FXML
@@ -38,42 +40,51 @@ public class GameScreenController extends GUIController {
     public void initialize() {
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
         resizeManager(root, backgroundImage);
-        // Create center button
-        Button centerButton = createButton();
-        circleButtons.add(centerButton);
 
-        // Create outer buttons
+        // Create center button with index 8
+        LapillusButton centerButton = createButton(8);
+        lapilliButtons.add(centerButton);
+
+        // Create outer buttons with indices 0-7
         for (int i = 0; i < NUM_OUTER_BUTTONS; i++) {
-            Button button = createButton();
-            circleButtons.add(button);
+            LapillusButton button = createButton(i);
+            lapilliButtons.add(button);
         }
 
         // Add all buttons to the container
-        circularButtonContainer.getChildren().addAll(circleButtons);
+        circularButtonContainer.getChildren().addAll(lapilliButtons);
 
         // Bind the button positions to container size
         setupDynamicPositioning();
     }
 
-    private Button createButton() {
-        Button button = new Button();
+    private @NotNull LapillusButton createButton(int index) {
+        LapillusButton button = new LapillusButton(index);
         button.getStyleClass().add("circle-button");
         button.setOnAction(event -> togglePebble(button));
         return button;
     }
 
     private void setupDynamicPositioning() {
-        // Bind center button position
         circularButtonContainer.widthProperty().addListener((obs, oldVal, newVal) -> updateButtonPositions());
         circularButtonContainer.heightProperty().addListener((obs, oldVal, newVal) -> updateButtonPositions());
     }
 
-    private void togglePebble(@NotNull Button button) {
-        String squad = client.getPlayer().isMaster() ? "black" : "white";
+    private void togglePebble(@NotNull LapillusButton button) {
+        User player = client.getPlayer();
+
+        if (!player.getTurnToken())
+            return;
+        
+        String squad = player.isMaster() ? "black" : "white";
+
         if (button.getStyleClass().contains("with-pebble-" + squad)) {
-            button.getStyleClass().remove("with-pebble-" + squad);
+            //  button.getStyleClass().remove("with-pebble-" + squad);
         } else {
-            button.getStyleClass().add("with-pebble-" + squad);
+            if (!getLobby().isPreGameEnded()) {
+                button.getStyleClass().add("with-pebble-" + squad);
+                client.sendMessages("LAPILLUSPLACED", button.getIndex());
+            }
         }
     }
 
@@ -86,7 +97,7 @@ public class GameScreenController extends GUIController {
         double currentButtonSize = BASE_BUTTON_SIZE * scale;
 
         // Aggiorna le dimensioni di tutti i bottoni
-        for (Button button : circleButtons) {
+        for (LapillusButton button : lapilliButtons) {
             button.setPrefSize(currentButtonSize, currentButtonSize);
             button.setMinSize(currentButtonSize, currentButtonSize);
             button.setMaxSize(currentButtonSize, currentButtonSize);
@@ -97,13 +108,13 @@ public class GameScreenController extends GUIController {
         double radius = Math.min(centerX, centerY) * 0.57;
 
         // Aggiorna posizione bottone centrale
-        Button centerButton = circleButtons.get(0);
+        LapillusButton centerButton = lapilliButtons.get(0);
         centerButton.setLayoutX(centerX - currentButtonSize / 2);
         centerButton.setLayoutY(centerY - currentButtonSize / 2);
 
         // Aggiorna posizione bottoni esterni
         for (int i = 0; i < NUM_OUTER_BUTTONS; i++) {
-            Button button = circleButtons.get(i + 1);
+            LapillusButton button = lapilliButtons.get(i + 1);
             double angle = 2 * Math.PI * i / NUM_OUTER_BUTTONS - Math.PI / 2;
 
             double x = centerX + radius * Math.cos(angle) - currentButtonSize / 2;
@@ -131,5 +142,19 @@ public class GameScreenController extends GUIController {
 
     public void showConfetti() {
         // Confetti animation logic
+    }
+}
+
+// Classe per il bottone con indice
+class LapillusButton extends Button {
+    private final int index;
+
+    public LapillusButton(int index) {
+        super();
+        this.index = index;
+    }
+
+    public int getIndex() {
+        return index;
     }
 }

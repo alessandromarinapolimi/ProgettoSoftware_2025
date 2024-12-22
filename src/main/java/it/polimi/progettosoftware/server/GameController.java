@@ -6,6 +6,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import it.polimi.progettosoftware.server.model.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
@@ -56,7 +57,6 @@ public class GameController {
 
     /**
      * Gives lapilli to all players.
-     *
      */
     private void giveLapilliToPlayers() {
         for (User player : this.game.getPlayers())
@@ -129,27 +129,32 @@ public class GameController {
     public void placeLapillus(int position) {
         User player = this.game.getLobby().getPlayers().get(this.currentPlayer);
         Board board = this.game.getBoard();
-        Lapillus lapillus = new Lapillus(player.getLapilli().size(),player.getUsername());
-        board.placeLapillus(lapillus, position);
+        Lapillus lapillus = new Lapillus(player.getLapilli().size(), player.getUsername(), position);
+
+        board.placeLapillus(lapillus);
         player.placeLapillus(position);
         board.updateNewAvailablePositions(position);
-       if (board.hasPlayerWon(player))
-           this.isEnded = true;
+
+        if (player.getLapilli().size() == 3 && board.hasPlayerWon(player))
+            this.isEnded = true;
+        else
+            turnManager(player);
     }
 
     public void moveLapillus(int newPosition, int oldPosition) {
         User player = this.game.getLobby().getPlayers().get(currentPlayer);
         Board board = this.game.getBoard();
 
-        board.moveLapillus(newPosition,  oldPosition);
-        player.moveLapillus(newPosition,  oldPosition);
+        board.moveLapillus(newPosition, oldPosition);
+        player.moveLapillus(newPosition, oldPosition);
 
         board.updateOldAvailablePositions(oldPosition);
         board.updateNewAvailablePositions(newPosition);
 
         if (board.hasPlayerWon(player))
             this.isEnded = true;
-
+        else
+            turnManager(player);
     }
 
 
@@ -190,8 +195,7 @@ public class GameController {
      * Manages turns during the game.
      */
     // TODO
-    private void turnManager() {
-        User currentPlayer = this.game.getLobby().getPlayers().get(this.currentPlayer);
+    private void turnManager(@NotNull User currentPlayer) {
         currentPlayer.setTurnToken(false);
         this.currentPlayer = 1 - this.currentPlayer;
         startTurn();

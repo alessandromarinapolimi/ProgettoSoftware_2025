@@ -1,7 +1,10 @@
 package it.polimi.progettosoftware.server;
 
 
-import it.polimi.progettosoftware.server.model.*;
+import it.polimi.progettosoftware.server.model.Board;
+import it.polimi.progettosoftware.server.model.Game;
+import it.polimi.progettosoftware.server.model.Lobby;
+import it.polimi.progettosoftware.server.model.User;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -18,7 +21,7 @@ public class ClientHandler implements Runnable {
     private final ObjectInputStream in;
     private final ObjectOutputStream out;
     private final Server server;
-    private final String fileName;
+    private String fileName;
     private boolean pong;
     private boolean disconnection;
     private User player;
@@ -83,9 +86,9 @@ public class ClientHandler implements Runnable {
             case "PINGRESPONSE":
                 this.pong = true;
                 break;
-            case "UPDATEPLAYERREQUEST":
-                //   updatePlayerRequest((Board) streamObjects.get(1), gameController);
-                break;
+//            case "UPDATEPLAYERREQUEST":
+//                updatePlayerRequest((User) streamObjects.get(1), gameController);
+//                break;
             case "UPDATEPLAYERONCLIENTHANDLER":
                 this.player = (User) streamObjects.get(1);
                 break;
@@ -116,7 +119,7 @@ public class ClientHandler implements Runnable {
                 //  sendObjects("STARTTURN", gameController.getCurrentPlayer().getUsername(), game.isEnding());
                 break;
             case "LAPILLUSPLACED":
-                lapillusPlaced(lobby, players, (Lapillus) streamObjects.get(1), (int) streamObjects.get(2), gameController, board);
+                lapillusPlaced(lobby, (int) streamObjects.get(1), gameController, board);
                 break;
             case "LAPILLUSMOVED":
                 lapillusMoved(lobby, players, (int) streamObjects.get(1), (int) streamObjects.get(2), gameController, board);
@@ -147,6 +150,7 @@ public class ClientHandler implements Runnable {
         }
     }
 
+
     private void readyToPlay(@NotNull Lobby lobby) throws IOException {
         lobby.setIsInGame(true);
         GameController gameController;
@@ -163,18 +167,15 @@ public class ClientHandler implements Runnable {
         Board board = game.getBoard();
         this.server.broadcast("UPDATEBOARD", board);
         lobby = game.getLobby();
-        ArrayList<User> players = lobby.getPlayers();
-        if (Objects.equals(this.persistentMode, "load"))
+
+        if (Objects.equals(this.persistentMode, "load")) {
+            ArrayList<User> players = lobby.getPlayers();
             for (int userIndex = 0; userIndex < players.size(); userIndex++)
                 players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
+        }
+
         this.server.removeAllUsernames();
         this.server.broadcast("UPDATELOBBY", lobby);
-//        for (int i = 0; i < players.size(); i++)
-//            for (int j = 0; j < server.getClientList().size(); j++)
-//                if (players.get(i).equals(this.server.getClientList().get(j).player)) {
-//                    players.get(i).setPositionSpiedPlayerInLobby(i);
-//                    this.server.getClientList().get(j).sendObjects("UPDATEPLAYER", players.get(i));
-//                }
         this.server.broadcast("STARTGAME", lobby.getCode());
     }
 
@@ -203,7 +204,7 @@ public class ClientHandler implements Runnable {
      */
     public void connection(Lobby lobby) throws IOException {
         sendObjects("UPDATELOBBY", lobby);
-        new Thread(this::ping).start();
+        //   new Thread(this::ping).start();
         sendObjects("STARTPINGING");
     }
 
@@ -242,17 +243,15 @@ public class ClientHandler implements Runnable {
         this.server.broadcast("GOTORESULTSCREEN");
     }
 
-    // TODO
-    public void lapillusPlaced(Lobby lobby, ArrayList<User> players, Lapillus handCardSelected, int position, @NotNull GameController gameController, @NotNull Board board) throws IOException {
+    public void lapillusPlaced(Lobby lobby, int position, @NotNull GameController gameController, @NotNull Board board) {
         gameController.placeLapillus(position);
-
 
         //  this.player = updatePlayerFromLobby(this.player, players);
 
         sendObjects("UPDATEPLAYER", this.player);
         this.server.broadcast("UPDATELOBBY", lobby);
+        this.server.broadcast("UPDATEBOARD", board);
 
-        //TODO forse "PASSTURN"? endGame
 
     }
 
@@ -292,21 +291,15 @@ public class ClientHandler implements Runnable {
 
 
     public void joinLobby(Lobby lobby, ArrayList<User> players, String username, Object thirdObject) throws Exception {
-        //      int lobbySize = 2;
-        //        if (Objects.equals(this.mode, "load")) {
-        //            persistentMode = "load";
-        //            assert thirdObject instanceof String;
-        //            this.fileName = (String) thirdObject;
-        //            lobbySize = lobbyTracker(this.fileName).getNumOfPlayers();
-        //        }
+        if (Objects.equals(this.mode, "load")) {
+            persistentMode = "load";
+            assert thirdObject instanceof String;
+            this.fileName = (String) thirdObject;
+        }
+
         this.player = new User(username);
         addPlayerToLobbyAndNotifyAllClients(lobby, players);
     }
-
-    //    private Lobby lobbyTracker(String fileName) {
-    //        GameController gameController = new GameController(fileName);
-    //        return gameController.getGame().getLobby();
-    //    }
 
     /**
      * add player to lobby

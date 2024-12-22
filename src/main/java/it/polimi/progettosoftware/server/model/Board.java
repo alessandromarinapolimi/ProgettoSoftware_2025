@@ -49,8 +49,8 @@ public class Board implements Serializable {
         this.availablePositions[oldPosition] = true;
     }
 
-    public void placeLapillus(@NotNull Lapillus lapillus, int position) {
-        this.lapilli.set(position, lapillus);
+    public void placeLapillus(@NotNull Lapillus lapillus) {
+        this.lapilli.add(lapillus);
     }
 
     public void moveLapillus(int newPosition, int oldPosition) {

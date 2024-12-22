@@ -38,7 +38,7 @@ public class Server implements Runnable {
     public void run() {
         System.out.println("Server started");
         this.lobbies = new ArrayList<>();
-        this.lobbies.add(new Lobby());
+        this.lobbies.add(new Lobby("SERVER"));
         ConnectionUtil conn = new ConnectionUtil();
         try {
             ServerSocket serverSocket = new ServerSocket(conn.port);

@@ -11,6 +11,7 @@ public class User implements Serializable {
     private boolean isMaster;
     private int score;
 
+    // TODO aggiungere id
     public User() {
         score = 0;
         lapilli = new ArrayList<>();
