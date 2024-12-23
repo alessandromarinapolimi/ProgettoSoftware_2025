@@ -1,5 +1,7 @@
-package it.polimi.progettosoftware.client.view.GUI;
+package it.polimi.progettosoftware.client.view.GUI.screens;
 
+import it.polimi.progettosoftware.client.view.GUI.GUIController;
+import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -75,17 +77,19 @@ public class GameScreenController extends GUIController {
 
         if (!player.getTurnToken())
             return;
-        
+
         String squad = player.isMaster() ? "black" : "white";
 
-        if (button.getStyleClass().contains("with-pebble-" + squad)) {
-            //  button.getStyleClass().remove("with-pebble-" + squad);
-        } else {
-            if (!getLobby().isPreGameEnded()) {
-                button.getStyleClass().add("with-pebble-" + squad);
-                client.sendMessages("LAPILLUSPLACED", button.getIndex());
-            }
+
+        if (!getLobby().isPreGameEnded()) {
+            if (button.getStyleClass().contains("with-pebble-" + squad))
+                return;
+            button.getStyleClass().add("with-pebble-" + squad);
+            client.sendMessages("LAPILLUSPLACED", button.getIndex());
+            return;
         }
+        // todo
+        String squad1;
     }
 
     private void updateButtonPositions() {
@@ -142,6 +146,15 @@ public class GameScreenController extends GUIController {
 
     public void showConfetti() {
         // Confetti animation logic
+    }
+
+
+    public void removeLapillus(int oldPosition) {
+        lapilliButtons.get(oldPosition).getStyleClass().remove("with-pebble-" + (client.getPlayer().isMaster() ? "black" : "white"));
+    }
+
+    public void placeLapillus(int newPosition) {
+        lapilliButtons.get(newPosition).getStyleClass().add("with-pebble-" + (client.getPlayer().isMaster() ? "black" : "white"));
     }
 }
 

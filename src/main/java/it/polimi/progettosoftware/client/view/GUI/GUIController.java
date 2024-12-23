@@ -63,16 +63,11 @@ public class GUIController extends GUIApplication {
                 FXMLLoader loader = new FXMLLoader(fxmlUrl);
                 Parent root = loader.load();
 
-                boolean isFullScreenBefore = newStage != null && newStage.isFullScreen();
-                Scene scene = new Scene(root);
+                client.setScreenController(Optional.ofNullable(loader.getController()));
 
-                if (newStage != null) {
-                    newStage.setScene(scene);
-                    newStage.setFullScreen(isFullScreenBefore);
-                    newStage.setMinWidth(1280);
-                    newStage.setMinHeight(720);
-                    newStage.show();
-                }
+                if (newStage != null)
+                    GUIApplication.configureStage(newStage, root, newStage.isFullScreen() && newStage.isFullScreen());
+
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

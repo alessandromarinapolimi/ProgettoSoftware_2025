@@ -1,5 +1,7 @@
-package it.polimi.progettosoftware.client.view.GUI;
+package it.polimi.progettosoftware.client.view.GUI.screens;
 
+import it.polimi.progettosoftware.client.view.GUI.GUIController;
+import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;

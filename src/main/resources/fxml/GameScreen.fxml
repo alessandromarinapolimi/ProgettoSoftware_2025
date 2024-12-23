@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.paint.Color?>
 <StackPane xmlns:fx="http://javafx.com/fxml"
-           fx:controller="it.polimi.progettosoftware.client.view.GUI.GameScreenController"
+           fx:controller="it.polimi.progettosoftware.client.view.GUI.screens.GameScreenController"
            fx:id="root"
            styleClass="game-screen"
            stylesheets="/css/CommonStyles.css, /css/GameScreen.css">

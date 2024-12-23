@@ -1,13 +1,12 @@
-package it.polimi.progettosoftware.client.view.GUI;
+package it.polimi.progettosoftware.client.view.GUI.screens;
 
+import it.polimi.progettosoftware.client.view.GUI.GUIController;
+import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
 import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.event.Event;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -15,7 +14,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -101,32 +99,24 @@ public class WaitingRoomScreenController extends GUIController {
      * @throws IOException if an I/O exception occurs while loading the StartScreen.fxml file
      */
     public void switchBackToStartScreen(@NotNull Event event) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/StartScreen.fxml"));
-        Parent root = loader.load();
-
-        StartScreenController startScreenController = loader.getController();
-        client.setStartScreenController(startScreenController);
+        GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage);
 
         if (client.getLobby().getNumOfPlayers() > 0)
             client.sendMessages("REMOVEPLAYERFROMLOBBY");
 
         client.sendMessages("ASKIFEMPTYLOBBY");
-
-
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        configureStage(stage, root, stage.isFullScreen());
     }
 
     /**
      * Sends a message to the server indicating that the client is ready to start the game.
      */
-    public void onStartGame() {
+    public void onStartGame(Event event) {
         client.sendMessages("READYTOPLAY");
     }
 
     public void onKeyPressed(@NotNull KeyEvent event) throws IOException {
         if (event.getCode() == KeyCode.ENTER && client.getPlayer().isMaster() && client.getLobby().getNumOfPlayers() == 2) {
-            onStartGame();
+            onStartGame(event);
             event.consume();
             return;
         }

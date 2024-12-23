@@ -4,14 +4,11 @@ import it.polimi.progettosoftware.client.ClientGUI;
 import it.polimi.progettosoftware.server.model.Lobby;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
-
-import java.io.IOException;
 
 
 /**
@@ -67,11 +64,12 @@ public class GUIApplication extends Application {
      * @param root          the root node of the scene graph
      * @param wasFullScreen whether the stage should be full screen
      */
-    public void configureStage(@NotNull Stage stage, Parent root, boolean wasFullScreen) {
+    public static void configureStage(@NotNull Stage stage, Parent root, boolean wasFullScreen) {
         Scene scene = new Scene(root, 1280, 720);
         stage.setScene(scene);
         stage.setFullScreen(wasFullScreen);
         stage.centerOnScreen();
+        GUIController.stage = stage;
         stage.show();
     }
 
@@ -82,15 +80,7 @@ public class GUIApplication extends Application {
      */
     @Override
     public void start(@NotNull Stage stage) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/StartScreen.fxml"));
-            Parent root = loader.load();
-            StartScreenController startScreenController = loader.getController();
-            client.setStartScreenController(startScreenController);
-            client.sendMessages("ASKIFEMPTYLOBBY");
-            configureStage(stage, root, false);
-        } catch (IOException e) {
-            throw new RuntimeException();
-        }
+        GUIController.changeScene("/fxml/StartScreen.fxml", stage);
+        client.sendMessages("ASKIFEMPTYLOBBY");
     }
 }

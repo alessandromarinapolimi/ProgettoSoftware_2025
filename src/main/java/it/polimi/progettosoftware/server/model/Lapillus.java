@@ -3,6 +3,8 @@ package it.polimi.progettosoftware.server.model;
 import com.google.gson.Gson;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 @SuppressWarnings("SpellCheckingInspection")
 public class Lapillus implements Serializable {
@@ -10,6 +12,7 @@ public class Lapillus implements Serializable {
     private String url;
     private int id;
     private String name;
+    private List<Integer> availablePositions;
 
     public Lapillus() {
     }
@@ -19,6 +22,7 @@ public class Lapillus implements Serializable {
         this.id = id;
         this.name = name;
         this.position = position;
+        this.availablePositions = new ArrayList<Integer>();
     }
 
     /**
@@ -54,5 +58,13 @@ public class Lapillus implements Serializable {
 
     public String getName() {
         return name;
+    }
+
+    public List<Integer> getAvailablePositions() {
+        return availablePositions;
+    }
+
+    public void setAvailablePositions(List<Integer> availablePositions) {
+        this.availablePositions = availablePositions;
     }
 }

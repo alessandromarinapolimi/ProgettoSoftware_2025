@@ -1,14 +1,14 @@
-package it.polimi.progettosoftware.client.view.GUI;
+package it.polimi.progettosoftware.client.view.GUI.screens;
 
+import it.polimi.progettosoftware.client.view.GUI.GUIController;
+import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
@@ -118,23 +118,15 @@ public class StartScreenController extends GUIController {
         // Create and set the player
         client.setPlayer(new User(username));
 
-        // Load the waiting room
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/WaitingRoomScreen.fxml"));
-        Parent root = loader.load();
 
-        // Get the controller and set it in the client
-        WaitingRoomScreenController waitingRoomController = loader.getController();
-        client.setWaitingRoomController(waitingRoomController);
+        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml", (Stage) ((Node) event.getSource()).getScene().getWindow());
 
         // Set the client in the waiting room controller
         setClient(client);
 
-        // Configure and show the stage
-        stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        configureStage(stage, root, stage.isFullScreen());
 
         // Send join lobby message
-        client.sendMessages("JOINLOBBY", username, "join", 2);
+        client.sendMessages("JOINLOBBY", username, "join");
     }
 
 
@@ -166,16 +158,10 @@ public class StartScreenController extends GUIController {
         if (!client.getLobby().getPlayers().isEmpty()) {
             showAlert("A lobby has just been created");
             return;
-        }
+        } // todo togliere se multi lobby
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/WaitingRoomScreen.fxml"));
-        Parent root = loader.load();
+        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml", stage);
 
-        WaitingRoomScreenController waitingRoomController = loader.getController();
-        client.setWaitingRoomController(waitingRoomController);
-
-        //  stage.fullScreenProperty().addListener((observable, oldValue, newValue) -> waitingRoomController.setFullScreenBefore(newValue));
-        configureStage(stage, root, stage.isFullScreen());
         client.sendMessages("JOINLOBBY", username, "load", selectedFile.getName());
         client.sendMessages("ASKMODE");
 

@@ -47,6 +47,8 @@ public class Lobby implements Serializable {
     }
 
     public void removePlayerFromLobby(User player) {
+        if (player == null)
+            return;
         if (!players.isEmpty())
             players.remove(player);
         else System.err.println("Invalid lobby size");

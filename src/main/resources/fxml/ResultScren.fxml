@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <StackPane xmlns:fx="http://javafx.com/fxml"
-           fx:controller="it.polimi.progettosoftware.client.view.GUI.ResultScreenController"
+           fx:controller="it.polimi.progettosoftware.client.view.GUI.screens.ResultScreenController"
            fx:id="root"
            styleClass="result-screen">
 

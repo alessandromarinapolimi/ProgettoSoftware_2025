@@ -122,11 +122,11 @@ public abstract class Client {
 
     public abstract void updateLobby(Lobby lobbyParam);
 
-    public abstract void updateBoard(Board boardParam);
+    public abstract void updateBoard(Board boardParam, Integer newPosition, Integer oldPosition);
 
     public abstract void updatePlayer(User playerParam) throws IOException, InterruptedException;
 
-    public abstract void updateLobbyChangeScene(Lobby lobby) throws IOException, InterruptedException;
+    public abstract void updateLobbyChangeScene(Lobby lobby, Boolean isEnded) throws IOException, InterruptedException;
 
     public abstract void endGame();
 

@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <StackPane xmlns:fx="http://javafx.com/fxml"
-           fx:controller="it.polimi.progettosoftware.client.view.GUI.WaitingRoomScreenController"
+           fx:controller="it.polimi.progettosoftware.client.view.GUI.screens.WaitingRoomScreenController"
            fx:id="root"
            styleClass="waiting-room-screen"
            stylesheets="/css/CommonStyles.css, /css/WaitingRoom.css"

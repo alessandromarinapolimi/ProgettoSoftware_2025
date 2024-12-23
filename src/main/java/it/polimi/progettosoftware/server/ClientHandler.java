@@ -107,7 +107,9 @@ public class ClientHandler implements Runnable {
                     this.mode = (String) streamObjects.get(2);
                 if (lobby.getPlayers().isEmpty())
                     this.persistentMode = this.mode;
-                joinLobby(lobby, lobby.getPlayers(), (String) streamObjects.get(1), streamObjects.get(3));
+                joinLobby(lobby, lobby.getPlayers(), (String) streamObjects.get(1),
+                        streamObjects.size() > 3 ? (String) streamObjects.get(3) : ""
+                );
                 break;
             case "REMOVEPLAYERFROMLOBBY":
                 removePlayerFromLobby(lobby);
@@ -163,9 +165,9 @@ public class ClientHandler implements Runnable {
             server.setGameController(new GameController(this.fileName));
             gameController = server.getGameController();
         }
+
         Game game = gameController.getGame();
-        Board board = game.getBoard();
-        this.server.broadcast("UPDATEBOARD", board);
+
         lobby = game.getLobby();
 
         if (Objects.equals(this.persistentMode, "load")) {
@@ -174,7 +176,9 @@ public class ClientHandler implements Runnable {
                 players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
         }
 
+        this.server.broadcast("UPDATEBOARD", game.getBoard());
         this.server.removeAllUsernames();
+
         this.server.broadcast("UPDATELOBBY", lobby);
         this.server.broadcast("STARTGAME", lobby.getCode());
     }
@@ -183,8 +187,8 @@ public class ClientHandler implements Runnable {
         this.persistentMode = "join";
         lobby.resetPreGameEnded();
         gameController.endGame();
-        this.server.broadcast("UPDATELOBBY", lobby);
-        this.server.broadcast("GOTORESULTSCREEN");
+        this.server.broadcast("UPDATELOBBY", lobby, true);
+        // this.server.broadcast("GOTORESULTSCREEN");
     }
 
     private void quit(@NotNull Lobby lobby, User user) throws IOException {
@@ -239,7 +243,7 @@ public class ClientHandler implements Runnable {
         this.persistentMode = "join";
         this.server.broadcast("ENDGAME");
         gameController.endGame();
-        this.server.broadcast("UPDATELOBBY", lobby);
+        this.server.broadcast("UPDATELOBBY", lobby, true);
         this.server.broadcast("GOTORESULTSCREEN");
     }
 
@@ -250,7 +254,7 @@ public class ClientHandler implements Runnable {
 
         sendObjects("UPDATEPLAYER", this.player);
         this.server.broadcast("UPDATELOBBY", lobby);
-        this.server.broadcast("UPDATEBOARD", board);
+        this.server.broadcast("UPDATEBOARD", board, position);
 
 
     }
@@ -290,11 +294,10 @@ public class ClientHandler implements Runnable {
     }
 
 
-    public void joinLobby(Lobby lobby, ArrayList<User> players, String username, Object thirdObject) throws Exception {
+    public void joinLobby(Lobby lobby, ArrayList<User> players, String username, String fileName) throws Exception {
         if (Objects.equals(this.mode, "load")) {
             persistentMode = "load";
-            assert thirdObject instanceof String;
-            this.fileName = (String) thirdObject;
+            this.fileName = fileName;
         }
 
         this.player = new User(username);

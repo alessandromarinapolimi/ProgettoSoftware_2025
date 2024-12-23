@@ -1,7 +1,12 @@
 package it.polimi.progettosoftware.client;
 
 
-import it.polimi.progettosoftware.client.view.GUI.*;
+import it.polimi.progettosoftware.client.view.GUI.GUIApplication;
+import it.polimi.progettosoftware.client.view.GUI.GUIController;
+import it.polimi.progettosoftware.client.view.GUI.screens.GameScreenController;
+import it.polimi.progettosoftware.client.view.GUI.screens.ResultScreenController;
+import it.polimi.progettosoftware.client.view.GUI.screens.StartScreenController;
+import it.polimi.progettosoftware.client.view.GUI.screens.WaitingRoomScreenController;
 import it.polimi.progettosoftware.server.ConnectionUtil;
 import it.polimi.progettosoftware.server.model.Board;
 import it.polimi.progettosoftware.server.model.Lobby;
@@ -15,10 +20,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.List;
-import java.util.Objects;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.*;
 
 /**
  * ClientGUI handles the graphical user interface (GUI) for the client side of the game.
@@ -126,10 +128,13 @@ public class ClientGUI extends Client implements Runnable {
                 break;
             case "UPDATEBOARD":
                 if (lobby.getPlayers().contains(player))
-                    updateBoard((Board) streamObjects.get(1));
+                    updateBoard((Board) streamObjects.get(1), streamObjects.size() > 2 ? (int) streamObjects.get(2) : null, streamObjects.size() > 3 ? (int) streamObjects.get(3) : null);
                 break;
             case "UPDATELOBBY":
-                updateLobbyChangeScene((Lobby) streamObjects.get(1));
+                updateLobbyChangeScene(
+                        (Lobby) streamObjects.get(1),
+                        streamObjects.size() > 2 ? (Boolean) streamObjects.get(2) : null
+                );
                 break;
             case "FINALUPDATELOBBY":
                 updateLobby((Lobby) streamObjects.get(1));
@@ -284,14 +289,14 @@ public class ClientGUI extends Client implements Runnable {
      * update board with the board sent by the client handler
      */
     @Override
-    public void updateBoard(Board boardParam) {
+    public void updateBoard(Board boardParam, Integer newPosition, Integer oldPosition) {
         board = boardParam;
-        if (mainGameController != null) {
-            Platform.runLater(() -> {
-//            mainGameController.flippedCardsPreparation();
-//            mainGameController.deckPreparation();
-            });
-        }
+        Platform.runLater(() -> {
+            if (oldPosition != null)
+                mainGameController.removeLapillus(oldPosition);
+            if (newPosition != null)
+                mainGameController.placeLapillus(newPosition);
+        });
     }
 
     /**
@@ -334,21 +339,25 @@ public class ClientGUI extends Client implements Runnable {
             GUIApplication.showAlert(alert);
     }
 
-    public void setStartScreenController(StartScreenController controllerParam) {
-        startScreenController = controllerParam;
-    }
-
-    public void setWaitingRoomController(WaitingRoomScreenController controllerParam) {
+    public void setScreenController(WaitingRoomScreenController controllerParam) {
         waitingRoomController = controllerParam;
     }
 
-    public void setMainGameController(GameScreenController controllerParam) {
-        mainGameController = controllerParam;
+    public void setScreenController(@NotNull Optional<Object> controllerOptional) {
+        Object controller = controllerOptional.orElseThrow(() ->
+                new IllegalArgumentException("Controller is empty"));
+
+        switch (controller) {
+            case StartScreenController c -> startScreenController = c;
+            case WaitingRoomScreenController c -> waitingRoomController = c;
+            case GameScreenController c -> mainGameController = c;
+            case ResultScreenController c -> resultScreenController = c;
+            default -> throw new IllegalArgumentException(
+                    "Unknown controller type: " + controller.getClass().getName()
+            );
+        }
     }
 
-    public void setResultScreenController(ResultScreenController resultScreenController) {
-        this.resultScreenController = resultScreenController;
-    }
 
     /**
      * Updates the lobby and changes the scene if necessary.
@@ -356,11 +365,15 @@ public class ClientGUI extends Client implements Runnable {
      * @param lobby the updated lobby
      */
     @Override
-    public void updateLobbyChangeScene(Lobby lobby) {
+    public void updateLobbyChangeScene(Lobby lobby, Boolean isEnded) {
         updateLobby(lobby);
         Platform.runLater(() -> {
-            if (waitingRoomController != null) { // TODO rendere robusto
+            if (waitingRoomController != null)
                 waitingRoomController.updateLobbyView(lobby);
+            if (mainGameController != null) {
+                if (isEnded != null && isEnded) {
+                    mainGameController.gameOver();
+                }
             }
         });
     }

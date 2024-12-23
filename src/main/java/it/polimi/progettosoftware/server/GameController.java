@@ -115,7 +115,11 @@ public class GameController {
      * Starts a player's turn.
      */
     private void startTurn() {
-        this.game.getLobby().getPlayers().get(currentPlayer).setTurnToken(true);
+        try {
+            this.game.getLobby().getPlayers().get(currentPlayer).setTurnToken(true);
+        } catch (IndexOutOfBoundsException e) {
+            //todo solo un player nella lobby per qualche motivo
+        }
     }
 
 
