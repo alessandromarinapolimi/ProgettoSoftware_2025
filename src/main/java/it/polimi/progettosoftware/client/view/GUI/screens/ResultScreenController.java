@@ -3,14 +3,14 @@ package it.polimi.progettosoftware.client.view.GUI.screens;
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
 import it.polimi.progettosoftware.server.model.User;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
+import javafx.scene.control.Button;
+import javafx.scene.control.ListView;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -22,48 +22,60 @@ public class ResultScreenController extends GUIController {
     @FXML
     private ImageView backgroundImage;
     @FXML
-    private Label winnerLabel;
+    private ListView<String> resultListView;
     @FXML
-    private Label loserLabel;
+    private Button mainMenuButton;
+    @FXML
+    private Button quitButton;
 
     @FXML
     public void initialize() {
-        resizeManager(root, backgroundImage);
-        // Carica l'immagine di sfondo
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
-        backgroundImage.setPreserveRatio(true);
-        backgroundImage.setFitWidth(720);
+        resizeManager(root, backgroundImage);
     }
 
     public void showResults(@NotNull List<User> players) {
-        // Imposta l'etichetta del vincitore
-        winnerLabel.setText(players.get(0).getUsername());
-        winnerLabel.getStyleClass().add("winner");
+        Platform.runLater(() -> {
+            resultListView.getItems().clear();
 
-        // Imposta l'etichetta del perdente
-        loserLabel.setText(players.get(1).getUsername());
-        loserLabel.getStyleClass().add("loser");
+            // Add winner with trophy emoji
+            String winnerText = "🏆 Winner: " + players.get(0).getUsername();
+            resultListView.getItems().add(winnerText);
+
+            // Add loser
+            String loserText = "Runner-up: " + players.get(1).getUsername();
+            resultListView.getItems().add(loserText);
+
+            // Disable buttons interaction after showing results
+            disableInteraction();
+        });
+    }
+
+    private void disableInteraction() {
+        resultListView.setMouseTransparent(true);
+        resultListView.setFocusTraversable(false);
     }
 
     @FXML
-    private void onMainMenuClicked() {
-        try {
-            // Torna allo start screen
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/StartScreen.fxml"));
-            Parent startScene = loader.load();
+    public void switchToMainMenu() throws IOException {
+        GUIController.changeScene("/fxml/StartScreen.fxml");
 
-            // Ottieni lo stage corrente
-            Stage stage = (Stage) winnerLabel.getScene().getWindow();
-            stage.setScene(new Scene(startScene));
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        if (client.getLobby().getNumOfPlayers() > 0)
+            client.sendMessages("REMOVEPLAYERFROMLOBBY");
     }
 
     @FXML
     private void onQuitClicked() {
-        // Chiudi l'applicazione
-        Stage stage = (Stage) winnerLabel.getScene().getWindow();
-        stage.close();
+        Platform.exit();
+    }
+
+    public void onKeyPressed(@NotNull KeyEvent event) throws IOException {
+        if (event.getCode() == KeyCode.ESCAPE) {
+            switchToMainMenu();
+            event.consume();
+            return;
+        }
+
+        event.consume();
     }
 }

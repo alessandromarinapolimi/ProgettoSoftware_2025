@@ -127,12 +127,10 @@ public class ClientGUI extends Client implements Runnable {
                 this.ping = true;
                 break;
             case "UPDATEBOARD":
-                if (lobby.getPlayers().contains(player))
-                    updateBoard((Board) streamObjects.get(1), streamObjects.size() > 2 ? (int) streamObjects.get(2) : null, streamObjects.size() > 3 ? (int) streamObjects.get(3) : null);
+                updateBoard((Board) streamObjects.get(1), streamObjects.size() > 2 ? (int) streamObjects.get(2) : null, streamObjects.size() > 3 ? (int) streamObjects.get(3) : null);
                 break;
             case "UPDATELOBBY":
-                updateLobbyChangeScene(
-                        (Lobby) streamObjects.get(1),
+                updateLobbyChangeScene((Lobby) streamObjects.get(1),
                         streamObjects.size() > 2 ? (Boolean) streamObjects.get(2) : null
                 );
                 break;
@@ -143,8 +141,7 @@ public class ClientGUI extends Client implements Runnable {
                 updatePlayer((User) streamObjects.get(1));
                 break;
             case "UPDATEPLAYERFROMLOBBY":
-                if (lobby.getPlayers().contains(player))
-                    updatePlayerFromLobby((Lobby) streamObjects.get(1));
+                updatePlayerFromLobby((Lobby) streamObjects.get(1));
                 break;
             case "ASKMODERESPONSE":
                 persistentMode = (String) streamObjects.get(1);
@@ -153,20 +150,16 @@ public class ClientGUI extends Client implements Runnable {
                 showAlert((String) streamObjects.get(1));
                 break;
             case "LOBBYCLOSED":
-                if (Objects.equals(this.lobby.getCode(), streamObjects.get(1)))
-                    GUIController.changeScene("/fxml/StartScreen.fxml");
+                GUIController.changeScene("/fxml/StartScreen.fxml");
                 break;
             case "STARTGAME":
-                if (Objects.equals(this.lobby.getCode(), streamObjects.get(1)))
-                    startGame();
+                startGame();
                 break;
             case "STARTTURN":
-                if (lobby.getPlayers().contains(player))
-                    startTurn((String) streamObjects.get(1), (boolean) streamObjects.get(2));
+                startTurn((String) streamObjects.get(1), (boolean) streamObjects.get(2));
                 break;
             case "ENDGAME":
-                if (Objects.equals(this.lobby.getCode(), streamObjects.get(1)))
-                    endGame();
+                endGame();
                 break;
             case "RESETLOBBY":
                 lobby.removeAllPlayers();
@@ -178,9 +171,8 @@ public class ClientGUI extends Client implements Runnable {
                 break;
             case "DISABLEALL":
                 String username = (String) streamObjects.get(1);
-                if (lobby.getPlayers().contains(player))
-                    if (mainGameController != null)
-                        disableAll(username, false);
+                if (mainGameController != null)
+                    disableAll(username, false);
                 break;
             case "GOTORESULTSCREEN":
                 if (lobby.getPlayers().contains(player))
@@ -293,7 +285,7 @@ public class ClientGUI extends Client implements Runnable {
         Platform.runLater(() -> {
             if (newPosition == null)
                 return;
-            String style = "with-pebble-" + ((getPlayer().getTurnToken() != getPlayer().isMaster()) ? "black" : "white");
+            String style = "with-pebble-" + ((getPlayer().getTurnToken() == getPlayer().isMaster()) ? "black" : "white");
             if (oldPosition != null)
                 mainGameController.removeLapillus(oldPosition, style);
             mainGameController.placeLapillus(newPosition, style);
@@ -327,7 +319,6 @@ public class ClientGUI extends Client implements Runnable {
      * change scene from waitingRoomScreen.fxml to gameScreen.fxml
      */
     public void startGame() {
-        sendMessages("UPDATEPLAYERONCLIENTHANDLER", player);
         GUIController.changeScene("/fxml/GameScreen.fxml");
     }
 
@@ -340,9 +331,6 @@ public class ClientGUI extends Client implements Runnable {
             GUIApplication.showAlert(alert);
     }
 
-    public void setScreenController(WaitingRoomScreenController controllerParam) {
-        waitingRoomController = controllerParam;
-    }
 
     public void setScreenController(@NotNull Optional<Object> controllerOptional) {
         Object controller = controllerOptional.orElseThrow(() ->
@@ -369,12 +357,12 @@ public class ClientGUI extends Client implements Runnable {
     public void updateLobbyChangeScene(Lobby lobby, Boolean isEnded) {
         updateLobby(lobby);
         Platform.runLater(() -> {
-            if (waitingRoomController != null)
+            if (startScreenController != null && !lobby.isInGame())
+                GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
+            if (waitingRoomController != null && lobby.isWaiting())
                 waitingRoomController.updateLobbyView(lobby);
-            if (mainGameController != null) {
-                if (isEnded != null && isEnded) {
-                    mainGameController.gameOver();
-                }
+            if (mainGameController != null && lobby.isInGame() && isEnded != null && isEnded) {
+                endGame(); // todo codice duplicato da togliere
             }
         });
     }
@@ -383,12 +371,11 @@ public class ClientGUI extends Client implements Runnable {
     @Override
     public void updateLobby(Lobby lobbyParam) {
         lobby = lobbyParam;
-        //TODO rifarlo con gli id
         player = lobby.getPlayers().stream()
                 .filter(p -> p.getUsername().equals(player.getUsername()))
                 .findFirst()
                 .orElse(player);
-        GUIApplication.setClient(this);
+        //  GUIApplication.setClient(this);
     }
 
 

@@ -6,16 +6,16 @@ import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.Event;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -52,86 +52,136 @@ public class StartScreenController extends GUIController {
     @FXML
     public void initialize() {
         resizeManager(root, backgroundImage);
-
+        setupUsernameValidation();
         Platform.runLater(() -> {
             backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
-            usernameField.textProperty().addListener((observableValue, oldValue, newValue) -> {
-                if (newValue.length() > 12) {
-                    usernameField.setText(oldValue);
-                    usernameWarningLabel.setVisible(true);
-                } else {
-                    boolean isValid = newValue.matches("^[a-zA-Z0-9_-]{3,12}$");
-                    newGameButton.setDisable(newValue.isEmpty() || !isValid);
-                    loadGameButton.setDisable(newValue.isEmpty() || !isValid);
-                    joinGameButton.setDisable(newValue.isEmpty() || !isValid);
-                    usernameWarningLabel.setVisible(!isValid);
-
-                    EventHandler<ActionEvent> switchToWaitingRoomHandler = event -> {
-                        try {
-                            switchToWaitingRoomScreen(event);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                    };
-                    newGameButton.setOnAction(switchToWaitingRoomHandler);// TODO fare join e new differenti
-                    joinGameButton.setOnAction(switchToWaitingRoomHandler);
-
-                    usernameField.setOnKeyPressed(event -> {
-                        if (event.getCode() == KeyCode.ENTER && isValid)
-                            switchToWaitingRoomHandler.handle(new ActionEvent(usernameField, null));
-                    });
-                }
-            });
-
-            if (exitGameButton != null)
-                Platform.runLater(() -> {
-                    exitGameButton.setOnAction(this::exitGame);
-                    Stage primaryStage = (Stage) exitGameButton.getScene().getWindow();
-                    if (primaryStage != null)
-                        primaryStage.setOnCloseRequest(this::exitGame);
-                });
         });
     }
 
-    /**
-     * Method that switches the start screen to the waiting room screen when triggered the button "New Game".
-     *
-     * @throws IOException if an I/O exception occurs while loading the WaitingScreen.fxml file
-     */
-    public void switchToWaitingRoomScreen(@NotNull Event event) throws IOException {
-        String username = usernameField.getText();
-
-        // Validate lobby conditions
-        if (getLobby().isInGame()) {
-            showAlert("Game already started");
-            return;
+    private void setupExitHandler() {
+        if (exitGameButton != null) {
+            Platform.runLater(() -> {
+                exitGameButton.setOnAction(this::exitGame);
+                Stage primaryStage = (Stage) exitGameButton.getScene().getWindow();
+                if (primaryStage != null) {
+                    primaryStage.setOnCloseRequest(this::exitGame);
+                }
+            });
         }
-        if (getLobby().getNumOfPlayers() == 2) {
-            showAlert("The lobby is full");
-            return;
-        }
-        if (getLobby().getPlayersUsernames().contains(username)) {
-            showAlert("The username: " + username + " has already been taken");
-            return;
-        }
-
-        // Create and set the player
-        client.setPlayer(new User(username));
-
-
-        GUIController.stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
-
-        // Set the client in the waiting room controller
-        setClient(client);
-
-
-        // Send join lobby message
-        client.sendMessages("JOINLOBBY", username, "join");
     }
 
+    private void updateUIBasedOnValidation(UsernameValidator.@NotNull ValidationResult result) {
+        boolean isValid = result.isValid();
+        newGameButton.setDisable(!isValid);
+        loadGameButton.setDisable(!isValid);
+        joinGameButton.setDisable(!isValid);
+        usernameWarningLabel.setVisible(!isValid);
+        if (!isValid) {
+            usernameWarningLabel.setText(result.getErrorMessage());
+        }
+    }
 
-    public void loadGame(@NotNull ActionEvent event) throws IOException {
+    private void setupUsernameValidation() {
+        usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
+            UsernameValidator.ValidationResult result = UsernameValidator.validate(newValue);
+            updateUIBasedOnValidation(result);
+
+            if (!result.isValid() && newValue.length() > UsernameValidator.MAX_LENGTH) {
+                usernameField.setText(oldValue);
+            }
+        });
+
+        usernameField.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER && !newGameButton.isDisabled()) {
+                onNewGame(new Event(usernameField, null, Event.ANY));
+            }
+        });
+    }
+
+    @FXML
+    public void onNewGame(Event event) {
+        client.setPlayer(new User(usernameField.getText()));
+        client.getPlayer().setMaster(true);
+        client.sendMessages("CREATELOBBY", client.getPlayer());
+    }
+
+    @FXML
+    public void onJoinGame(Event event) {
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Join Game");
+        dialog.setHeaderText("Join an existing game lobby");
+
+        // Create the custom dialog pane
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.getStyleClass().add("dialog-overlay");
+        dialogPane.getStylesheets().add(getClass().getResource("/css/StartScreen.css").toExternalForm());
+
+        // Add OK and Cancel buttons
+        ButtonType joinButtonType = new ButtonType("Join", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelButtonType = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialogPane.getButtonTypes().addAll(joinButtonType, cancelButtonType);
+
+        // Create and configure the input field
+        TextField codeField = new TextField();
+        codeField.setPromptText("Enter 5-letter lobby code");
+        codeField.getStyleClass().add("username-field");
+
+        // Create an error label (initially hidden)
+        Label errorLabel = new Label();
+        errorLabel.getStyleClass().add("warning-label");
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
+
+        // Create a VBox to hold the input field and error label
+        VBox content = new VBox(10);
+        content.getChildren().addAll(codeField, errorLabel);
+        dialogPane.setContent(content);
+
+        // Style the dialog buttons
+        Node joinButton = dialogPane.lookupButton(joinButtonType);
+        joinButton.getStyleClass().add("menu-button");
+        Node cancelButton = dialogPane.lookupButton(cancelButtonType);
+        cancelButton.getStyleClass().add("menu-button");
+
+        // Add validation listener to the input field
+        codeField.textProperty().addListener((observable, oldValue, newValue) -> {
+            // Only allow letters and limit to 5 characters
+            if (!newValue.matches("[a-zA-Z]*")) {
+                codeField.setText(newValue.replaceAll("[^a-zA-Z]", ""));
+            }
+            if (newValue.length() > 5) {
+                codeField.setText(oldValue);
+            }
+
+            // Enable/disable join button based on input validity
+            boolean isValid = newValue.length() == 5;
+            joinButton.setDisable(!isValid);
+
+            // Show/hide error message
+            errorLabel.setVisible(!isValid && !newValue.isEmpty());
+            errorLabel.setManaged(!isValid && !newValue.isEmpty());
+            errorLabel.setText("Please enter exactly 5 letters");
+        });
+
+        // Initially disable the join button
+        joinButton.setDisable(true);
+
+        // Convert the result to uppercase when dialog is closed
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == joinButtonType) {
+                return codeField.getText().toUpperCase();
+            }
+            return null;
+        });
+
+        // Show dialog and handle result
+        dialog.showAndWait().ifPresent(result -> {
+            client.setPlayer(new User(usernameField.getText()));
+            client.sendMessages("JOINLOBBY", client.getPlayer(), result);
+        });
+    }
+
+    public void onLoadGame(@NotNull ActionEvent event) throws IOException {
 
         String username = usernameField.getText();
 
@@ -163,10 +213,60 @@ public class StartScreenController extends GUIController {
 
         GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
 
-        client.sendMessages("JOINLOBBY", username, "load", selectedFile.getName());
+        client.sendMessages("LOADLOBBY", username, "load", selectedFile.getName());
         client.sendMessages("ASKMODE");
 
 
     }
 
+
+    public static class UsernameValidator {
+        private static final int MAX_LENGTH = 12;
+        private static final int MIN_LENGTH = 3;
+        private static final String USERNAME_PATTERN = "^[a-zA-Z0-9_-]{" + MIN_LENGTH + "," + MAX_LENGTH + "}$";
+
+        public static ValidationResult validate(String username) {
+            if (username == null || username.isEmpty())
+                return ValidationResult.invalid("Username cannot be empty");
+
+            if (username.length() > MAX_LENGTH)
+                return ValidationResult.invalid("Username must be at most " + MAX_LENGTH + " characters");
+
+            if (username.length() < MIN_LENGTH)
+                return ValidationResult.invalid("Username must be at least " + MIN_LENGTH + " characters");
+
+            if (!username.matches(USERNAME_PATTERN))
+                return ValidationResult.invalid("Username can only contain letters, numbers, underscores, and hyphens");
+
+            return ValidationResult.valid();
+        }
+
+        public static class ValidationResult {
+            private final boolean isValid;
+            private final String errorMessage;
+
+            private ValidationResult(boolean isValid, String errorMessage) {
+                this.isValid = isValid;
+                this.errorMessage = errorMessage;
+            }
+
+            @Contract(value = " -> new", pure = true)
+            public static @NotNull ValidationResult valid() {
+                return new ValidationResult(true, null);
+            }
+
+            @Contract(value = "_ -> new", pure = true)
+            public static @NotNull ValidationResult invalid(String message) {
+                return new ValidationResult(false, message);
+            }
+
+            public boolean isValid() {
+                return isValid;
+            }
+
+            public String getErrorMessage() {
+                return errorMessage;
+            }
+        }
+    }
 }

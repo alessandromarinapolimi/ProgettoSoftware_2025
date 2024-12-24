@@ -42,3 +42,24 @@
 .menu-button:disabled {
     -fx-background-color: rgba(128, 128, 128, 0.5);
 }
+
+.dialog-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.9);
+}
+
+.dialog-pane .content {
+    -fx-padding: 20px;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: transparent;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+}
+
+.dialog-pane .label {
+    -fx-text-fill: white;
+}

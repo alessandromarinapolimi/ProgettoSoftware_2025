@@ -2,40 +2,57 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
 <?import javafx.scene.effect.GaussianBlur?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="it.polimi.progettosoftware.client.view.GUI.screens.ResultScreenController"
            fx:id="root"
-           styleClass="result-screen">
+           styleClass="result-screen"
+           stylesheets="/css/CommonStyles.css, /css/ResultScreen.css"
+           onKeyPressed="#onKeyPressed">
 
     <ImageView fx:id="backgroundImage"
                preserveRatio="true"
-               fitWidth="800"
-               fitHeight="600">
+               fitHeight="720"
+               fitWidth="1280">
         <effect>
-            <GaussianBlur radius="10"/>
+            <GaussianBlur radius="15"/>
         </effect>
     </ImageView>
 
     <VBox alignment="CENTER"
-          spacing="20"
-          styleClass="result-overlay">
+          spacing="25"
+          styleClass="result-overlay"
+          maxWidth="500"
+          minWidth="400">
 
-        <Label fx:id="winnerLabel"
-               styleClass="winner-label"/>
+        <Label text="Game Results"
+               styleClass="title-label"/>
 
-        <Label fx:id="loserLabel"
-               styleClass="loser-label"/>
+        <ListView fx:id="resultListView"
+                  styleClass="result-list"
+                  prefHeight="120"
+                  maxHeight="150"
+                  fixedCellSize="60"
+                  mouseTransparent="true"
+                  focusTraversable="false"
+        />
 
-        <Button text="Menu Principale"
-                onAction="#onMainMenuClicked"
-                styleClass="menu-button"/>
+        <HBox spacing="15" alignment="CENTER">
+            <Button fx:id="mainMenuButton"
+                    text="Main Menu"
+                    onAction="#switchToMainMenu"
+                    styleClass="base-button"/>
 
-        <Button text="Esci"
-                onAction="#onQuitClicked"
-                styleClass="quit-button"/>
+            <Button fx:id="quitButton"
+                    text="Quit"
+                    onAction="#onQuitClicked"
+                    styleClass="base-button"/>
+        </HBox>
+
     </VBox>
 </StackPane>

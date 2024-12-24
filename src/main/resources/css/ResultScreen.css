@@ -1,0 +1,51 @@
+/* /css/ResultScreen.css */
+.result-screen {
+    -fx-background-color: rgba(0, 0, 0, 0.7);
+}
+
+.result-overlay {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 15px;
+    -fx-padding: 40px;
+    -fx-max-height: 500px;
+}
+
+.result-list {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 10px;
+    -fx-max-height: 150px;
+}
+
+.result-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-padding: 10px;
+}
+
+.result-list .scroll-bar {
+    -fx-opacity: 0;
+    -fx-pref-width: 0;
+}
+
+.result-list .list-cell:odd {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+}
+
+.result-list .list-cell:selected {
+    -fx-background-color: rgba(0, 120, 215, 0.3);
+}
+
+.winner {
+    -fx-text-fill: #50c878; /* Emerald green color for winner */
+}
+
+.loser {
+    -fx-text-fill: #ff6b6b; /* Soft red color for loser */
+}
+
+.title-label {
+    -fx-font-size: 24px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}

@@ -142,6 +142,7 @@ public class GameController {
 
         if (player.getLapilli().size() == 3 && board.hasPlayerWon(player)) {
             this.isEnded = true;
+            lobby.setIsInGame(false);
             return;
         }
 
@@ -161,6 +162,7 @@ public class GameController {
 
         if (board.hasPlayerWon(player)) {
             this.isEnded = true;
+            lobby.setIsInGame(false);
             return;
         }
 
@@ -278,4 +280,7 @@ public class GameController {
     }
 
 
+    public String getCode() {
+        return this.game.getLobby().getCode();
+    }
 }

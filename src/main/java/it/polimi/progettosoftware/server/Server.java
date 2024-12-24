@@ -10,14 +10,16 @@ import java.util.ArrayList;
 
 public class Server implements Runnable {
     private static ArrayList<ClientHandler> clientList;
-    private static GameController gameController;
     private static ArrayList<String> loadUsernames;
-    private ArrayList<Lobby> lobbies;
+    private final ArrayList<Lobby> lobbies;
+    private final ArrayList<GameController> gameControllers;
 
     public Server() {
         super();
         clientList = new ArrayList<>();
         loadUsernames = new ArrayList<>();
+        this.lobbies = new ArrayList<>();
+        gameControllers = new ArrayList<>();
     }
 
     /**
@@ -37,12 +39,11 @@ public class Server implements Runnable {
     @Override
     public void run() {
         System.out.println("Server started");
-        this.lobbies = new ArrayList<>();
-        this.lobbies.add(new Lobby("SERVER"));
+        this.lobbies.add(new Lobby());
         ConnectionUtil conn = new ConnectionUtil();
         try {
             ServerSocket serverSocket = new ServerSocket(conn.port);
-            this.setGameController(new GameController(lobbies.get(0)));
+            gameControllers.add(new GameController(lobbies.get(0)));
             System.out.println("Listening on port " + conn.port + "...");
             while (true) {
                 Socket clientSocket = serverSocket.accept();
@@ -59,31 +60,35 @@ public class Server implements Runnable {
      * send message and object to all client
      */
     public void broadcast(String message, Object... objects) {
-        for (ClientHandler client : clientList) {
-            client.sendObjects(message, objects);
-        }
+        clientList.forEach(client -> client.sendObjects(message, objects));
     }
 
+    public void broadcastLobby(String message, String code, Object... objects) {
+        clientList.stream()
+                .filter(client -> client.getCode().equals(code))
+                .forEach(client -> client.sendObjects(message, objects));
+
+    }
 
     public ArrayList<ClientHandler> getClientList() {
         return clientList;
     }
 
-    public Lobby getLobby(int index) {
-        return this.lobbies.get(index);
+    public ArrayList<Lobby> getLobbies() {
+        return lobbies;
     }
 
-    public Lobby getLobby() {
+    public Lobby getLobby(String code) {
+        return this.lobbies.stream()
+                .filter(lobby -> lobby.getCode().equals(code))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public Lobby getServerLobby() {
         return this.lobbies.get(0);
     }
 
-    public void setLobby(Lobby lobbyParam) {
-        lobbies.set(0, lobbyParam);
-    }
-
-    public void setLobby(Lobby lobbyParam, int index) {
-        lobbies.set(index, lobbyParam);
-    }
 
     public ArrayList<String> getLoadUsernames() {
         return loadUsernames;
@@ -93,12 +98,16 @@ public class Server implements Runnable {
         Server.loadUsernames.add(loadUsernamesParam);
     }
 
-    public GameController getGameController() {
-        return Server.gameController;
+    public GameController getGameController(String code) {
+        return gameControllers.stream()
+                .filter(gameController -> gameController.getCode().equals(code))
+                .findFirst()
+                .orElse(null);
     }
 
-    public void setGameController(GameController gameControllerParam) {
-        gameController = gameControllerParam;
+
+    public void addGameController(GameController gameControllerParam) {
+        gameControllers.add(gameControllerParam);
     }
 
     public void removeLoadUsername(String username) {
@@ -107,5 +116,20 @@ public class Server implements Runnable {
 
     public void removeAllUsernames() {
         loadUsernames = new ArrayList<>();
+    }
+
+    public void addController(Lobby lobbyParam) throws IOException {
+        lobbies.add(lobbyParam);
+        gameControllers.add(new GameController(lobbyParam));
+    }
+
+    public void deleteController(String code) {
+        // Rimuove il controller dalla lista dei controller
+        gameControllers.removeIf(gameController ->
+                gameController.getCode().equals(code));
+
+        // Rimuove la lobby dalla lista delle lobby
+        lobbies.removeIf(lobby ->
+                lobby.getCode().equals(code));
     }
 }

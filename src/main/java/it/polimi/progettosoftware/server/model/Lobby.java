@@ -7,46 +7,37 @@ import java.util.stream.Collectors;
 @SuppressWarnings("SpellCheckingInspection")
 public class Lobby implements Serializable {
 
+    private final String code;
     private ArrayList<User> players;
     private ArrayList<User> ranking;
-    private int master;
     private int isPreGameEnded;
     private boolean isWaiting;
     private boolean isInGame;
-    private String code;
 
     public Lobby() {
-        this(new ArrayList<>());
+        this(new ArrayList<>(), "SERVER");
     }
 
     public Lobby(String code) {
-        this(new ArrayList<>());
-        this.code = code;
+        this(new ArrayList<>(), code);
     }
 
-    public Lobby(ArrayList<User> players) {
+    public Lobby(ArrayList<User> players, String code) {
         this.players = players;
         this.ranking = new ArrayList<>();
         this.isPreGameEnded = 0;
         this.isWaiting = false;
         this.isInGame = false;
-        this.code = "TEST"; // TODO
+        this.code = code;
     }
 
-    public Lobby(ArrayList<User> players, int master) {
-        this(players);
-        this.master = master;
-    }
-
-    public void addPlayerToLobby(User player) {
-        if (players.size() < 3) {
-            if (players.isEmpty())
-                this.master = 0;
+    public void addPlayer(User player) {
+        if (players.size() < 2) {
             players.add(player);
         }
     }
 
-    public void removePlayerFromLobby(User player) {
+    public void removePlayer(User player) {
         if (player == null)
             return;
         if (!players.isEmpty())
@@ -56,15 +47,6 @@ public class Lobby implements Serializable {
 
     public void removeAllPlayers() {
         this.players = new ArrayList<>();
-    }
-
-
-    public User getMaster() {
-        return this.players.get(this.master);
-    }
-
-    public void setMaster(int master) {
-        this.master = master;
     }
 
     public ArrayList<User> getPlayers() {
@@ -137,12 +119,6 @@ public class Lobby implements Serializable {
     }
 
     public String getCode() {
-        return code;
+        return this.code;
     }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
-
-
 }

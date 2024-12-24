@@ -81,6 +81,5 @@ public class GUIApplication extends Application {
     public void start(@NotNull Stage stage) {
         GUIController.stage = stage;
         GUIController.changeScene("/fxml/StartScreen.fxml");
-        client.sendMessages("ASKIFEMPTYLOBBY");
     }
 }

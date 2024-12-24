@@ -17,9 +17,10 @@ import javafx.scene.layout.StackPane;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.util.ArrayList;
 
 public class WaitingRoomScreenController extends GUIController {
+    @FXML
+    private Label lobbyCodeLabel;
     @FXML
     private StackPane root;
     @FXML
@@ -28,7 +29,6 @@ public class WaitingRoomScreenController extends GUIController {
     private Button startGameButton;
     @FXML
     private ImageView backgroundImage;
-    private ArrayList<Label> playersLabel;
 
     public ListView<String> getPlayerListView() {
         return playerListView;
@@ -42,53 +42,50 @@ public class WaitingRoomScreenController extends GUIController {
     public void initialize() {
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
         resizeManager(root, backgroundImage);
+        updateLobbyView(client.getLobby());
     }
 
     /**
      * Updates the waiting room based on the number of players in the lobby.
      * Shows the player's username, and marks the current user with "(You)".
      */
-    public void setWaitingRoomLabelText() { // TODO
-        Lobby lobby = client.getLobby();
-        int numPlayers = lobby.getNumOfPlayers();
-        String currentUsername = client.getPlayer().getUsername();
-
+    public void updateLobbyView(Lobby lobby) {
         Platform.runLater(() -> {
-            if (playersLabel != null)
-                for (int i = 0; i < 2; i++) {
-                    if (i < numPlayers) {
-                        User player = lobby.getPlayers().get(i);
-                        String username = player.getUsername();
-                        if (username.equals(currentUsername)) {
-                            playersLabel.get(i).setText("Player " + (i + 1) + ": " + username + " (You)");
-                        } else {
-                            playersLabel.get(i).setText("Player " + (i + 1) + ": " + username);
-                        }
-                    } else {
-                        playersLabel.get(i).setText("Waiting Player " + (i + 1) + "...");
-                    }
-                    playersLabel.get(i).setVisible(true);
-                }
+            updatePlayerList(lobby);
+            updateStartGameButton(lobby);
+            updateCode(lobby.getCode());
         });
     }
 
-    public void updateLobbyView(Lobby lobby) {
-        Platform.runLater(() -> {
+    private void updateCode(String code) {
+        if (lobbyCodeLabel != null)
+            lobbyCodeLabel.setText("Lobby code: " + code);
+    }
 
-            if (playerListView != null) {
-                playerListView.getItems().clear();
-                for (User player : lobby.getPlayers())
-                    playerListView.getItems().add(player.getUsername());
+    private void updatePlayerList(Lobby lobby) {
+        if (playerListView == null) return;
+
+        playerListView.getItems().clear();
+        String currentUsername = client.getPlayer().getUsername();
+
+        for (User player : lobby.getPlayers()) {
+            String displayName = player.getUsername();
+            if (displayName.equals(currentUsername)) {
+                displayName += " (You)";
             }
+            playerListView.getItems().add(displayName);
+        }
+    }
 
-            if (startGameButton != null && client.getPlayer().isMaster()) {
-                startGameButton.setVisible(true);
-                startGameButton.setManaged(true);
-                startGameButton.setDisable(false); // todo lobby.getNumOfPlayers() < 2
-            }
+    private void updateStartGameButton(Lobby lobby) {
+        if (startGameButton == null) return;
 
-            setWaitingRoomLabelText();
-        });
+        boolean isMaster = client.getPlayer().isMaster();
+        boolean hasEnoughPlayers = lobby.getNumOfPlayers() >= 2;
+
+        startGameButton.setVisible(isMaster);
+        startGameButton.setManaged(isMaster);
+        startGameButton.setDisable(!hasEnoughPlayers);
     }
 
     /**
@@ -101,10 +98,12 @@ public class WaitingRoomScreenController extends GUIController {
     public void switchBackToStartScreen(@NotNull Event event) throws IOException {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
-        if (client.getLobby().getNumOfPlayers() > 0)
-            client.sendMessages("REMOVEPLAYERFROMLOBBY");
+        //   client.sendMessages("REMOVEPLAYERFROMLOBBY");
 
-        client.sendMessages("ASKIFEMPTYLOBBY");
+        if (client.getLobby().getPlayers().size() == 1)
+            client.sendMessages("DELETELOBBY", client.getLobby().getCode());
+// todo delete lobby se lobby grande 1 giocatore
+
     }
 
     /**
