@@ -52,11 +52,11 @@ public class GUIController extends GUIApplication {
      * Changes the current scene to a new scene specified by the FXML file name.
      *
      * @param fxmlFileName the name of the FXML file to load
-     * @param newStage     the stage on which to set the new scene
      */
-    public static void changeScene(String fxmlFileName, Stage newStage) {
+    public static void changeScene(String fxmlFileName) {
         Platform.runLater(() -> {
             try {
+
                 URL fxmlUrl = GUIApplication.class.getResource(fxmlFileName);
                 if (fxmlUrl == null) throw new FileNotFoundException("FXML file not found: " + fxmlFileName);
 
@@ -64,9 +64,7 @@ public class GUIController extends GUIApplication {
                 Parent root = loader.load();
 
                 client.setScreenController(Optional.ofNullable(loader.getController()));
-
-                if (newStage != null)
-                    GUIApplication.configureStage(newStage, root, newStage.isFullScreen() && newStage.isFullScreen());
+                GUIApplication.configureStage(GUIController.stage, root, GUIController.stage.isFullScreen() && GUIController.stage.isFullScreen());
 
             } catch (IOException e) {
                 throw new RuntimeException(e);

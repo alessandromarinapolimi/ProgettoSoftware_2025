@@ -119,7 +119,8 @@ public class StartScreenController extends GUIController {
         client.setPlayer(new User(username));
 
 
-        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml", (Stage) ((Node) event.getSource()).getScene().getWindow());
+        GUIController.stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
 
         // Set the client in the waiting room controller
         setClient(client);
@@ -150,8 +151,8 @@ public class StartScreenController extends GUIController {
         File initialDirectory = new File(System.getProperty("user.dir"), "saves");
         fileChooser.setInitialDirectory(initialDirectory);
 
-        stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        File selectedFile = fileChooser.showOpenDialog(stage);
+        GUIController.stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        File selectedFile = fileChooser.showOpenDialog(GUIController.stage);
 
         if (selectedFile == null) return;
 
@@ -160,7 +161,7 @@ public class StartScreenController extends GUIController {
             return;
         } // todo togliere se multi lobby
 
-        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml", stage);
+        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
 
         client.sendMessages("JOINLOBBY", username, "load", selectedFile.getName());
         client.sendMessages("ASKMODE");

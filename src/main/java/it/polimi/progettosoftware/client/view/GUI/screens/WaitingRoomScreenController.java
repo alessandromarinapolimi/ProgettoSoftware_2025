@@ -99,7 +99,7 @@ public class WaitingRoomScreenController extends GUIController {
      * @throws IOException if an I/O exception occurs while loading the StartScreen.fxml file
      */
     public void switchBackToStartScreen(@NotNull Event event) throws IOException {
-        GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage);
+        GUIController.changeScene("/fxml/StartScreen.fxml");
 
         if (client.getLobby().getNumOfPlayers() > 0)
             client.sendMessages("REMOVEPLAYERFROMLOBBY");

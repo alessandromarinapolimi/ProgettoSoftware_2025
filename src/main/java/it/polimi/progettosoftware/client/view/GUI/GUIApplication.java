@@ -69,7 +69,6 @@ public class GUIApplication extends Application {
         stage.setScene(scene);
         stage.setFullScreen(wasFullScreen);
         stage.centerOnScreen();
-        GUIController.stage = stage;
         stage.show();
     }
 
@@ -80,7 +79,8 @@ public class GUIApplication extends Application {
      */
     @Override
     public void start(@NotNull Stage stage) {
-        GUIController.changeScene("/fxml/StartScreen.fxml", stage);
+        GUIController.stage = stage;
+        GUIController.changeScene("/fxml/StartScreen.fxml");
         client.sendMessages("ASKIFEMPTYLOBBY");
     }
 }

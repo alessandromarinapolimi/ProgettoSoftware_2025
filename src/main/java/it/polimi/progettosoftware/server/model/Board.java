@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -21,7 +22,7 @@ public class Board implements Serializable {
 
     public Board() throws IOException {
         this.availablePositions = new boolean[]{true, true, true, true, true, true, true, true, true};
-        this.lapilli = new ArrayList<>(9);
+        this.lapilli = new ArrayList<>(Collections.nCopies(9, new Lapillus()));
     }
 
     /**
@@ -49,13 +50,13 @@ public class Board implements Serializable {
         this.availablePositions[oldPosition] = true;
     }
 
-    public void placeLapillus(@NotNull Lapillus lapillus) {
-        this.lapilli.add(lapillus);
+    public void placeLapillus(@NotNull Lapillus lapillus, int newPosition) {
+        this.lapilli.set(newPosition, lapillus);
     }
 
     public void moveLapillus(int newPosition, int oldPosition) {
         Lapillus lapillus = this.lapilli.get(oldPosition);
-        this.lapilli.set(oldPosition, null);
+        this.lapilli.set(oldPosition, new Lapillus());
         this.lapilli.set(newPosition, lapillus);
     }
 
@@ -65,7 +66,7 @@ public class Board implements Serializable {
 
         return score == 21 ||
                 (score == 12 && Objects.equals(this.lapilli.get(8).getName(), username)) ||
-                this.isTrioAtIndex(username, 0, 6, 7) ||
+                (this.isTrioAtIndex(username, 0, 6, 7)) ||
                 this.isTrio(username);
     }
 

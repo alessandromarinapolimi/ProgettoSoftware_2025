@@ -250,13 +250,10 @@ public class ClientHandler implements Runnable {
     public void lapillusPlaced(Lobby lobby, int position, @NotNull GameController gameController, @NotNull Board board) {
         gameController.placeLapillus(position);
 
-        //  this.player = updatePlayerFromLobby(this.player, players);
-
         sendObjects("UPDATEPLAYER", this.player);
         this.server.broadcast("UPDATELOBBY", lobby);
         this.server.broadcast("UPDATEBOARD", board, position);
-
-
+        if (gameController.isEnded()) this.server.broadcast("ENDGAME", lobby.getCode());
     }
 
     // TODO
@@ -282,7 +279,7 @@ public class ClientHandler implements Runnable {
         if (this.player.isMaster()) {
             lobby.removeAllPlayers();
             this.server.removeAllUsernames();
-            this.server.broadcast("LOBBYCLOSED", lobby);
+            this.server.broadcast("LOBBYCLOSED", lobby.getCode());
         } else {
             lobby.removePlayerFromLobby(this.player);
             this.server.removeLoadUsername(this.player.getUsername());

@@ -153,8 +153,8 @@ public class ClientGUI extends Client implements Runnable {
                 showAlert((String) streamObjects.get(1));
                 break;
             case "LOBBYCLOSED":
-                if (Objects.equals(this.lobby.getCode(), ((Lobby) streamObjects.get(1)).getCode()))
-                    GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage);
+                if (Objects.equals(this.lobby.getCode(), streamObjects.get(1)))
+                    GUIController.changeScene("/fxml/StartScreen.fxml");
                 break;
             case "STARTGAME":
                 if (Objects.equals(this.lobby.getCode(), streamObjects.get(1)))
@@ -165,7 +165,7 @@ public class ClientGUI extends Client implements Runnable {
                     startTurn((String) streamObjects.get(1), (boolean) streamObjects.get(2));
                 break;
             case "ENDGAME":
-                if (lobby.getPlayers().contains(player))
+                if (Objects.equals(this.lobby.getCode(), streamObjects.get(1)))
                     endGame();
                 break;
             case "RESETLOBBY":
@@ -187,7 +187,7 @@ public class ClientGUI extends Client implements Runnable {
                     goToResultScreen();
                 break;
             case "GOBACKTOSTARTSCREEN":
-                GUIController.changeScene("/fxml/StartScreen.fxml", GUIController.stage);
+                GUIController.changeScene("/fxml/StartScreen.fxml");
                 break;
             case "STOPEXECUTION":
                 sendMessages("CLOSE");
@@ -263,8 +263,7 @@ public class ClientGUI extends Client implements Runnable {
     @Override
     public void endGame() {
         Platform.runLater(() -> {
-//            mainGameController.guideLabel.setText("CALCULATING OBJECTIVE POINTS...");
-//            mainGameController.handPane.setDisable(true);
+            GUIController.changeScene("/fxml/ResultScreen.fxml");
         });
     }
 
@@ -292,10 +291,12 @@ public class ClientGUI extends Client implements Runnable {
     public void updateBoard(Board boardParam, Integer newPosition, Integer oldPosition) {
         board = boardParam;
         Platform.runLater(() -> {
+            if (newPosition == null)
+                return;
+            String style = "with-pebble-" + ((getPlayer().getTurnToken() != getPlayer().isMaster()) ? "black" : "white");
             if (oldPosition != null)
-                mainGameController.removeLapillus(oldPosition);
-            if (newPosition != null)
-                mainGameController.placeLapillus(newPosition);
+                mainGameController.removeLapillus(oldPosition, style);
+            mainGameController.placeLapillus(newPosition, style);
         });
     }
 
@@ -327,7 +328,7 @@ public class ClientGUI extends Client implements Runnable {
      */
     public void startGame() {
         sendMessages("UPDATEPLAYERONCLIENTHANDLER", player);
-        GUIController.changeScene("/fxml/GameScreen.fxml", GUIController.stage);
+        GUIController.changeScene("/fxml/GameScreen.fxml");
     }
 
 

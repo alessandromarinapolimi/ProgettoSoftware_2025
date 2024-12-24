@@ -43,12 +43,8 @@ public class GameScreenController extends GUIController {
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
         resizeManager(root, backgroundImage);
 
-        // Create center button with index 8
-        LapillusButton centerButton = createButton(8);
-        lapilliButtons.add(centerButton);
-
-        // Create outer buttons with indices 0-7
-        for (int i = 0; i < NUM_OUTER_BUTTONS; i++) {
+        // Create all buttons (0-8) and add them to the list
+        for (int i = 0; i <= NUM_OUTER_BUTTONS; i++) {
             LapillusButton button = createButton(i);
             lapilliButtons.add(button);
         }
@@ -78,13 +74,15 @@ public class GameScreenController extends GUIController {
         if (!player.getTurnToken())
             return;
 
-        String squad = player.isMaster() ? "black" : "white";
+        String squad = "with-pebble-" + (player.isMaster() ? "black" : "white");
 
+        if (button.getStyleClass().contains("with-pebble-" + (player.isMaster() ? "white" : "black")))
+            return;
 
         if (!getLobby().isPreGameEnded()) {
-            if (button.getStyleClass().contains("with-pebble-" + squad))
+            if (button.getStyleClass().contains(squad))
                 return;
-            button.getStyleClass().add("with-pebble-" + squad);
+            button.getStyleClass().add(squad);
             client.sendMessages("LAPILLUSPLACED", button.getIndex());
             return;
         }
@@ -95,12 +93,10 @@ public class GameScreenController extends GUIController {
     private void updateButtonPositions() {
         double containerWidth = circularButtonContainer.getWidth();
         double containerHeight = circularButtonContainer.getHeight();
-
-        // Calcola la dimensione scalata del bottone
         double scale = containerWidth / BASE_WINDOW_WIDTH;
         double currentButtonSize = BASE_BUTTON_SIZE * scale;
 
-        // Aggiorna le dimensioni di tutti i bottoni
+        // Update button sizes
         for (LapillusButton button : lapilliButtons) {
             button.setPrefSize(currentButtonSize, currentButtonSize);
             button.setMinSize(currentButtonSize, currentButtonSize);
@@ -111,21 +107,56 @@ public class GameScreenController extends GUIController {
         double centerY = containerHeight / 2;
         double radius = Math.min(centerX, centerY) * 0.57;
 
-        // Aggiorna posizione bottone centrale
-        LapillusButton centerButton = lapilliButtons.get(0);
+        // Position center button (index 8)
+        LapillusButton centerButton = lapilliButtons.get(8);
         centerButton.setLayoutX(centerX - currentButtonSize / 2);
         centerButton.setLayoutY(centerY - currentButtonSize / 2);
 
-        // Aggiorna posizione bottoni esterni
+        // Position outer buttons according to specified layout
         for (int i = 0; i < NUM_OUTER_BUTTONS; i++) {
-            LapillusButton button = lapilliButtons.get(i + 1);
-            double angle = 2 * Math.PI * i / NUM_OUTER_BUTTONS - Math.PI / 2;
+            LapillusButton button = lapilliButtons.get(i);
+            double x, y;
 
-            double x = centerX + radius * Math.cos(angle) - currentButtonSize / 2;
-            double y = centerY + radius * Math.sin(angle) - currentButtonSize / 2;
+            switch (i) {
+                case 0: // Bottom right
+                    x = centerX + radius * Math.cos(Math.PI / 4);
+                    y = centerY + radius * Math.sin(Math.PI / 4);
+                    break;
+                case 1: // Center right
+                    x = centerX + radius;
+                    y = centerY;
+                    break;
+                case 2: // Top right
+                    x = centerX + radius * Math.cos(-Math.PI / 4);
+                    y = centerY + radius * Math.sin(-Math.PI / 4);
+                    break;
+                case 3: // Top
+                    x = centerX;
+                    y = centerY - radius;
+                    break;
+                case 4: // Top left
+                    x = centerX + radius * Math.cos(-3 * Math.PI / 4);
+                    y = centerY + radius * Math.sin(-3 * Math.PI / 4);
+                    break;
+                case 5: // Center left
+                    x = centerX - radius;
+                    y = centerY;
+                    break;
+                case 6: // Bottom left
+                    x = centerX + radius * Math.cos(3 * Math.PI / 4);
+                    y = centerY + radius * Math.sin(3 * Math.PI / 4);
+                    break;
+                case 7: // Bottom
+                    x = centerX;
+                    y = centerY + radius;
+                    break;
+                default:
+                    x = centerX;
+                    y = centerY;
+            }
 
-            button.setLayoutX(x);
-            button.setLayoutY(y);
+            button.setLayoutX(x - currentButtonSize / 2);
+            button.setLayoutY(y - currentButtonSize / 2);
         }
     }
 
@@ -149,12 +180,12 @@ public class GameScreenController extends GUIController {
     }
 
 
-    public void removeLapillus(int oldPosition) {
-        lapilliButtons.get(oldPosition).getStyleClass().remove("with-pebble-" + (client.getPlayer().isMaster() ? "black" : "white"));
+    public void removeLapillus(int oldPosition, String style) {
+        lapilliButtons.get(oldPosition).getStyleClass().remove(style);
     }
 
-    public void placeLapillus(int newPosition) {
-        lapilliButtons.get(newPosition).getStyleClass().add("with-pebble-" + (client.getPlayer().isMaster() ? "black" : "white"));
+    public void placeLapillus(int newPosition, String style) {
+        lapilliButtons.get(newPosition).getStyleClass().add(style);
     }
 }
 

@@ -59,9 +59,9 @@ public class User implements Serializable {
         };
     }
 
-    public void placeLapillus(int position) {
-        int points = calculatePoints(position);
-        this.score += points;
+    public void placeLapillus(Lapillus lapillus, int position) {
+        this.lapilli.add(lapillus);
+        this.score += calculatePoints(position);
     }
 
     public void moveLapillus(int newPosition, int oldPosition) {

@@ -131,22 +131,26 @@ public class GameController {
      * @param position Position where to place the lapillus.
      */
     public void placeLapillus(int position) {
-        User player = this.game.getLobby().getPlayers().get(this.currentPlayer);
+        Lobby lobby = this.game.getLobby();
+        User player = lobby.getPlayers().get(this.currentPlayer);
         Board board = this.game.getBoard();
         Lapillus lapillus = new Lapillus(player.getLapilli().size(), player.getUsername(), position);
 
-        board.placeLapillus(lapillus);
-        player.placeLapillus(position);
+        board.placeLapillus(lapillus, position);
+        player.placeLapillus(lapillus, position);
         board.updateNewAvailablePositions(position);
 
-        if (player.getLapilli().size() == 3 && board.hasPlayerWon(player))
+        if (player.getLapilli().size() == 3 && board.hasPlayerWon(player)) {
             this.isEnded = true;
-        else
-            turnManager(player);
+            return;
+        }
+
+        turnManager(player, lobby);
     }
 
     public void moveLapillus(int newPosition, int oldPosition) {
-        User player = this.game.getLobby().getPlayers().get(currentPlayer);
+        Lobby lobby = this.game.getLobby();
+        User player = lobby.getPlayers().get(this.currentPlayer);
         Board board = this.game.getBoard();
 
         board.moveLapillus(newPosition, oldPosition);
@@ -155,10 +159,12 @@ public class GameController {
         board.updateOldAvailablePositions(oldPosition);
         board.updateNewAvailablePositions(newPosition);
 
-        if (board.hasPlayerWon(player))
+        if (board.hasPlayerWon(player)) {
             this.isEnded = true;
-        else
-            turnManager(player);
+            return;
+        }
+
+        turnManager(player, lobby);
     }
 
 
@@ -198,8 +204,9 @@ public class GameController {
     /**
      * Manages turns during the game.
      */
-    // TODO
-    private void turnManager(@NotNull User currentPlayer) {
+    private void turnManager(@NotNull User currentPlayer, Lobby lobby) {
+        if (currentPlayer.getLapilli().size() == 3)
+            lobby.preGameEnded();
         currentPlayer.setTurnToken(false);
         this.currentPlayer = 1 - this.currentPlayer;
         startTurn();
