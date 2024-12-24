@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class Server implements Runnable {
     private static ArrayList<ClientHandler> clientList;
@@ -65,10 +66,10 @@ public class Server implements Runnable {
 
     public void broadcastLobby(String message, String code, Object... objects) {
         clientList.stream()
-                .filter(client -> client.getCode().equals(code))
+                .filter(client -> Objects.equals(client.getCode(), code))
                 .forEach(client -> client.sendObjects(message, objects));
-
     }
+
 
     public ArrayList<ClientHandler> getClientList() {
         return clientList;

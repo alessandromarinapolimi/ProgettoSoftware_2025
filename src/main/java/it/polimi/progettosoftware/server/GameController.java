@@ -131,10 +131,12 @@ public class GameController {
      * @param position Position where to place the lapillus.
      */
     public void placeLapillus(int position) {
+        Board board = this.game.getBoard();
+        if (!board.getAvailablePositions()[position])
+            return;
         Lobby lobby = this.game.getLobby();
         User player = lobby.getPlayers().get(this.currentPlayer);
-        Board board = this.game.getBoard();
-        Lapillus lapillus = new Lapillus(player.getLapilli().size(), player.getUsername(), position);
+        Lapillus lapillus = new Lapillus(player.getLapilli().size(), player.getUsername(), position, player.isMaster() ? "black" : "white");
 
         board.placeLapillus(lapillus, position);
         player.placeLapillus(lapillus, position);
@@ -150,9 +152,11 @@ public class GameController {
     }
 
     public void moveLapillus(int newPosition, int oldPosition) {
+        Board board = this.game.getBoard();
+        if (!board.validPosition(newPosition, oldPosition))
+            return;
         Lobby lobby = this.game.getLobby();
         User player = lobby.getPlayers().get(this.currentPlayer);
-        Board board = this.game.getBoard();
 
         board.moveLapillus(newPosition, oldPosition);
         player.moveLapillus(newPosition, oldPosition);

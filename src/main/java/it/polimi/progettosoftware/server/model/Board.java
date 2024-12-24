@@ -97,4 +97,31 @@ public class Board implements Serializable {
     public void setLapilli(ArrayList<Lapillus> lapilli) {
         this.lapilli = lapilli;
     }
+
+    public boolean validPosition(int newPosition, int oldPosition) {
+        ArrayList<Integer> availableIndexes = new ArrayList<>();
+        if (oldPosition == 8)
+            return availablePositions[newPosition];
+
+        if (availablePositions[8]) {
+            availableIndexes.add(8);
+            int oppositeIndex = oldPosition + (oldPosition < 4 ? 4 : -4);
+            if (availablePositions[oppositeIndex])
+                availableIndexes.add(oppositeIndex);
+        }
+
+        for (int i = oldPosition + 1; i < 8; i++) {
+            if (!availablePositions[i])
+                break;
+            availableIndexes.add(i);
+        }
+
+        for (int i = oldPosition - 1; i >= 0; i--) {
+            if (!availablePositions[i])
+                break;
+            availableIndexes.add(i);
+            if (i - 1 < 0) i = 8;
+        }
+        return availableIndexes.contains(newPosition);
+    }
 }

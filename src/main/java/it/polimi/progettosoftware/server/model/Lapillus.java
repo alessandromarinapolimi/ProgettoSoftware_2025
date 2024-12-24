@@ -9,7 +9,7 @@ import java.util.List;
 @SuppressWarnings("SpellCheckingInspection")
 public class Lapillus implements Serializable {
     private int position;
-    private String url;
+    private String color;
     private int id;
     private String name;
     private List<Integer> availablePositions;
@@ -17,12 +17,13 @@ public class Lapillus implements Serializable {
     public Lapillus() {
     }
 
-    public Lapillus(int id, String name, int position) {
+    public Lapillus(int id, String name, int position, String color) {
         this();
         this.id = id;
         this.name = name;
         this.position = position;
         this.availablePositions = new ArrayList<Integer>();
+        this.color = color;
     }
 
     /**
@@ -44,13 +45,10 @@ public class Lapillus implements Serializable {
         this.position = position;
     }
 
-    public String getUrl() {
-        return url;
+    public String getColor() {
+        return color;
     }
 
-    public void setUrl(String url) {
-        this.url = url;
-    }
 
     public int getId() {
         return id;

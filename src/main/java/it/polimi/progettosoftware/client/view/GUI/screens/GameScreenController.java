@@ -37,18 +37,15 @@ public class GameScreenController extends GUIController {
     public void initialize() {
         backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
         resizeManager(root, backgroundImage);
+        setupLapillusButtons();
+        setupPlayerLabels();
+    }
 
-        // Create all buttons (0-8) and add them to the list
-        for (int i = 0; i <= NUM_OUTER_BUTTONS; i++) {
-            LapillusButton button = createButton(i);
-            lapilliButtons.add(button);
-        }
-
-        // Add all buttons to the container
-        circularButtonContainer.getChildren().addAll(lapilliButtons);
-
-        // Bind the button positions to container size
-        setupDynamicPositioning();
+    private void setupPlayerLabels() {
+        if (player1Label == null || player2Label == null) return;
+        ArrayList<User> players = getLobby().getPlayers();
+        player1Label.setText(players.get(0).getUsername() + (players.get(0).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : ""));
+        player2Label.setText(players.get(1).getUsername() + (players.get(1).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : ""));
     }
 
     private @NotNull LapillusButton createButton(int index) {
@@ -58,12 +55,56 @@ public class GameScreenController extends GUIController {
         return button;
     }
 
-    private void setupDynamicPositioning() {
+    private void setupLapillusButtons() {
+        // Create all buttons (0-8) and add them to the list
+        for (int i = 0; i <= NUM_OUTER_BUTTONS; i++) {
+            LapillusButton button = createButton(i);
+            lapilliButtons.add(button);
+        }
+
+        // Add all buttons to the container
+        circularButtonContainer.getChildren().addAll(lapilliButtons);
+
         circularButtonContainer.widthProperty().addListener((obs, oldVal, newVal) -> updateButtonPositions());
         circularButtonContainer.heightProperty().addListener((obs, oldVal, newVal) -> updateButtonPositions());
     }
 
+    private void showAvailablePositions(int index) {
+        if (index == NUM_OUTER_BUTTONS) {
+            for (int i = 0; i < NUM_OUTER_BUTTONS; i++) {
+                if (!isLapillusButtonNotEmpty(i))
+                    lapilliButtons.get(i).getStyleClass().add("available-position");
+            }
+            return;
+        }
+
+        if (!isLapillusButtonNotEmpty(NUM_OUTER_BUTTONS)) {
+            lapilliButtons.get(NUM_OUTER_BUTTONS).getStyleClass().add("available-position");
+            int oppositeIndex = index + (index < 4 ? 4 : -4);
+            if (!isLapillusButtonNotEmpty(oppositeIndex))
+                lapilliButtons.get(oppositeIndex).getStyleClass().add("available-position");
+        }
+
+        for (int i = index + 1; i < NUM_OUTER_BUTTONS; i++) {
+            if (isLapillusButtonNotEmpty(i))
+                break;
+            lapilliButtons.get(i).getStyleClass().add("available-position");
+        }
+
+        for (int i = index - 1; i >= 0; i--) {
+            if (isLapillusButtonNotEmpty(i))
+                return;
+            lapilliButtons.get(i).getStyleClass().add("available-position");
+            if (i - 1 < 0) i = NUM_OUTER_BUTTONS;
+        }
+    }
+
+    private boolean isLapillusButtonNotEmpty(int i) {
+        return lapilliButtons.get(i).getStyleClass().contains("with-pebble-black") || lapilliButtons.get(i).getStyleClass().contains("with-pebble-white");
+    }
+
     private void togglePebble(@NotNull LapillusButton button) {
+
         User player = client.getPlayer();
 
         if (!player.getTurnToken())
@@ -71,19 +112,44 @@ public class GameScreenController extends GUIController {
 
         String squad = "with-pebble-" + (player.isMaster() ? "black" : "white");
 
-        if (button.getStyleClass().contains("with-pebble-" + (player.isMaster() ? "white" : "black")))
-            return;
+        //todo logica pass turn estetico
 
-        if (!getLobby().isPreGameEnded()) {
-            if (button.getStyleClass().contains(squad))
+        if (getLobby().isPreGameEnded()) {
+            if (button.getStyleClass().contains("available-position")) {
+                int oldPosition = lapilliButtons.stream().filter(b -> b.getStyleClass().contains("selected-lapillus")).mapToInt(LapillusButton::getIndex).findFirst().orElse(-1);
+                lapilliButtons.get(oldPosition).getStyleClass().remove(squad);
+                clearLapillusButtons();
+                client.sendMessages("LAPILLUSMOVED", button.getIndex(), oldPosition);
                 return;
-            button.getStyleClass().add(squad);
-            client.sendMessages("LAPILLUSPLACED", button.getIndex());
+            }
+
+            clearLapillusButtons();
+
+            if (!button.getStyleClass().contains(squad))
+                return;
+
+            if (!button.getStyleClass().contains("selected-lapillus")) {
+                button.getStyleClass().add("selected-lapillus");
+                showAvailablePositions(button.getIndex());
+                return;
+            }
+
             return;
         }
-        // todo
-        String squad1;
+
+        if (button.getStyleClass().contains("with-pebble-black") || button.getStyleClass().contains("with-pebble-white"))
+            return;
+        button.getStyleClass().add(squad);
+        client.sendMessages("LAPILLUSPLACED", button.getIndex());
     }
+
+    private void clearLapillusButtons() {
+        for (LapillusButton b : lapilliButtons) {
+            b.getStyleClass().remove("available-position");
+            b.getStyleClass().remove("selected-lapillus");
+        }
+    }
+
 
     private void updateButtonPositions() {
         double containerWidth = circularButtonContainer.getWidth();

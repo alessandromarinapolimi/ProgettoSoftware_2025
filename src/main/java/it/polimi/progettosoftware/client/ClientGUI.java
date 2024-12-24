@@ -285,7 +285,7 @@ public class ClientGUI extends Client implements Runnable {
         Platform.runLater(() -> {
             if (newPosition == null)
                 return;
-            String style = "with-pebble-" + ((getPlayer().getTurnToken() == getPlayer().isMaster()) ? "black" : "white");
+            String style = "with-pebble-" + getBoard().getLapilli().get(newPosition).getColor();
             if (oldPosition != null)
                 mainGameController.removeLapillus(oldPosition, style);
             mainGameController.placeLapillus(newPosition, style);

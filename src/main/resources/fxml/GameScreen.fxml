@@ -21,8 +21,7 @@
         <Label fx:id="player1Label"
                styleClass="player-label, player-label-left"
                AnchorPane.leftAnchor="30.0"
-               AnchorPane.topAnchor="20.0"
-               text="Player 1">
+               AnchorPane.topAnchor="20.0">
             <effect>
                 <DropShadow>
                     <color>
@@ -35,8 +34,7 @@
         <Label fx:id="player2Label"
                styleClass="player-label, player-label-right"
                AnchorPane.rightAnchor="30.0"
-               AnchorPane.topAnchor="20.0"
-               text="Player 2">
+               AnchorPane.topAnchor="20.0">
             <effect>
                 <DropShadow>
                     <color>

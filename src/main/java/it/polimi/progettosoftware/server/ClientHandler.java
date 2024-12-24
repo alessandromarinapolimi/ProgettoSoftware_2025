@@ -134,7 +134,7 @@ public class ClientHandler implements Runnable {
                 lapillusPlaced(lobby, (int) streamObjects.get(1), gameController, board);
                 break;
             case "LAPILLUSMOVED":
-                lapillusMoved(lobby, players, (int) streamObjects.get(1), (int) streamObjects.get(2), gameController, board);
+                lapillusMoved(lobby, (int) streamObjects.get(1), (int) streamObjects.get(2), gameController, board);
                 break;
             case "SAVEGAME":
                 gameController.saveGame(true);
@@ -283,24 +283,21 @@ public class ClientHandler implements Runnable {
     public void lapillusPlaced(Lobby lobby, int position, @NotNull GameController gameController, @NotNull Board board) {
         gameController.placeLapillus(position);
 
-        sendObjects("UPDATEPLAYER", this.player);
         this.server.broadcastLobby("UPDATEBOARD", this.code, board, position);
+        sendObjects("UPDATEPLAYER", this.player);
         this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
         if (gameController.isEnded()) this.server.broadcastLobby("ENDGAME", this.code, lobby.getCode());
     }
 
-    // TODO
-    // aveva GameCard handCardSelected, controllarlo
-    public void lapillusMoved(Lobby lobby, ArrayList<User> players, int newPosition, int oldPosition, @NotNull GameController gameController, @NotNull Board board) throws IOException {
+    public void lapillusMoved(Lobby lobby, int newPosition, int oldPosition, @NotNull GameController gameController, @NotNull Board board) throws IOException {
         gameController.moveLapillus(newPosition, oldPosition);
 
+        this.server.broadcastLobby("UPDATEBOARD", this.code, board, newPosition, oldPosition);
         sendObjects("UPDATEPLAYER", this.player);
-        //   this.server.broadcastLobby("UPDATEBOARD",this.code, board, position);
         this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
-        //TODO forse "PASSTURN"? endGame
+        if (gameController.isEnded()) this.server.broadcastLobby("ENDGAME", this.code, lobby.getCode());
     }
-
-
+    
     /**
      * remove player from lobby
      * send player updated to the client

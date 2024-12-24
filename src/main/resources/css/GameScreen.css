@@ -57,3 +57,11 @@
     -fx-background-position: center;
     -fx-background-repeat: no-repeat;
 }
+
+.available-position {
+    -fx-background-color: blue;
+}
+
+.selected-lapillus {
+    -fx-background-color: gold;
+}
