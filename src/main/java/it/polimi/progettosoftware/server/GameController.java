@@ -148,6 +148,9 @@ public class GameController {
             return;
         }
 
+        if (player.getLapilli().size() == 3)
+            lobby.preGameEnded();
+        
         turnManager(player, lobby);
     }
 
@@ -211,8 +214,6 @@ public class GameController {
      * Manages turns during the game.
      */
     private void turnManager(@NotNull User currentPlayer, Lobby lobby) {
-        if (currentPlayer.getLapilli().size() == 3)
-            lobby.preGameEnded();
         currentPlayer.setTurnToken(false);
         this.currentPlayer = 1 - this.currentPlayer;
         startTurn();
