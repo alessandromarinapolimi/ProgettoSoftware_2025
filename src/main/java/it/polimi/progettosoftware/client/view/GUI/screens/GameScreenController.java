@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GameScreenController extends GUIController {
-    private static final int NUM_OUTER_BUTTONS = 8;
     private static final double BASE_BUTTON_SIZE = 60;
     private static final double BASE_WINDOW_WIDTH = 1280.0;
     private final List<LapillusButton> lapilliButtons = new ArrayList<>();
@@ -57,7 +56,7 @@ public class GameScreenController extends GUIController {
 
     private void setupLapillusButtons() {
         // Create all buttons (0-8) and add them to the list
-        for (int i = 0; i <= NUM_OUTER_BUTTONS; i++) {
+        for (int i = 0; i <= 8; i++) {
             LapillusButton button = createButton(i);
             lapilliButtons.add(button);
         }
@@ -70,37 +69,28 @@ public class GameScreenController extends GUIController {
     }
 
     private void showAvailablePositions(int index) {
-        if (index == NUM_OUTER_BUTTONS) {
-            for (int i = 0; i < NUM_OUTER_BUTTONS; i++) {
-                if (!isLapillusButtonNotEmpty(i))
-                    lapilliButtons.get(i).getStyleClass().add("available-position");
-            }
+        // Caso speciale per index = 8 (centro)
+        if (index == 8) {
+            for (int i = 0; i < 8; i++) isLapillusButtonEmpty(i);
             return;
         }
 
-        if (!isLapillusButtonNotEmpty(NUM_OUTER_BUTTONS)) {
-            lapilliButtons.get(NUM_OUTER_BUTTONS).getStyleClass().add("available-position");
-            int oppositeIndex = index + (index < 4 ? 4 : -4);
-            if (!isLapillusButtonNotEmpty(oppositeIndex))
-                lapilliButtons.get(oppositeIndex).getStyleClass().add("available-position");
-        }
+        // Controllo posizione centrale e opposta
+        if (isLapillusButtonEmpty(8)) isLapillusButtonEmpty(index < 4 ? index + 4 : index - 4);
 
-        for (int i = index + 1; i < NUM_OUTER_BUTTONS; i++) {
-            if (isLapillusButtonNotEmpty(i))
-                break;
-            lapilliButtons.get(i).getStyleClass().add("available-position");
-        }
+        // Scansione in senso orario e antiorario usando un contatore
+        int counter = (index + 1) % 8;
+        while (isLapillusButtonEmpty(counter)) counter = (counter + 1) % 8;
 
-        for (int i = index - 1; i >= 0; i--) {
-            if (isLapillusButtonNotEmpty(i))
-                return;
-            lapilliButtons.get(i).getStyleClass().add("available-position");
-            if (i - 1 < 0) i = NUM_OUTER_BUTTONS;
-        }
+        counter = (index + 7) % 8;
+        while (isLapillusButtonEmpty(counter)) counter = (counter + 7) % 8;
     }
 
-    private boolean isLapillusButtonNotEmpty(int i) {
-        return lapilliButtons.get(i).getStyleClass().contains("with-pebble-black") || lapilliButtons.get(i).getStyleClass().contains("with-pebble-white");
+
+    private boolean isLapillusButtonEmpty(int i) {
+        boolean isEmpty = !lapilliButtons.get(i).getStyleClass().contains("with-pebble-black") && !lapilliButtons.get(i).getStyleClass().contains("with-pebble-white");
+        if (isEmpty) lapilliButtons.get(i).getStyleClass().add("available-position");
+        return isEmpty;
     }
 
     private void togglePebble(@NotNull LapillusButton button) {
@@ -174,7 +164,7 @@ public class GameScreenController extends GUIController {
         centerButton.setLayoutY(centerY - currentButtonSize / 2);
 
         // Position outer buttons according to specified layout
-        for (int i = 0; i < NUM_OUTER_BUTTONS; i++) {
+        for (int i = 0; i < 8; i++) {
             LapillusButton button = lapilliButtons.get(i);
             double x, y;
 

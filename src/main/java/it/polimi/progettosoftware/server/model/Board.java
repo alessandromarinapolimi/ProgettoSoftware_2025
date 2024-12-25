@@ -99,29 +99,35 @@ public class Board implements Serializable {
     }
 
     public boolean validPosition(int newPosition, int oldPosition) {
-        ArrayList<Integer> availableIndexes = new ArrayList<>();
-        if (oldPosition == 8)
-            return availablePositions[newPosition];
+        // Caso speciale per la posizione centrale
+        if (oldPosition == 8) return availablePositions[newPosition];
 
+        // Controlla se la nuova posizione è al centro
+        if (newPosition == 8) return availablePositions[8];
+
+        // Controlla se la nuova posizione è quella opposta (attraverso il centro)
         if (availablePositions[8]) {
-            availableIndexes.add(8);
-            int oppositeIndex = oldPosition + (oldPosition < 4 ? 4 : -4);
-            if (availablePositions[oppositeIndex])
-                availableIndexes.add(oppositeIndex);
+            int oppositeIndex = oldPosition < 4 ? oldPosition + 4 : oldPosition - 4;
+            if (newPosition == oppositeIndex) return availablePositions[oppositeIndex];
         }
 
-        for (int i = oldPosition + 1; i < 8; i++) {
-            if (!availablePositions[i])
-                break;
-            availableIndexes.add(i);
+        // Controlla le posizioni adiacenti in senso orario
+        int counter = (oldPosition + 1) % 8;
+        while (counter != oldPosition) {
+            if (!availablePositions[counter]) break;
+            if (counter == newPosition) return true;
+            counter = (counter + 1) % 8;
         }
 
-        for (int i = oldPosition - 1; i >= 0; i--) {
-            if (!availablePositions[i])
-                break;
-            availableIndexes.add(i);
-            if (i - 1 < 0) i = 8;
+        // Controlla le posizioni adiacenti in senso antiorario
+        counter = (oldPosition + 7) % 8;
+        while (counter != oldPosition) {
+            if (!availablePositions[counter]) break;
+            if (counter == newPosition) return true;
+            counter = (counter + 7) % 8;
         }
-        return availableIndexes.contains(newPosition);
+
+        return false;
     }
+
 }
