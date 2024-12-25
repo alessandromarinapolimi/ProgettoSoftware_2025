@@ -290,14 +290,15 @@ public class ClientHandler implements Runnable {
     }
 
     public void lapillusMoved(Lobby lobby, int newPosition, int oldPosition, @NotNull GameController gameController, @NotNull Board board) throws IOException {
-        gameController.moveLapillus(newPosition, oldPosition);
+        if (gameController.moveLapillus(newPosition, oldPosition))
+            return;
 
         this.server.broadcastLobby("UPDATEBOARD", this.code, board, newPosition, oldPosition);
         sendObjects("UPDATEPLAYER", this.player);
         this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
         if (gameController.isEnded()) this.server.broadcastLobby("ENDGAME", this.code, lobby.getCode());
     }
-    
+
     /**
      * remove player from lobby
      * send player updated to the client

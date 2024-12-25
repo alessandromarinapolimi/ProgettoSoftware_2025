@@ -150,14 +150,14 @@ public class GameController {
 
         if (player.getLapilli().size() == 3)
             lobby.preGameEnded();
-        
+
         turnManager(player, lobby);
     }
 
-    public void moveLapillus(int newPosition, int oldPosition) {
+    public boolean moveLapillus(int newPosition, int oldPosition) {
         Board board = this.game.getBoard();
         if (!board.validPosition(newPosition, oldPosition))
-            return;
+            return true;
         Lobby lobby = this.game.getLobby();
         User player = lobby.getPlayers().get(this.currentPlayer);
 
@@ -170,10 +170,11 @@ public class GameController {
         if (board.hasPlayerWon(player)) {
             this.isEnded = true;
             lobby.setIsInGame(false);
-            return;
+            return false;
         }
 
         turnManager(player, lobby);
+        return false;
     }
 
 

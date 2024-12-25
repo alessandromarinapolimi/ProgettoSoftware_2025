@@ -1,10 +1,10 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
+import it.polimi.progettosoftware.client.view.GUI.LapillusButton;
 import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
@@ -17,8 +17,7 @@ import java.util.List;
 public class GameScreenController extends GUIController {
     private static final double BASE_BUTTON_SIZE = 60;
     private static final double BASE_WINDOW_WIDTH = 1280.0;
-    private final List<LapillusButton> lapilliButtons = new ArrayList<>();
-
+    private final List<LapillusButton> lapilliButtons;
     @FXML
     private StackPane root;
     @FXML
@@ -31,6 +30,14 @@ public class GameScreenController extends GUIController {
     private Label centerTitleLabel;
     @FXML
     private Pane circularButtonContainer;
+
+    public GameScreenController() {
+        lapilliButtons = new ArrayList<>();
+    }
+
+    public List<LapillusButton> getLapilliButtons() {
+        return lapilliButtons;
+    }
 
     @FXML
     public void initialize() {
@@ -79,18 +86,19 @@ public class GameScreenController extends GUIController {
         if (isLapillusButtonEmpty(8)) isLapillusButtonEmpty(index < 4 ? index + 4 : index - 4);
 
         // Scansione in senso orario e antiorario usando un contatore
-        int counter = (index + 1) % 8;
-        while (isLapillusButtonEmpty(counter)) counter = (counter + 1) % 8;
-
-        counter = (index + 7) % 8;
-        while (isLapillusButtonEmpty(counter)) counter = (counter + 7) % 8;
+        applyAvailable((index + 1) % 8, 1);
+        applyAvailable((index + 7) % 8, 7);
     }
 
+    private void applyAvailable(int counter, int i) {
+        while (isLapillusButtonEmpty(counter)) counter = (counter + i) % 8;
+    }
 
     private boolean isLapillusButtonEmpty(int i) {
-        boolean isEmpty = !lapilliButtons.get(i).getStyleClass().contains("with-pebble-black") && !lapilliButtons.get(i).getStyleClass().contains("with-pebble-white");
-        if (isEmpty) lapilliButtons.get(i).getStyleClass().add("available-position");
-        return isEmpty;
+        if (lapilliButtons.get(i).getStyleClass().contains("with-pebble-black") || lapilliButtons.get(i).getStyleClass().contains("with-pebble-white"))
+            return false;
+        lapilliButtons.get(i).getStyleClass().add("available-position");
+        return true;
     }
 
     private void togglePebble(@NotNull LapillusButton button) {
@@ -107,8 +115,6 @@ public class GameScreenController extends GUIController {
         if (getLobby().isPreGameEnded()) {
             if (button.getStyleClass().contains("available-position")) {
                 int oldPosition = lapilliButtons.stream().filter(b -> b.getStyleClass().contains("selected-lapillus")).mapToInt(LapillusButton::getIndex).findFirst().orElse(-1);
-                lapilliButtons.get(oldPosition).getStyleClass().remove(squad);
-                clearLapillusButtons();
                 client.sendMessages("LAPILLUSMOVED", button.getIndex(), oldPosition);
                 return;
             }
@@ -133,7 +139,7 @@ public class GameScreenController extends GUIController {
         client.sendMessages("LAPILLUSPLACED", button.getIndex());
     }
 
-    private void clearLapillusButtons() {
+    public void clearLapillusButtons() {
         for (LapillusButton b : lapilliButtons) {
             b.getStyleClass().remove("available-position");
             b.getStyleClass().remove("selected-lapillus");
@@ -228,17 +234,6 @@ public class GameScreenController extends GUIController {
         lapilliButtons.get(newPosition).getStyleClass().add(style);
     }
 
-    static class LapillusButton extends Button {
-        private final int index;
 
-        public LapillusButton(int index) {
-            super();
-            this.index = index;
-        }
-
-        public int getIndex() {
-            return index;
-        }
-    }
 }
 

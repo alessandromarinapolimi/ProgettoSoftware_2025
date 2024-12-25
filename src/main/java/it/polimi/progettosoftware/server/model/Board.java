@@ -111,22 +111,16 @@ public class Board implements Serializable {
             if (newPosition == oppositeIndex) return availablePositions[oppositeIndex];
         }
 
-        // Controlla le posizioni adiacenti in senso orario
-        int counter = (oldPosition + 1) % 8;
+        // Controlla le posizioni adiacenti in senso orario e in senso antiorario
+        return isValid(newPosition, oldPosition, (oldPosition + 1) % 8, 1) || isValid(newPosition, oldPosition, (oldPosition + 7) % 8, 7);
+    }
+
+    private boolean isValid(int newPosition, int oldPosition, int counter, int i) {
         while (counter != oldPosition) {
             if (!availablePositions[counter]) break;
             if (counter == newPosition) return true;
-            counter = (counter + 1) % 8;
+            counter = (counter + i) % 8;
         }
-
-        // Controlla le posizioni adiacenti in senso antiorario
-        counter = (oldPosition + 7) % 8;
-        while (counter != oldPosition) {
-            if (!availablePositions[counter]) break;
-            if (counter == newPosition) return true;
-            counter = (counter + 7) % 8;
-        }
-
         return false;
     }
 

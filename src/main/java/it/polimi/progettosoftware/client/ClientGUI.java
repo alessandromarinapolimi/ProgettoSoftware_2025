@@ -285,10 +285,15 @@ public class ClientGUI extends Client implements Runnable {
         Platform.runLater(() -> {
             if (newPosition == null)
                 return;
-            String style = "with-pebble-" + getBoard().getLapilli().get(newPosition).getColor();
-            if (oldPosition != null)
-                mainGameController.removeLapillus(oldPosition, style);
-            mainGameController.placeLapillus(newPosition, style);
+            String squad = "with-pebble-" + getBoard().getLapilli().get(newPosition).getColor();
+
+            if (oldPosition != null) {
+                mainGameController.getLapilliButtons().get(oldPosition).getStyleClass().remove(squad);
+                mainGameController.removeLapillus(oldPosition, squad);
+            }
+
+            mainGameController.clearLapillusButtons();
+            mainGameController.placeLapillus(newPosition, squad);
         });
     }
 
