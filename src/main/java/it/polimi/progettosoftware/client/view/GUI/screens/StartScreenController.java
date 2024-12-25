@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Objects;
 
 public class StartScreenController extends GUIController {
     @FXML
@@ -114,7 +115,7 @@ public class StartScreenController extends GUIController {
         // Create the custom dialog pane
         DialogPane dialogPane = dialog.getDialogPane();
         dialogPane.getStyleClass().add("dialog-overlay");
-        dialogPane.getStylesheets().add(getClass().getResource("/css/StartScreen.css").toExternalForm());
+        dialogPane.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/css/StartScreen.css")).toExternalForm());
 
         // Add OK and Cancel buttons
         ButtonType joinButtonType = new ButtonType("Join", ButtonBar.ButtonData.OK_DONE);
@@ -181,7 +182,7 @@ public class StartScreenController extends GUIController {
         });
     }
 
-    public void onLoadGame(@NotNull ActionEvent event) throws IOException {
+    public void onLoadGame(@NotNull ActionEvent event) throws IOException { // todo da fare
 
         String username = usernameField.getText();
 
@@ -205,11 +206,6 @@ public class StartScreenController extends GUIController {
         File selectedFile = fileChooser.showOpenDialog(GUIController.stage);
 
         if (selectedFile == null) return;
-
-        if (!client.getLobby().getPlayers().isEmpty()) {
-            showAlert("A lobby has just been created");
-            return;
-        } // todo togliere se multi lobby
 
         GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
 
