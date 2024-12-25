@@ -98,7 +98,7 @@ public class WaitingRoomScreenController extends GUIController {
     public void switchBackToStartScreen(@NotNull Event event) throws IOException {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
-        //   client.sendMessages("REMOVEPLAYERFROMLOBBY");
+        client.sendMessages("REMOVEPLAYERFROMLOBBY");
 
         if (client.getLobby().getPlayers().size() == 1)
             client.sendMessages("DELETELOBBY", client.getLobby().getCode());
@@ -110,7 +110,7 @@ public class WaitingRoomScreenController extends GUIController {
      * Sends a message to the server indicating that the client is ready to start the game.
      */
     public void onStartGame(Event event) {
-        client.sendMessages("READYTOPLAY");
+        client.sendMessages("STARTGAME");
     }
 
     public void onKeyPressed(@NotNull KeyEvent event) throws IOException {

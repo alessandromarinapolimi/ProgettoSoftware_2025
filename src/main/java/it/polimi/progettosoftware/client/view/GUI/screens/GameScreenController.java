@@ -132,6 +132,8 @@ public class GameScreenController extends GUIController {
 
             return;
         }
+        
+        if (player.getLapilli().size() == 3) return;
 
         if (button.getStyleClass().contains("with-pebble-black") || button.getStyleClass().contains("with-pebble-white"))
             return;

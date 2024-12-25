@@ -195,7 +195,8 @@ public class GUIController extends GUIApplication {
 
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == buttonTypeOK) {
-            client.sendMessages("STOPEXECUTIONREQUEST");
+            client.sendMessages("CLOSE");
+            client.setDisconnection(true);
             if (actionEvent != null) {
                 stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
             } else {

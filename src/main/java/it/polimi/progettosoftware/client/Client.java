@@ -14,7 +14,6 @@ import java.lang.reflect.Array;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public abstract class Client {
     protected static ObjectOutputStream out;
@@ -77,17 +76,6 @@ public abstract class Client {
         }
     }
 
-    /**
-     * update player with the relative player into lobby sent by client handler
-     */
-    public void updatePlayerFromLobby(Lobby lobbyParam) {
-        lobby = lobbyParam;
-        for (User user : lobby.getPlayers())
-            if (Objects.equals(user.getUsername(), player.getUsername()))
-                player = user;
-
-    }
-
 
     public Lobby getLobby() {
         return lobby;
@@ -122,13 +110,23 @@ public abstract class Client {
 
     public abstract void updateLobby(Lobby lobbyParam);
 
-    public abstract void updateBoard(Board boardParam, Integer newPosition, Integer oldPosition);
+    public abstract void updateBoard(Board boardParam);
+
+    public abstract void updateBoardPlaceLapillus(Board boardParam, int position);
+
+    public abstract void updateBoardMoveLapillus(Board boardParam, int newPosition, int oldPosition);
 
     public abstract void updatePlayer(User playerParam) throws IOException, InterruptedException;
 
-    public abstract void updateLobbyChangeScene(Lobby lobby, Boolean isEnded) throws IOException, InterruptedException;
+    public abstract void updateLobbyEnd(Lobby lobby);
+
+    public abstract void updateLobbyChangeScene(Lobby lobby) throws IOException, InterruptedException;
 
     public abstract void endGame();
 
-    public abstract void goToResultScreen();
+
+    public void setDisconnection(boolean disconnection) {
+        this.disconnection = disconnection;
+    }
+
 }

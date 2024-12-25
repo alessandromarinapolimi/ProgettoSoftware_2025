@@ -38,7 +38,7 @@ public class Board implements Serializable {
 
 
     public boolean[] getAvailablePositions() {
-        return this.availablePositions.clone();
+        return this.availablePositions;
     }
 
 
