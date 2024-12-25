@@ -1,7 +1,6 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
-import it.polimi.progettosoftware.client.view.GUI.GUIResourceManager;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -9,9 +8,7 @@ import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -22,9 +19,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Objects;
 
-public class StartScreenController extends GUIController {
-    @FXML
-    private StackPane root;
+public class StartScreenController extends BaseScreenController {
     @FXML
     private Button newGameButton;
     @FXML
@@ -35,8 +30,6 @@ public class StartScreenController extends GUIController {
     private Button exitGameButton;
     @FXML
     private Label usernameWarningLabel;
-    @FXML
-    private ImageView backgroundImage;
 
     public Button getNewGameButton() {
         return newGameButton;
@@ -50,13 +43,10 @@ public class StartScreenController extends GUIController {
         return joinGameButton;
     }
 
-    @FXML
-    public void initialize() {
-        resizeManager(root, backgroundImage);
+    @Override
+    protected void initializeScreen() {
         setupUsernameValidation();
-        Platform.runLater(() -> {
-            backgroundImage.setImage(GUIResourceManager.getInstance().getBoardImage());
-        });
+        setupExitHandler();
     }
 
     private void setupExitHandler() {

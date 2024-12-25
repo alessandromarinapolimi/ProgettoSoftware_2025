@@ -1,7 +1,6 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
-import it.polimi.progettosoftware.client.view.GUI.GUIResourceManager;
 import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
@@ -10,25 +9,19 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.StackPane;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 
-public class WaitingRoomScreenController extends GUIController {
+public class WaitingRoomScreenController extends BaseScreenController {
     @FXML
     private Label lobbyCodeLabel;
-    @FXML
-    private StackPane root;
     @FXML
     private ListView<String> playerListView;
     @FXML
     private Button startGameButton;
-    @FXML
-    private ImageView backgroundImage;
 
     public ListView<String> getPlayerListView() {
         return playerListView;
@@ -38,10 +31,8 @@ public class WaitingRoomScreenController extends GUIController {
         return startGameButton;
     }
 
-    @FXML
-    public void initialize() {
-        backgroundImage.setImage(GUIResourceManager.getInstance().getBoardImage());
-        resizeManager(root, backgroundImage);
+    @Override
+    protected void initializeScreen() {
         updateLobbyView(client.getLobby());
     }
 
@@ -98,12 +89,10 @@ public class WaitingRoomScreenController extends GUIController {
     public void switchBackToStartScreen(@NotNull Event event) throws IOException {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
-        client.sendMessages("REMOVEPLAYERFROMLOBBY");
+        //  client.sendMessages("REMOVEPLAYERFROMLOBBY");
 
         if (client.getLobby().getPlayers().size() == 1)
             client.sendMessages("DELETELOBBY", client.getLobby().getCode());
-// todo delete lobby se lobby grande 1 giocatore
-
     }
 
     /**

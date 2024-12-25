@@ -1,26 +1,19 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
-import it.polimi.progettosoftware.client.view.GUI.GUIResourceManager;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
-import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.StackPane;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.util.List;
 
-public class ResultScreenController extends GUIController {
-    @FXML
-    private StackPane root;
-    @FXML
-    private ImageView backgroundImage;
+public class ResultScreenController extends BaseScreenController {
     @FXML
     private ListView<String> resultListView;
     @FXML
@@ -28,10 +21,8 @@ public class ResultScreenController extends GUIController {
     @FXML
     private Button quitButton;
 
-    @FXML
-    public void initialize() {
-        backgroundImage.setImage(GUIResourceManager.getInstance().getBoardImage());
-        resizeManager(root, backgroundImage);
+    @Override
+    protected void initializeScreen() {
     }
 
     public void showResults(@NotNull List<User> players) {

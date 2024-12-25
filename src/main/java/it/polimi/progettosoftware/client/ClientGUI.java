@@ -3,10 +3,7 @@ package it.polimi.progettosoftware.client;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIApplication;
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
-import it.polimi.progettosoftware.client.view.GUI.screens.GameScreenController;
-import it.polimi.progettosoftware.client.view.GUI.screens.ResultScreenController;
-import it.polimi.progettosoftware.client.view.GUI.screens.StartScreenController;
-import it.polimi.progettosoftware.client.view.GUI.screens.WaitingRoomScreenController;
+import it.polimi.progettosoftware.client.view.GUI.screens.*;
 import it.polimi.progettosoftware.server.ConnectionUtil;
 import it.polimi.progettosoftware.server.model.Board;
 import it.polimi.progettosoftware.server.model.Lobby;
@@ -20,7 +17,10 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Timer;
+import java.util.TimerTask;
 
 /**
  * ClientGUI handles the graphical user interface (GUI) for the client side of the game.
@@ -308,10 +308,7 @@ public class ClientGUI extends Client implements Runnable {
     }
 
 
-    public void setScreenController(@NotNull Optional<Object> controllerOptional) {
-        Object controller = controllerOptional.orElseThrow(() ->
-                new IllegalArgumentException("Controller is empty"));
-
+    public void setScreenController(@NotNull BaseScreenController controller) {
         switch (controller) {
             case StartScreenController c -> startScreenController = c;
             case WaitingRoomScreenController c -> waitingRoomController = c;

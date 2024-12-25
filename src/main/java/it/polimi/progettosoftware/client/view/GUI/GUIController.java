@@ -63,7 +63,7 @@ public class GUIController extends GUIApplication {
                 FXMLLoader loader = new FXMLLoader(fxmlUrl);
                 Parent root = loader.load();
 
-                client.setScreenController(Optional.ofNullable(loader.getController()));
+                client.setScreenController(loader.getController());
                 GUIApplication.configureStage(GUIController.stage, root, GUIController.stage.isFullScreen() && GUIController.stage.isFullScreen());
 
             } catch (IOException e) {

@@ -1,27 +1,20 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
-import it.polimi.progettosoftware.client.view.GUI.GUIController;
-import it.polimi.progettosoftware.client.view.GUI.GUIResourceManager;
 import it.polimi.progettosoftware.client.view.GUI.objects.LapillusButton;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class GameScreenController extends GUIController {
+public class GameScreenController extends BaseScreenController {
     private static final double BASE_BUTTON_SIZE = 60;
     private static final double BASE_WINDOW_WIDTH = 1280.0;
     private final List<LapillusButton> lapilliButtons;
-    @FXML
-    private StackPane root;
-    @FXML
-    private ImageView backgroundImage;
+
     @FXML
     private Label player1Label;
     @FXML
@@ -35,16 +28,14 @@ public class GameScreenController extends GUIController {
         lapilliButtons = new ArrayList<>();
     }
 
-    public List<LapillusButton> getLapilliButtons() {
-        return lapilliButtons;
-    }
-
-    @FXML
-    public void initialize() {
-        backgroundImage.setImage(GUIResourceManager.getInstance().getBoardImage());
-        resizeManager(root, backgroundImage);
+    @Override
+    protected void initializeScreen() {
         setupLapillusButtons();
         setupPlayerLabels();
+    }
+
+    public List<LapillusButton> getLapilliButtons() {
+        return lapilliButtons;
     }
 
     private void setupPlayerLabels() {
