@@ -1,4 +1,4 @@
-package it.polimi.progettosoftware.client.view.GUI;
+package it.polimi.progettosoftware.client.view.GUI.objects;
 
 import javafx.scene.control.Button;
 

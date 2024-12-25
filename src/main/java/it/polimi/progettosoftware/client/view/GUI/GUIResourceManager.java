@@ -2,16 +2,16 @@ package it.polimi.progettosoftware.client.view.GUI;
 
 import javafx.scene.image.Image;
 
-public class ResourceManager {
-    private static ResourceManager instance;
+public class GUIResourceManager {
+    private static GUIResourceManager instance;
     private final Image boardImage;
 
-    private ResourceManager() {
+    private GUIResourceManager() {
         boardImage = new Image("/images/board.png");
     }
 
-    public static ResourceManager getInstance() {
-        return instance == null ? (instance = new ResourceManager()) : instance;
+    public static GUIResourceManager getInstance() {
+        return instance == null ? (instance = new GUIResourceManager()) : instance;
     }
 
     public Image getBoardImage() {

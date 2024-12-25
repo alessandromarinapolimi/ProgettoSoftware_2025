@@ -1,7 +1,7 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
-import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
+import it.polimi.progettosoftware.client.view.GUI.GUIResourceManager;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -55,7 +55,7 @@ public class StartScreenController extends GUIController {
         resizeManager(root, backgroundImage);
         setupUsernameValidation();
         Platform.runLater(() -> {
-            backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
+            backgroundImage.setImage(GUIResourceManager.getInstance().getBoardImage());
         });
     }
 

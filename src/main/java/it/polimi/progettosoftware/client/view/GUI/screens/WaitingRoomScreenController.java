@@ -1,7 +1,7 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
-import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
+import it.polimi.progettosoftware.client.view.GUI.GUIResourceManager;
 import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
@@ -40,7 +40,7 @@ public class WaitingRoomScreenController extends GUIController {
 
     @FXML
     public void initialize() {
-        backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
+        backgroundImage.setImage(GUIResourceManager.getInstance().getBoardImage());
         resizeManager(root, backgroundImage);
         updateLobbyView(client.getLobby());
     }

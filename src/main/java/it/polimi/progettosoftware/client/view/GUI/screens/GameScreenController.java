@@ -1,8 +1,8 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
-import it.polimi.progettosoftware.client.view.GUI.LapillusButton;
-import it.polimi.progettosoftware.client.view.GUI.ResourceManager;
+import it.polimi.progettosoftware.client.view.GUI.GUIResourceManager;
+import it.polimi.progettosoftware.client.view.GUI.objects.LapillusButton;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -41,7 +41,7 @@ public class GameScreenController extends GUIController {
 
     @FXML
     public void initialize() {
-        backgroundImage.setImage(ResourceManager.getInstance().getBoardImage());
+        backgroundImage.setImage(GUIResourceManager.getInstance().getBoardImage());
         resizeManager(root, backgroundImage);
         setupLapillusButtons();
         setupPlayerLabels();
@@ -132,7 +132,7 @@ public class GameScreenController extends GUIController {
 
             return;
         }
-        
+
         if (player.getLapilli().size() == 3) return;
 
         if (button.getStyleClass().contains("with-pebble-black") || button.getStyleClass().contains("with-pebble-white"))
