@@ -78,6 +78,15 @@ public class ClientGUI extends Client implements Runnable {
         GUIApplication.main(args);
     }
 
+    private static void changeScene(Lobby lobby) {
+        Platform.runLater(() -> {
+            if (startScreenController != null && !lobby.isInGame())
+                GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
+            if (waitingRoomController != null && lobby.isWaiting())
+                waitingRoomController.updateLobbyView(lobby);
+        });
+    }
+
     public void run() {
         System.out.println("Client started");
         while (!disconnection) {
@@ -128,10 +137,9 @@ public class ClientGUI extends Client implements Runnable {
                 break;
             case "UPDATELOBBY":
                 Lobby lobby = (Lobby) streamObjects.get(1);
+                updateLobby(lobby);
                 if (lobby.getPlayers().get(0).getUsername().equals(player.getUsername()))
-                    updateLobbyChangeScene(lobby);
-                else
-                    updateLobby(lobby);
+                    changeScene(lobby);
                 break;
             case "UPDATELOBBYGAMEENDED": // todo forse da togliere
                 updateLobbyEnd((Lobby) streamObjects.get(1));
@@ -246,7 +254,6 @@ public class ClientGUI extends Client implements Runnable {
         });
     }
 
-
     @Override
     public void endGame(Lobby lobby) {
         updateLobby(lobby);
@@ -254,7 +261,6 @@ public class ClientGUI extends Client implements Runnable {
             GUIController.changeScene("/fxml/ResultScreen.fxml");
         });
     }
-
 
     /**
      * update board with the board sent by the client handler
@@ -296,7 +302,6 @@ public class ClientGUI extends Client implements Runnable {
         player = playerParam;
     }
 
-
     /**
      * set gameAlreadyStarted
      * update player on client handler
@@ -306,7 +311,6 @@ public class ClientGUI extends Client implements Runnable {
         GUIController.changeScene("/fxml/GameScreen.fxml");
     }
 
-
     /**
      * show alert into GUI
      */
@@ -314,7 +318,6 @@ public class ClientGUI extends Client implements Runnable {
         if (!(Objects.equals(alert, "a lobby has just been created") && player.isMaster()))
             GUIApplication.showAlert(alert);
     }
-
 
     public void setScreenController(@NotNull BaseScreenController controller) {
         switch (controller) {
@@ -328,7 +331,6 @@ public class ClientGUI extends Client implements Runnable {
         }
     }
 
-
     /**
      * Updates the lobby and changes the scene if necessary.
      *
@@ -337,12 +339,7 @@ public class ClientGUI extends Client implements Runnable {
     @Override
     public void updateLobbyChangeScene(Lobby lobby) {
         updateLobby(lobby);
-        Platform.runLater(() -> {
-            if (startScreenController != null && !lobby.isInGame())
-                GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
-            if (waitingRoomController != null && lobby.isWaiting())
-                waitingRoomController.updateLobbyView(lobby);
-        });
+        changeScene(lobby);
     }
 
     @Override
