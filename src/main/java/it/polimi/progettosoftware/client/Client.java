@@ -122,7 +122,7 @@ public abstract class Client {
 
     public abstract void updateLobbyChangeScene(Lobby lobby) throws IOException, InterruptedException;
 
-    public abstract void endGame();
+    public abstract void endGame(Lobby lobby);
 
 
     public void setDisconnection(boolean disconnection) {

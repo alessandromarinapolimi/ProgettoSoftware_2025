@@ -89,10 +89,10 @@ public class WaitingRoomScreenController extends BaseScreenController {
     public void switchBackToStartScreen(@NotNull Event event) throws IOException {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
-        //  client.sendMessages("REMOVEPLAYERFROMLOBBY");
-
-        if (client.getLobby().getPlayers().size() == 1)
-            client.sendMessages("DELETELOBBY", client.getLobby().getCode());
+        if (client.getLobby().getNumOfPlayers() > 1)
+            client.sendMessages("REMOVEPLAYERFROMLOBBY");
+        else if (client.getLobby().getNumOfPlayers() == 1)
+            client.sendMessages("DELETELOBBY");
     }
 
     /**

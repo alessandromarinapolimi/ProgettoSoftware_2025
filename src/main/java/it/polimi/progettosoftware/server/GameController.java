@@ -144,6 +144,7 @@ public class GameController {
 
         if (player.getLapilli().size() == 3 && board.hasPlayerWon(player)) {
             this.isEnded = true;
+            player.setScore(21);
             lobby.setIsInGame(false);
             return false;
         }
@@ -170,6 +171,7 @@ public class GameController {
 
         if (board.hasPlayerWon(player)) {
             this.isEnded = true;
+            player.setScore(21);
             lobby.setIsInGame(false);
             return false;
         }
@@ -232,7 +234,6 @@ public class GameController {
     /**
      * Reorders players based on their scores.
      */
-    // TODO
     private void reorderPlayersByScore() {
         this.game.getLobby().setRanking(
                 this.game.getLobby().getPlayers().stream()

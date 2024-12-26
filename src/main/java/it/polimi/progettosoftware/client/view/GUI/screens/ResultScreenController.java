@@ -3,6 +3,7 @@ package it.polimi.progettosoftware.client.view.GUI.screens;
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
@@ -23,6 +24,7 @@ public class ResultScreenController extends BaseScreenController {
 
     @Override
     protected void initializeScreen() {
+        showResults(client.getLobby().getPlayers());
     }
 
     public void showResults(@NotNull List<User> players) {
@@ -30,11 +32,11 @@ public class ResultScreenController extends BaseScreenController {
             resultListView.getItems().clear();
 
             // Add winner with trophy emoji
-            String winnerText = "🏆 Winner: " + players.get(0).getUsername();
+            String winnerText = "🏆 Winner: " + players.get(0).getUsername() + (players.get(0).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : "");
             resultListView.getItems().add(winnerText);
 
             // Add loser
-            String loserText = "Runner-up: " + players.get(1).getUsername();
+            String loserText = "Runner-up: " + players.get(1).getUsername() + (players.get(1).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : "");
             resultListView.getItems().add(loserText);
 
             // Disable buttons interaction after showing results
@@ -51,13 +53,21 @@ public class ResultScreenController extends BaseScreenController {
     public void switchToMainMenu() throws IOException {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
-        if (client.getLobby().getNumOfPlayers() > 0)
+        if (client.getLobby().getNumOfPlayers() > 1)
             client.sendMessages("REMOVEPLAYERFROMLOBBY");
+        else if (client.getLobby().getNumOfPlayers() == 1)
+            client.sendMessages("DELETELOBBY");
     }
 
     @FXML
     private void onQuitClicked() {
         Platform.exit();
+
+        if (client.getLobby().getNumOfPlayers() > 1)
+            client.sendMessages("REMOVEPLAYERFROMLOBBY");
+        else if (client.getLobby().getNumOfPlayers() == 1)
+            client.sendMessages("DELETELOBBY");
+
     }
 
     public void onKeyPressed(@NotNull KeyEvent event) throws IOException {
@@ -68,5 +78,10 @@ public class ResultScreenController extends BaseScreenController {
         }
 
         event.consume();
+    }
+
+    public void onRematchedClicked(ActionEvent actionEvent) {
+        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
+
     }
 }

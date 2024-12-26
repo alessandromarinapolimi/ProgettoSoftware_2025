@@ -79,6 +79,10 @@ public class Lobby implements Serializable {
         this.isPreGameEnded = 0;
     }
 
+    public void resetScore() {
+        for (User player : players) player.setScore(0);
+    }
+
     public ArrayList<ArrayList<Lapillus>> getAllLapilli() {
         ArrayList<ArrayList<Lapillus>> lapilli = new ArrayList<>();
         for (User player : this.players) {
@@ -118,4 +122,5 @@ public class Lobby implements Serializable {
     public String getCode() {
         return this.code;
     }
+
 }

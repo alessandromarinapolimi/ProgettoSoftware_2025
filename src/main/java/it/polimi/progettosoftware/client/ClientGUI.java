@@ -123,8 +123,15 @@ public class ClientGUI extends Client implements Runnable {
             case "PONGRESPONSE":
                 this.ping = true;
                 break;
-            case "UPDATELOBBY":
+            case "UPDATELOBBYCHANGESCENE":
                 updateLobbyChangeScene((Lobby) streamObjects.get(1));
+                break;
+            case "UPDATELOBBY":
+                Lobby lobby = (Lobby) streamObjects.get(1);
+                if (lobby.getPlayers().get(0).getUsername().equals(player.getUsername()))
+                    updateLobbyChangeScene(lobby);
+                else
+                    updateLobby(lobby);
                 break;
             case "UPDATELOBBYGAMEENDED": // todo forse da togliere
                 updateLobbyEnd((Lobby) streamObjects.get(1));
@@ -142,7 +149,7 @@ public class ClientGUI extends Client implements Runnable {
                 startGame();
                 break;
             case "ENDGAME":
-                endGame();
+                endGame((Lobby) streamObjects.get(1));
                 break;
             case "ASKMODERESPONSE": // todo da rifare
                 persistentMode = (String) streamObjects.get(1);
@@ -241,7 +248,8 @@ public class ClientGUI extends Client implements Runnable {
 
 
     @Override
-    public void endGame() {
+    public void endGame(Lobby lobby) {
+        updateLobby(lobby);
         Platform.runLater(() -> {
             GUIController.changeScene("/fxml/ResultScreen.fxml");
         });
@@ -342,7 +350,7 @@ public class ClientGUI extends Client implements Runnable {
         updateLobby(lobby);
         Platform.runLater(() -> {
             if (mainGameController != null)
-                endGame(); // todo codice duplicato da togliere
+                endGame(lobby); // todo codice duplicato da togliere
         });
     }
 

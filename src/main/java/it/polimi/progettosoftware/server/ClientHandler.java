@@ -105,7 +105,6 @@ public class ClientHandler implements Runnable {
         Game game = gameController.getGame();
         Board board = game.getBoard();
         Lobby lobby = game.getLobby();
-        ArrayList<User> players = lobby.getPlayers();
 
         switch (request) {
             case "SAVEGAME": // todo
@@ -127,7 +126,7 @@ public class ClientHandler implements Runnable {
                 startGame(lobby);
                 break;
             case "DELETELOBBY":
-                deleteLobby((String) streamObjects.get(1));
+                deleteLobby();
                 break;
 
 
@@ -183,6 +182,7 @@ public class ClientHandler implements Runnable {
         GameController gameController;
         if (Objects.equals(this.persistentMode, "join")) {
             lobby.resetPreGameEnded();
+            lobby.resetScore();
             server.addGameController(new GameController(lobby));
             gameController = server.getGameController(this.code);
             gameController.newGame();
@@ -203,7 +203,7 @@ public class ClientHandler implements Runnable {
 
         this.server.removeAllUsernames();
 
-        this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
         this.server.broadcastLobby("UPDATEBOARD", this.code, game.getBoard());
         this.server.broadcastLobby("STARTGAME", this.code, lobby.getCode());
     }
@@ -222,7 +222,7 @@ public class ClientHandler implements Runnable {
             lobby.setIsInGame(false);
             lobby.setWaiting(false);
         }
-        this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
         // sendObjects("GOBACKTOSTARTSCREEN"); // todo da rifare
     }
 
@@ -263,12 +263,18 @@ public class ClientHandler implements Runnable {
         timer.scheduleAtFixedRate(task, 10000, 10000);
     }
 
-    public void endGame(@NotNull GameController gameController, Lobby lobby) {
+    private void passTurn(Lobby lobby, @NotNull GameController gameController) {
+        if (gameController.isEnded()) {
+            endGame(lobby, gameController);
+            return;
+        }
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
+    }
+
+    private void endGame(Lobby lobby, @NotNull GameController gameController) {
         this.persistentMode = "join";
-        this.server.broadcastLobby("ENDGAME", this.code);
         gameController.endGame();
-        this.server.broadcastLobby("UPDATELOBBYGAMEENDED", this.code, lobby);
-        // this.server.broadcastLobby("GOTORESULTSCREEN", this.code); // todo da rifare
+        this.server.broadcastLobby("ENDGAME", this.code, lobby);
     }
 
     public void lapillusPlaced(Lobby lobby, int position, @NotNull GameController gameController, @NotNull Board board) {
@@ -276,9 +282,7 @@ public class ClientHandler implements Runnable {
             return;
 
         this.server.broadcastLobby("LAPILLUSPLACED", this.code, board, position);
-        // sendObjects("UPDATEPLAYER", this.player);
-        this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
-        if (gameController.isEnded()) this.server.broadcastLobby("ENDGAME", this.code, lobby.getCode());
+        passTurn(lobby, gameController);
     }
 
     public void lapillusMoved(Lobby lobby, int newPosition, int oldPosition, @NotNull GameController gameController, @NotNull Board board) throws IOException {
@@ -286,9 +290,7 @@ public class ClientHandler implements Runnable {
             return;
 
         this.server.broadcastLobby("LAPILLUSMOVED", this.code, board, newPosition, oldPosition);
-        //  sendObjects("UPDATEPLAYER", this.player);
-        this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
-        if (gameController.isEnded()) this.server.broadcastLobby("ENDGAME", this.code, lobby.getCode());
+        passTurn(lobby, gameController);
     }
 
     /**
@@ -306,8 +308,8 @@ public class ClientHandler implements Runnable {
         this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
     }
 
-    private void deleteLobby(String code) {
-        this.server.deleteController(code);
+    private void deleteLobby() {
+        this.server.deleteController(this.code);
     }
 
     private void createLobby(User player) throws IOException {
@@ -318,7 +320,7 @@ public class ClientHandler implements Runnable {
         lobby.addPlayer(this.player);
         this.server.addController(lobby);
         System.out.println(lobby.getCode());// todo da togliere
-        sendObjects("UPDATELOBBY", lobby);
+        sendObjects("UPDATELOBBYCHANGESCENE", lobby);
     }
 
     public void joinLobby(User player, String code) throws Exception {
@@ -327,7 +329,7 @@ public class ClientHandler implements Runnable {
         Lobby lobby = this.server.getLobby(code);
         if (lobby != null) {
             lobby.addPlayer(this.player);
-            this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
+            this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
         }
     }
 
@@ -355,7 +357,7 @@ public class ClientHandler implements Runnable {
         // todo dovrebbe essere tolto sendObjects("UPDATEPLAYER", this.player);
         lobby.addPlayer(this.player);
         this.server.addLoadUsernames(this.player.getUsername());
-        this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
 
     }
 
@@ -390,7 +392,7 @@ public class ClientHandler implements Runnable {
     //            for (int userIndex = 0; userIndex < players.size(); userIndex++)
     //                players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
     //        this.server.removeAllUsernames();
-    //        this.server.broadcastLobby("UPDATELOBBY",this.code, lobby);
+    //        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE",this.code, lobby);
     //        for (int i = 0; i < players.size(); i++)
     //            for (int j = 0; j < server.getClientList().size(); j++)
     //                if (players.get(i).equals(this.server.getClientList().get(j).player)) {
