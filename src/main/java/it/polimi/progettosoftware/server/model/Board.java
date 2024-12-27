@@ -3,7 +3,6 @@ package it.polimi.progettosoftware.server.model;
 import com.google.gson.Gson;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -14,13 +13,12 @@ import java.util.stream.IntStream;
 /**
  * Represents the game board containing the player's lapilli.
  */
-@SuppressWarnings("SpellCheckingInspection")
 public class Board implements Serializable {
 
     private final boolean[] availablePositions;
-    private ArrayList<Lapillus> lapilli;
+    private final ArrayList<Lapillus> lapilli;
 
-    public Board() throws IOException {
+    public Board() {
         this.availablePositions = new boolean[]{true, true, true, true, true, true, true, true, true};
         this.lapilli = new ArrayList<>(Collections.nCopies(9, new Lapillus()));
     }
@@ -81,13 +79,8 @@ public class Board implements Serializable {
                 .anyMatch(i -> isTrioAtIndex(username, i, i + 1, i + 2));
     }
 
-
     public ArrayList<Lapillus> getLapilli() {
         return lapilli;
-    }
-
-    public void setLapilli(ArrayList<Lapillus> lapilli) {
-        this.lapilli = lapilli;
     }
 
     public boolean validPosition(int newPosition, int oldPosition) {

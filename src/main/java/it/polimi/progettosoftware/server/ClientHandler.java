@@ -16,7 +16,6 @@ import java.util.*;
 import static it.polimi.progettosoftware.client.ClientGUI.getObjects;
 
 
-@SuppressWarnings("SpellCheckingInspection")
 public class ClientHandler implements Runnable {
     private final ObjectInputStream in;
     private final ObjectOutputStream out;
@@ -26,14 +25,13 @@ public class ClientHandler implements Runnable {
     private boolean disconnection;
     private User player;
     private String mode;
-    private String persistentMode;
     private String code;
 
     public ClientHandler(@NotNull Server server, @NotNull Socket socket) throws IOException {
         this.disconnection = false;
         this.server = server;
         this.pong = true;
-        this.persistentMode = "join";
+        this.mode = "join";
         this.fileName = "autosave.json";
         this.in = new ObjectInputStream(socket.getInputStream());
         this.out = new ObjectOutputStream(socket.getOutputStream());
@@ -95,7 +93,7 @@ public class ClientHandler implements Runnable {
 //                    this.mode = (String) streamObjects.get(2);
 //                if (lobby.getPlayers().isEmpty())
 //                    this.persistentMode = this.mode;
-//                loadLobby(lobby, lobby.getPlayers(), (String) streamObjects.get(1),
+//                loadLobby(lobby, (String) streamObjects.get(1),
 //                        streamObjects.size() > 3 ? (String) streamObjects.get(3) : ""
 //                );
                 return;
@@ -120,13 +118,13 @@ public class ClientHandler implements Runnable {
                 lapillusPlaced(lobby, (int) streamObjects.get(1), gameController, board);
                 break;
             case "ASKMODE":
-                sendObjects("ASKMODERESPONSE", persistentMode); // todo da rifare
+                sendObjects("ASKMODERESPONSE", mode); // todo da rifare
                 break;
             case "REMOVEPLAYERFROMLOBBY":
                 removePlayerFromLobby(lobby);
                 break;
             case "STARTGAME":
-                startGame(lobby);
+                startGame(gameController, lobby);
                 break;
             case "DELETELOBBY":
                 deleteLobby();
@@ -178,21 +176,18 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    private void startGame(@NotNull Lobby lobby) throws IOException {
-        lobby.setIsInGame(true);
-        lobby.setWaiting(false);
+    private void startGame(GameController gameController, @NotNull Lobby lobby) throws IOException {
+        lobby.isInGame(true);
+        lobby.isWaiting(false);
 
-
-        GameController gameController = this.server.getGameController(this.code);
-        if (Objects.equals(this.persistentMode, "join")) {
-            this.server.addGameController(new GameController(lobby));
+        if (Objects.equals(this.mode, "join")) {
             gameController.newGame();
         }
         Game game = gameController.getGame();
         lobby = game.getLobby();
 
-        if (Objects.equals(this.persistentMode, "load")) {
-            this.server.addGameController(new GameController(this.fileName));
+        if (Objects.equals(this.mode, "load")) {
+            gameController.loadGame(this.fileName);
             ArrayList<User> players = lobby.getPlayers();
             for (int userIndex = 0; userIndex < players.size(); userIndex++)
                 players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
@@ -205,18 +200,18 @@ public class ClientHandler implements Runnable {
         this.server.broadcastLobby("STARTGAME", this.code, lobby.getCode());
     }
 
-    private void stopGame(@NotNull Lobby lobby, @NotNull GameController gameController) throws IOException {
-        this.persistentMode = "join";
+    private void stopGame(@NotNull Lobby lobby, @NotNull GameController gameController) {
+        this.mode = "join";
         gameController.endGame();
         this.server.broadcastLobby("UPDATELOBBYGAMEENDED", this.code, lobby);
         // this.server.broadcastLobby("GOTORESULTSCREEN",this.code); // todo da rifare
     }
 
-    private void quit(@NotNull Lobby lobby, User user) throws IOException {
+    private void quit(@NotNull Lobby lobby, User user) {
         lobby.removePlayer(user);
-        if (lobby.getNumOfPlayers() == 0) {
-            lobby.setIsInGame(false);
-            lobby.setWaiting(false);
+        if (lobby.getPLayersNumber() == 0) {
+            lobby.isInGame(false);
+            lobby.isWaiting(false);
         }
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
         // sendObjects("GOBACKTOSTARTSCREEN"); // todo da rifare
@@ -227,7 +222,7 @@ public class ClientHandler implements Runnable {
      * send game status updated to all clients
      * send lobby updated to all clients
      */
-    public void connection() throws IOException {
+    public void connection() {
         //   new Thread(this::ping).start();
         sendObjects("STARTPINGING");
     }
@@ -259,7 +254,7 @@ public class ClientHandler implements Runnable {
         timer.scheduleAtFixedRate(task, 10000, 10000);
     }
 
-    private void passTurn(Lobby lobby, @NotNull GameController gameController) throws IOException {
+    private void passTurn(Lobby lobby, @NotNull GameController gameController) {
         if (gameController.isEnded()) {
             endGame(lobby, gameController);
             return;
@@ -267,13 +262,13 @@ public class ClientHandler implements Runnable {
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
     }
 
-    private void endGame(Lobby lobby, @NotNull GameController gameController) throws IOException {
-        this.persistentMode = "join";
+    private void endGame(Lobby lobby, @NotNull GameController gameController) {
+        this.mode = "join";
         gameController.endGame();
         this.server.broadcastLobby("ENDGAME", this.code, lobby, gameController.getGame().getBoard());
     }
 
-    public void lapillusPlaced(Lobby lobby, int position, @NotNull GameController gameController, @NotNull Board board) throws IOException {
+    public void lapillusPlaced(Lobby lobby, int position, @NotNull GameController gameController, @NotNull Board board) {
         if (gameController.placeLapillus(position))
             return;
 
@@ -281,7 +276,7 @@ public class ClientHandler implements Runnable {
         passTurn(lobby, gameController);
     }
 
-    public void lapillusMoved(Lobby lobby, int newPosition, int oldPosition, @NotNull GameController gameController, @NotNull Board board) throws IOException {
+    public void lapillusMoved(Lobby lobby, int newPosition, int oldPosition, @NotNull GameController gameController, @NotNull Board board) {
         if (gameController.moveLapillus(newPosition, oldPosition))
             return;
 
@@ -294,7 +289,7 @@ public class ClientHandler implements Runnable {
      * send player updated to the client
      * send lobby updated to all clients
      */
-    public void removePlayerFromLobby(@NotNull Lobby lobby) throws IOException {
+    public void removePlayerFromLobby(@NotNull Lobby lobby) {
         if (this.player.isMaster())
             this.player.setMaster(false);
         lobby.removePlayer(this.player);
@@ -312,14 +307,14 @@ public class ClientHandler implements Runnable {
         this.player = player;
         this.code = generateRandomString();
         Lobby lobby = new Lobby(this.code);
-        lobby.setWaiting(true);
+        lobby.isWaiting(true);
         lobby.addPlayer(this.player);
         this.server.addController(lobby);
         System.out.println(lobby.getCode());// todo da togliere
         sendObjects("UPDATELOBBYCHANGESCENE", lobby);
     }
 
-    public void joinLobby(User player, String code) throws Exception {
+    public void joinLobby(User player, String code) {
         this.player = player;
         this.code = code;
         Lobby lobby = this.server.getLobby(code);
@@ -333,18 +328,17 @@ public class ClientHandler implements Runnable {
         Lobby lobby = this.server.getLobby(this.code);
         lobby.rematch();
         if (lobby.getRematch())
-            this.server.broadcastLobby("STARTGAME", this.code, lobby.getCode());
-
+            startGame(this.server.getGameController(this.code), lobby);
     }
 
-    public void loadLobby(Lobby lobby, ArrayList<User> players, String username, String fileName) throws Exception {
+    public void loadLobby(Lobby lobby, String username, String fileName) {
         if (Objects.equals(this.mode, "load")) {
-            persistentMode = "load";
+            mode = "load";
             this.fileName = fileName;
         }
 
         this.player = new User(username);
-        addPlayerToLobbyAndNotifyAllClients(lobby, players);
+        addPlayerToLobbyAndNotifyAllClients(lobby);
     }
 
     /**
@@ -353,16 +347,15 @@ public class ClientHandler implements Runnable {
      * send lobby updated to all clients
      */
 
-    private void addPlayerToLobbyAndNotifyAllClients(@NotNull Lobby lobby, ArrayList<User> players) throws Exception {
-        if (lobby.getNumOfPlayers() == 0) {
+    private void addPlayerToLobbyAndNotifyAllClients(@NotNull Lobby lobby) {
+        if (lobby.getPLayersNumber() == 0) {
             this.player.setMaster(true);
-            lobby.setWaiting(true);
+            lobby.isWaiting(true);
         }
         // todo dovrebbe essere tolto sendObjects("UPDATEPLAYER", this.player);
         lobby.addPlayer(this.player);
         this.server.addLoadUsernames(this.player.getUsername());
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
-
     }
 
     /**
@@ -440,9 +433,9 @@ public class ClientHandler implements Runnable {
         this.server.broadcastLobby("DISABLEALL", this.code, this.player.getUsername());
         if (!players.isEmpty() && players.contains(this.player)) {
             removePlayerFromLobby(lobby);
-            if (lobby.getNumOfPlayers() == 0) {
-                lobby.setIsInGame(false);
-                lobby.setWaiting(false);
+            if (lobby.getPLayersNumber() == 0) {
+                lobby.isInGame(false);
+                lobby.isWaiting(false);
             }
         }
     }

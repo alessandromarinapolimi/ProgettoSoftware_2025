@@ -4,7 +4,6 @@ import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
-import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -13,8 +12,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
-
 public class WaitingRoomScreenController extends BaseScreenController {
     @FXML
     private Label lobbyCodeLabel;
@@ -22,14 +19,6 @@ public class WaitingRoomScreenController extends BaseScreenController {
     private ListView<String> playerListView;
     @FXML
     private Button startGameButton;
-
-    public ListView<String> getPlayerListView() {
-        return playerListView;
-    }
-
-    public Button getStartGameButton() {
-        return startGameButton;
-    }
 
     @Override
     protected void initializeScreen() {
@@ -72,7 +61,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
         if (startGameButton == null) return;
 
         boolean isMaster = client.getPlayer().isMaster();
-        boolean hasEnoughPlayers = lobby.getNumOfPlayers() >= 2;
+        boolean hasEnoughPlayers = lobby.getPLayersNumber() >= 2;
 
         startGameButton.setVisible(isMaster);
         startGameButton.setManaged(isMaster);
@@ -82,35 +71,32 @@ public class WaitingRoomScreenController extends BaseScreenController {
     /**
      * Method triggered when "< Back" button is clicked
      * Switches back to the previous screen from present screen.
-     *
-     * @param event the event that triggers this method is the button "< Back"
-     * @throws IOException if an I/O exception occurs while loading the StartScreen.fxml file
      */
-    public void switchBackToStartScreen(@NotNull Event event) throws IOException {
+    public void switchBackToStartScreen() {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
-        if (client.getLobby().getNumOfPlayers() > 1)
+        if (client.getLobby().getPLayersNumber() > 1)
             client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        else if (client.getLobby().getNumOfPlayers() == 1)
+        else if (client.getLobby().getPLayersNumber() == 1)
             client.sendMessages("DELETELOBBY");
     }
 
     /**
      * Sends a message to the server indicating that the client is ready to start the game.
      */
-    public void onStartGame(Event event) {
+    public void onStartGame() {
         client.sendMessages("STARTGAME");
     }
 
-    public void onKeyPressed(@NotNull KeyEvent event) throws IOException {
-        if (event.getCode() == KeyCode.ENTER && client.getPlayer().isMaster() && client.getLobby().getNumOfPlayers() == 2) {
-            onStartGame(event);
+    public void onKeyPressed(@NotNull KeyEvent event) {
+        if (event.getCode() == KeyCode.ENTER && client.getPlayer().isMaster() && client.getLobby().getPLayersNumber() == 2) {
+            onStartGame();
             event.consume();
             return;
         }
 
         if (event.getCode() == KeyCode.BACK_SPACE) {
-            switchBackToStartScreen(event);
+            switchBackToStartScreen();
             event.consume();
             return;
         }

@@ -68,7 +68,7 @@ public class GUIApplication extends Application {
         Scene scene = new Scene(root, 1280, 720);
         stage.setScene(scene);
         stage.setFullScreen(wasFullScreen);
-        stage.centerOnScreen();
+        // stage.centerOnScreen();
         stage.show();
     }
 

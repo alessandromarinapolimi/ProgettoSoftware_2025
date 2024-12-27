@@ -37,23 +37,17 @@ public class GameController {
     }
 
     /**
-     * Constructs a new {@code GameController} by loading a game state from a file.
-     *
-     * @param fileName the name of the file containing the saved game state
-     */
-    public GameController(String fileName) {
-        loadGame(fileName);
-    }
-
-    /**
      * Starts a new game.
      */
-    public void newGame() {
+    public void newGame() throws IOException {
         this.isEnded = false;
         this.currentPlayer = 0;
         this.giveLapilliToPlayers();
-        this.game.getLobby().resetRanking();
+        Lobby lobby = this.game.getLobby();
+        lobby.resetRanking();
+        lobby.resetRematch();
         this.startTurn();
+        this.game = new Game(lobby);
     }
 
     /**
@@ -108,7 +102,7 @@ public class GameController {
      * Manages turns during game loading.
      */
     private void turnOnLoadManager() {
-        User player = this.game.getLobby().getPlayers().get(currentPlayer);
+        User player = getCurrentPlayer();
         if (player.getTurnToken()) startTurn();
     }
 
@@ -117,7 +111,7 @@ public class GameController {
      */
     private void startTurn() {
         try {
-            this.game.getLobby().getPlayers().get(currentPlayer).setTurnToken(true);
+            getCurrentPlayer().setTurnToken(true);
         } catch (IndexOutOfBoundsException e) {
             //todo solo un player nella lobby per qualche motivo
         }
@@ -137,7 +131,7 @@ public class GameController {
             return true;
         Lobby lobby = this.game.getLobby();
         User player = lobby.getPlayers().get(this.currentPlayer);
-        Lapillus lapillus = new Lapillus(player.getLapilli().size(), player.getUsername(), position, player.isMaster() ? "black" : "white");
+        Lapillus lapillus = new Lapillus(player.getUsername(), player.isMaster() ? "black" : "white");
 
         board.placeLapillus(lapillus, position);
         player.placeLapillus(lapillus, position);
@@ -146,14 +140,14 @@ public class GameController {
         if (player.getLapilli().size() == 3 && board.hasPlayerWon(player)) {
             this.isEnded = true;
             player.setScore(21);
-            lobby.setIsInGame(false);
+            lobby.isInGame(false);
             return false;
         }
 
         if (player.getLapilli().size() == 3)
             lobby.preGameEnded();
 
-        turnManager(player, lobby);
+        turnManager(player);
         return false;
     }
 
@@ -173,11 +167,11 @@ public class GameController {
         if (board.hasPlayerWon(player)) {
             this.isEnded = true;
             player.setScore(21);
-            lobby.setIsInGame(false);
+            lobby.isInGame(false);
             return false;
         }
 
-        turnManager(player, lobby);
+        turnManager(player);
         return false;
     }
 
@@ -218,7 +212,7 @@ public class GameController {
     /**
      * Manages turns during the game.
      */
-    private void turnManager(@NotNull User currentPlayer, Lobby lobby) {
+    private void turnManager(@NotNull User currentPlayer) {
         currentPlayer.setTurnToken(false);
         this.currentPlayer = 1 - this.currentPlayer;
         startTurn();
@@ -228,13 +222,11 @@ public class GameController {
      * Ends the game and calculates scores.
      */
     // End Game
-    public void endGame() throws IOException {
+    public void endGame() {
         Lobby lobby = this.game.getLobby();
         this.reorderPlayersByScore(lobby);
         lobby.resetScore();
         lobby.resetPreGameEnded();
-        this.game = new Game(lobby);
-
     }
 
     /**
@@ -264,24 +256,6 @@ public class GameController {
      */
     public Game getGame() {
         return this.game;
-    }
-
-    /**
-     * Gets the ordered list of players.
-     *
-     * @return the ordered list of players
-     */
-    public ArrayList<User> getOrderedPlayers() {
-        return this.game.getLobby().getPlayers();
-    }
-
-    /**
-     * Sets the ordered list of players.
-     *
-     * @param users the new list of players
-     */
-    public void setOrderedPlayers(ArrayList<User> users) {
-        this.game.getLobby().setPlayers(users);
     }
 
     /**

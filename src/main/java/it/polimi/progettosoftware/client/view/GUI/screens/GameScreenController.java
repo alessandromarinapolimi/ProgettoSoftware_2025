@@ -39,8 +39,8 @@ public class GameScreenController extends BaseScreenController {
     }
 
     private void setupPlayerLabels() {
-        if (player1Label == null || player2Label == null) return;
         ArrayList<User> players = getLobby().getPlayers();
+        if (player1Label == null || player2Label == null || players.size() < 2) return;
         player1Label.setText(players.get(0).getUsername() + (players.get(0).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : ""));
         player2Label.setText(players.get(1).getUsername() + (players.get(1).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : ""));
     }
@@ -125,7 +125,7 @@ public class GameScreenController extends BaseScreenController {
 
         if (button.getStyleClass().contains("with-pebble-black") || button.getStyleClass().contains("with-pebble-white"))
             return;
-        
+
         button.getStyleClass().add(squad);
         client.sendMessages("LAPILLUSPLACED", button.getIndex());
     }
@@ -165,57 +165,49 @@ public class GameScreenController extends BaseScreenController {
             LapillusButton button = lapilliButtons.get(i);
             double x, y;
 
-            switch (i) {
-                case 0: // Bottom right
+            y = switch (i) {
+                case 0 -> {
                     x = centerX + radius * Math.cos(Math.PI / 4);
-                    y = centerY + radius * Math.sin(Math.PI / 4);
-                    break;
-                case 1: // Center right
+                    yield centerY + radius * Math.sin(Math.PI / 4);
+                }
+                case 1 -> {
                     x = centerX + radius;
-                    y = centerY;
-                    break;
-                case 2: // Top right
+                    yield centerY;
+                }
+                case 2 -> {
                     x = centerX + radius * Math.cos(-Math.PI / 4);
-                    y = centerY + radius * Math.sin(-Math.PI / 4);
-                    break;
-                case 3: // Top
+                    yield centerY + radius * Math.sin(-Math.PI / 4);
+                }
+                case 3 -> {
                     x = centerX;
-                    y = centerY - radius;
-                    break;
-                case 4: // Top left
+                    yield centerY - radius;
+                }
+                case 4 -> {
                     x = centerX + radius * Math.cos(-3 * Math.PI / 4);
-                    y = centerY + radius * Math.sin(-3 * Math.PI / 4);
-                    break;
-                case 5: // Center left
+                    yield centerY + radius * Math.sin(-3 * Math.PI / 4);
+                }
+                case 5 -> {
                     x = centerX - radius;
-                    y = centerY;
-                    break;
-                case 6: // Bottom left
+                    yield centerY;
+                }
+                case 6 -> {
                     x = centerX + radius * Math.cos(3 * Math.PI / 4);
-                    y = centerY + radius * Math.sin(3 * Math.PI / 4);
-                    break;
-                case 7: // Bottom
+                    yield centerY + radius * Math.sin(3 * Math.PI / 4);
+                }
+                case 7 -> {
                     x = centerX;
-                    y = centerY + radius;
-                    break;
-                default:
+                    yield centerY + radius;
+                }
+                default -> {
                     x = centerX;
-                    y = centerY;
-            }
+                    yield centerY;
+                }
+            };
 
             button.setLayoutX(x - currentButtonSize / 2);
             button.setLayoutY(y - currentButtonSize / 2);
         }
     }
-
-    public void updateCenterTitle(String title) {
-        centerTitleLabel.setText(title);
-    }
-
-    public void showConfetti() {
-        // Confetti animation logic
-    }
-
 
     public void removeLapillus(int oldPosition, String style) {
         lapilliButtons.get(oldPosition).getStyleClass().remove(style);

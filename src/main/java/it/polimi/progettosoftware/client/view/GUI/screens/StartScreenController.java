@@ -4,7 +4,6 @@ import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -16,7 +15,6 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.Objects;
 
 public class StartScreenController extends BaseScreenController {
@@ -30,18 +28,6 @@ public class StartScreenController extends BaseScreenController {
     private Button exitGameButton;
     @FXML
     private Label usernameWarningLabel;
-
-    public Button getNewGameButton() {
-        return newGameButton;
-    }
-
-    public Button getLoadGameButton() {
-        return loadGameButton;
-    }
-
-    public Button getJoinGameButton() {
-        return joinGameButton;
-    }
 
     @Override
     protected void initializeScreen() {
@@ -84,20 +70,20 @@ public class StartScreenController extends BaseScreenController {
 
         usernameField.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ENTER && !newGameButton.isDisabled()) {
-                onNewGame(new Event(usernameField, null, Event.ANY));
+                onNewGame();
             }
         });
     }
 
     @FXML
-    public void onNewGame(Event event) {
+    public void onNewGame() {
         client.setPlayer(new User(usernameField.getText()));
         client.getPlayer().setMaster(true);
         client.sendMessages("CREATELOBBY", client.getPlayer());
     }
 
     @FXML
-    public void onJoinGame(Event event) {
+    public void onJoinGame() {
         Dialog<String> dialog = new Dialog<>();
         dialog.setTitle("Join Game");
         dialog.setHeaderText("Join an existing game lobby");
@@ -172,14 +158,14 @@ public class StartScreenController extends BaseScreenController {
         });
     }
 
-    public void onLoadGame(@NotNull ActionEvent event) throws IOException { // todo da fare
+    public void onLoadGame(@NotNull ActionEvent event) { // todo da fare
 
         String username = usernameField.getText();
 
 
         client.setPlayer(new User(username));
 
-        if (client.getLobby().getNumOfPlayers() == 0)
+        if (client.getLobby().getPLayersNumber() == 0)
             client.getPlayer().setMaster(true);
 
         FileChooser fileChooser = new FileChooser();

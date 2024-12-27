@@ -3,7 +3,6 @@ package it.polimi.progettosoftware.client.view.GUI.screens;
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
@@ -11,7 +10,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
 import java.util.List;
 
 public class ResultScreenController extends BaseScreenController {
@@ -26,7 +24,13 @@ public class ResultScreenController extends BaseScreenController {
 
     @Override
     protected void initializeScreen() {
+        rematchButton.setDisable(false);
         showResults(client.getLobby().getRanking());
+        showConfetti();
+    }
+
+    public void showConfetti() {
+        // todo Confetti animation logic
     }
 
     public void showResults(@NotNull List<User> players) {
@@ -43,18 +47,13 @@ public class ResultScreenController extends BaseScreenController {
         });
     }
 
-    private void disableInteraction() {
-        resultListView.setMouseTransparent(true);
-        resultListView.setFocusTraversable(false);
-    }
-
     @FXML
-    private void switchToMainMenu() throws IOException {
+    private void switchToMainMenu() {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
-        if (client.getLobby().getNumOfPlayers() > 1)
+        if (client.getLobby().getPLayersNumber() > 1)
             client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        else if (client.getLobby().getNumOfPlayers() == 1)
+        else if (client.getLobby().getPLayersNumber() == 1)
             client.sendMessages("DELETELOBBY");
     }
 
@@ -62,14 +61,14 @@ public class ResultScreenController extends BaseScreenController {
     private void onQuitClicked() {
         Platform.exit();
 
-        if (client.getLobby().getNumOfPlayers() > 1)
+        if (client.getLobby().getPLayersNumber() > 1)
             client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        else if (client.getLobby().getNumOfPlayers() == 1)
+        else if (client.getLobby().getPLayersNumber() == 1)
             client.sendMessages("DELETELOBBY");
 
     }
 
-    public void onKeyPressed(@NotNull KeyEvent event) throws IOException {
+    public void onKeyPressed(@NotNull KeyEvent event) {
         if (event.getCode() == KeyCode.ESCAPE) {
             switchToMainMenu();
             event.consume();
@@ -80,7 +79,7 @@ public class ResultScreenController extends BaseScreenController {
     }
 
     @FXML
-    private void onRematchedClicked(ActionEvent actionEvent) {
+    private void onRematchedClicked() {
         rematchButton.setDisable(true);
         client.sendMessages("REMATCHLOBBY");
     }

@@ -1,14 +1,15 @@
 package it.polimi.progettosoftware.server.model;
 
+import com.google.gson.Gson;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
-@SuppressWarnings("SpellCheckingInspection")
 public class Lobby implements Serializable {
 
     private final String code;
-    private ArrayList<User> players;
+    private final ArrayList<User> players;
     private ArrayList<User> ranking;
     private int isPreGameEnded;
     private boolean isWaiting;
@@ -32,6 +33,17 @@ public class Lobby implements Serializable {
         this.code = code;
     }
 
+    /**
+     * Converts a JSON string to an object.
+     *
+     * @param json The JSON string to deserialize.
+     * @return The deserialized object.
+     */
+    public static Lobby deserialize(String json) {
+        Gson gson = new Gson();
+        return gson.fromJson(json, Lobby.class);
+    }
+
     public void addPlayer(User player) {
         if (players.size() < 2) {
             players.add(player);
@@ -46,20 +58,8 @@ public class Lobby implements Serializable {
         else System.err.println("Invalid lobby size");
     }
 
-    public void removeAllPlayers() {
-        this.players = new ArrayList<>();
-    }
-
     public ArrayList<User> getPlayers() {
         return this.players;
-    }
-
-    public void setPlayers(ArrayList<User> players) {
-        this.players = players;
-    }
-
-    public void setPlayer(User player, int index) {
-        this.players.set(index, player);
     }
 
     public ArrayList<String> getPlayersUsernames() {
@@ -96,7 +96,7 @@ public class Lobby implements Serializable {
         return this.isWaiting;
     }
 
-    public void setWaiting(boolean waiting) {
+    public void isWaiting(boolean waiting) {
         this.isWaiting = waiting;
     }
 
@@ -104,7 +104,7 @@ public class Lobby implements Serializable {
         return this.isInGame;
     }
 
-    public void setIsInGame(boolean isInGame) {
+    public void isInGame(boolean isInGame) {
         this.isInGame = isInGame;
     }
 
@@ -116,7 +116,7 @@ public class Lobby implements Serializable {
         this.ranking = ranking;
     }
 
-    public int getNumOfPlayers() {
+    public int getPLayersNumber() {
         return players.size();
     }
 
@@ -133,6 +133,10 @@ public class Lobby implements Serializable {
     }
 
     public boolean getRematch() {
-        return this.rematch == this.players.size();
+        return this.rematch == 2;
+    }
+
+    public void resetRematch() {
+        this.rematch = 0;
     }
 }

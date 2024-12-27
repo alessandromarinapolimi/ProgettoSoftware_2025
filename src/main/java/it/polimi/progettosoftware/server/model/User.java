@@ -1,9 +1,10 @@
 package it.polimi.progettosoftware.server.model;
 
+import com.google.gson.Gson;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 
-@SuppressWarnings("SpellCheckingInspection")
 public class User implements Serializable {
     private ArrayList<Lapillus> lapilli;
     private String username;
@@ -23,14 +24,20 @@ public class User implements Serializable {
         this.username = username;
     }
 
+    /**
+     * Converts a JSON string to an object.
+     *
+     * @param json The JSON string to deserialize.
+     * @return The deserialized object.
+     */
+    public static User deserialize(String json) {
+        Gson gson = new Gson();
+        return gson.fromJson(json, User.class);
+    }
+
     public ArrayList<Lapillus> getLapilli() {
         return lapilli;
     }
-
-    public void setLapilli(ArrayList<Lapillus> lapilli) {
-        this.lapilli = lapilli;
-    }
-
 
     public String getUsername() {
         return username;
@@ -95,5 +102,4 @@ public class User implements Serializable {
     public void setMaster(boolean isMaster) {
         this.isMaster = isMaster;
     }
-
 }

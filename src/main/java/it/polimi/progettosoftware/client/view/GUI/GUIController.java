@@ -29,7 +29,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * General controller class for the different screens.
  * Extends {@link GUIApplication}, which provides basic functionality for game-related views.
  */
-@SuppressWarnings("SpellCheckingInspection")
 public class GUIController extends GUIApplication {
 
     @FXML

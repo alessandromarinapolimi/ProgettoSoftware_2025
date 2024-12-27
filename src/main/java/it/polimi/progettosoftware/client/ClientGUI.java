@@ -26,7 +26,6 @@ import java.util.TimerTask;
  * ClientGUI handles the graphical user interface (GUI) for the client side of the game.
  * It communicates with the server, updates the game state, and responds to user interactions.
  */
-@SuppressWarnings("SpellCheckingInspection")
 public class ClientGUI extends Client implements Runnable {
 
     protected static StartScreenController startScreenController;
@@ -258,9 +257,7 @@ public class ClientGUI extends Client implements Runnable {
     public void endGame(Lobby lobby, Board boardParam) {
         updateLobby(lobby);
         board = boardParam;
-        Platform.runLater(() -> {
-            GUIController.changeScene("/fxml/ResultScreen.fxml");
-        });
+        Platform.runLater(() -> GUIController.changeScene("/fxml/ResultScreen.fxml"));
     }
 
     /**
