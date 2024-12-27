@@ -76,14 +76,6 @@ public class Board implements Serializable {
                 Objects.equals(this.lapilli.get(thirdIndex).getName(), username);
     }
 
-    //    private boolean isTrio(String username) {
-    //        for (int i = 0; i < 6; i++) {
-    //            if (this.isTrioAtIndex(username, i, i+1, i+2)) {
-    //                return true;
-    //            }
-    //        }
-    //        return false;
-    //    }
     private boolean isTrio(String username) {
         return IntStream.range(0, 6)
                 .anyMatch(i -> isTrioAtIndex(username, i, i + 1, i + 2));
@@ -123,5 +115,4 @@ public class Board implements Serializable {
         }
         return false;
     }
-
 }

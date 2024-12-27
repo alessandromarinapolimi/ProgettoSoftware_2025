@@ -93,7 +93,6 @@ public class GameScreenController extends BaseScreenController {
     }
 
     private void togglePebble(@NotNull LapillusButton button) {
-
         User player = client.getPlayer();
 
         if (!player.getTurnToken())
@@ -124,10 +123,9 @@ public class GameScreenController extends BaseScreenController {
             return;
         }
 
-        if (player.getLapilli().size() == 3) return;
-
         if (button.getStyleClass().contains("with-pebble-black") || button.getStyleClass().contains("with-pebble-white"))
             return;
+        
         button.getStyleClass().add(squad);
         client.sendMessages("LAPILLUSPLACED", button.getIndex());
     }

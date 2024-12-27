@@ -13,6 +13,7 @@ public class Lobby implements Serializable {
     private int isPreGameEnded;
     private boolean isWaiting;
     private boolean isInGame;
+    private int rematch;
 
     public Lobby() {
         this(new ArrayList<>(), "SERVER");
@@ -123,4 +124,15 @@ public class Lobby implements Serializable {
         return this.code;
     }
 
+    public void resetRanking() {
+        this.ranking = new ArrayList<>();
+    }
+
+    public void rematch() {
+        this.rematch++;
+    }
+
+    public boolean getRematch() {
+        return this.rematch == this.players.size();
+    }
 }

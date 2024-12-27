@@ -34,8 +34,6 @@ public class GameController {
      */
     public GameController(Lobby lobby) throws IOException {
         this.game = new Game(lobby);
-        this.isEnded = false;
-        this.currentPlayer = 0;
     }
 
     /**
@@ -51,7 +49,10 @@ public class GameController {
      * Starts a new game.
      */
     public void newGame() {
+        this.isEnded = false;
+        this.currentPlayer = 0;
         this.giveLapilliToPlayers();
+        this.game.getLobby().resetRanking();
         this.startTurn();
     }
 
@@ -227,16 +228,21 @@ public class GameController {
      * Ends the game and calculates scores.
      */
     // End Game
-    public void endGame() {
-        this.reorderPlayersByScore();
+    public void endGame() throws IOException {
+        Lobby lobby = this.game.getLobby();
+        this.reorderPlayersByScore(lobby);
+        lobby.resetScore();
+        lobby.resetPreGameEnded();
+        this.game = new Game(lobby);
+
     }
 
     /**
      * Reorders players based on their scores.
      */
-    private void reorderPlayersByScore() {
-        this.game.getLobby().setRanking(
-                this.game.getLobby().getPlayers().stream()
+    private void reorderPlayersByScore(@NotNull Lobby lobby) {
+        lobby.setRanking(
+                lobby.getPlayers().stream()
                         .sorted(Comparator.comparingInt(User::getScore).reversed())
                         .collect(Collectors.toCollection(ArrayList::new))
         );

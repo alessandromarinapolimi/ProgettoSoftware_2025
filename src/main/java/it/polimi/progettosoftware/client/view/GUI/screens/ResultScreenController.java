@@ -16,6 +16,8 @@ import java.util.List;
 
 public class ResultScreenController extends BaseScreenController {
     @FXML
+    private Button rematchButton;
+    @FXML
     private ListView<String> resultListView;
     @FXML
     private Button mainMenuButton;
@@ -24,7 +26,7 @@ public class ResultScreenController extends BaseScreenController {
 
     @Override
     protected void initializeScreen() {
-        showResults(client.getLobby().getPlayers());
+        showResults(client.getLobby().getRanking());
     }
 
     public void showResults(@NotNull List<User> players) {
@@ -38,9 +40,6 @@ public class ResultScreenController extends BaseScreenController {
             // Add loser
             String loserText = "Runner-up: " + players.get(1).getUsername() + (players.get(1).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : "");
             resultListView.getItems().add(loserText);
-
-            // Disable buttons interaction after showing results
-            disableInteraction();
         });
     }
 
@@ -50,7 +49,7 @@ public class ResultScreenController extends BaseScreenController {
     }
 
     @FXML
-    public void switchToMainMenu() throws IOException {
+    private void switchToMainMenu() throws IOException {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
         if (client.getLobby().getNumOfPlayers() > 1)
@@ -80,8 +79,9 @@ public class ResultScreenController extends BaseScreenController {
         event.consume();
     }
 
-    public void onRematchedClicked(ActionEvent actionEvent) {
-        GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
-
+    @FXML
+    private void onRematchedClicked(ActionEvent actionEvent) {
+        rematchButton.setDisable(true);
+        client.sendMessages("REMATCHLOBBY");
     }
 }

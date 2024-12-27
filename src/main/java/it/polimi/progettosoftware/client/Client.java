@@ -110,19 +110,15 @@ public abstract class Client {
 
     public abstract void updateLobby(Lobby lobbyParam);
 
+    public abstract void endGame(Lobby lobby, Board board);
+
     public abstract void updateBoard(Board boardParam);
 
     public abstract void updateBoardPlaceLapillus(Board boardParam, int position);
 
     public abstract void updateBoardMoveLapillus(Board boardParam, int newPosition, int oldPosition);
-
-    public abstract void updatePlayer(User playerParam) throws IOException, InterruptedException;
-
-    public abstract void updateLobbyEnd(Lobby lobby);
-
+ 
     public abstract void updateLobbyChangeScene(Lobby lobby) throws IOException, InterruptedException;
-
-    public abstract void endGame(Lobby lobby);
 
 
     public void setDisconnection(boolean disconnection) {

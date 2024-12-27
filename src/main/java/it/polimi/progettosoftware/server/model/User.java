@@ -95,4 +95,5 @@ public class User implements Serializable {
     public void setMaster(boolean isMaster) {
         this.isMaster = isMaster;
     }
+
 }

@@ -80,9 +80,12 @@ public class ClientGUI extends Client implements Runnable {
 
     private static void changeScene(Lobby lobby) {
         Platform.runLater(() -> {
-            if (startScreenController != null && !lobby.isInGame())
+            if (lobby.isInGame()) return;
+
+            if (startScreenController != null && lobby.isWaiting())
                 GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
-            if (waitingRoomController != null && lobby.isWaiting())
+
+            if (waitingRoomController != null)
                 waitingRoomController.updateLobbyView(lobby);
         });
     }
@@ -141,9 +144,6 @@ public class ClientGUI extends Client implements Runnable {
                 if (lobby.getPlayers().get(0).getUsername().equals(player.getUsername()))
                     changeScene(lobby);
                 break;
-            case "UPDATELOBBYGAMEENDED": // todo forse da togliere
-                updateLobbyEnd((Lobby) streamObjects.get(1));
-                break;
             case "UPDATEBOARD":
                 updateBoard((Board) streamObjects.get(1));
                 break;
@@ -157,7 +157,7 @@ public class ClientGUI extends Client implements Runnable {
                 startGame();
                 break;
             case "ENDGAME":
-                endGame((Lobby) streamObjects.get(1));
+                endGame((Lobby) streamObjects.get(1), (Board) streamObjects.get(2));
                 break;
             case "ASKMODERESPONSE": // todo da rifare
                 persistentMode = (String) streamObjects.get(1);
@@ -255,8 +255,9 @@ public class ClientGUI extends Client implements Runnable {
     }
 
     @Override
-    public void endGame(Lobby lobby) {
+    public void endGame(Lobby lobby, Board boardParam) {
         updateLobby(lobby);
+        board = boardParam;
         Platform.runLater(() -> {
             GUIController.changeScene("/fxml/ResultScreen.fxml");
         });
@@ -292,14 +293,6 @@ public class ClientGUI extends Client implements Runnable {
             mainGameController.clearLapillusButtons();
             mainGameController.placeLapillus(newPosition, squad);
         });
-    }
-
-    /**
-     * update player with the player sent by client handler
-     */
-    @Override
-    public void updatePlayer(User playerParam) {
-        player = playerParam;
     }
 
     /**
@@ -340,15 +333,6 @@ public class ClientGUI extends Client implements Runnable {
     public void updateLobbyChangeScene(Lobby lobby) {
         updateLobby(lobby);
         changeScene(lobby);
-    }
-
-    @Override
-    public void updateLobbyEnd(Lobby lobby) {
-        updateLobby(lobby);
-        Platform.runLater(() -> {
-            if (mainGameController != null)
-                endGame(lobby); // todo codice duplicato da togliere
-        });
     }
 
     @Override
