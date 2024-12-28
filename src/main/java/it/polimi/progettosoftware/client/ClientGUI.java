@@ -18,7 +18,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.util.List;
-import java.util.Objects;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -33,6 +32,7 @@ public class ClientGUI extends Client implements Runnable {
     protected static GameScreenController mainGameController;
     protected ResultScreenController resultScreenController;
     protected Stage stage;
+    private Timer pingTimer;
 
     public ClientGUI(@NotNull Socket socket) throws IOException {
         waitingRoomController = new WaitingRoomScreenController();
@@ -89,33 +89,47 @@ public class ClientGUI extends Client implements Runnable {
         });
     }
 
+    @Override
+    public String toString() {
+        return "@" + Integer.toHexString(hashCode());
+    }
+
+    @Override
     public void run() {
-        System.out.println("Client started");
+        System.out.println("Client " + this + " started");
+        try {
+            processServerConnection();
+        } catch (EOFException e) {
+            System.out.println("Connection terminated unexpectedly");
+            disconnection = true;
+        } catch (Exception e) {
+            System.out.println("Server closed");
+            disconnection = true;
+        } finally {
+            closeResources();
+        }
+    }
+
+    private void processServerConnection() throws IOException, ClassNotFoundException, InterruptedException {
         while (!disconnection) {
-            try {
-                List<Object> streamObjects = readObjects(in);
-                if (!streamObjects.isEmpty()) {
-                    System.out.println(streamObjects.get(0));
-                    if (streamObjects.get(0) == null)
-                        streamObjects.set(0, "CLOSE");
-                    handleResponse(streamObjects);
+            List<Object> streamObjects = readObjects(in);
+            if (!streamObjects.isEmpty()) {
+                System.out.println(streamObjects.get(0));
+                if (streamObjects.get(0) == null) {
+                    streamObjects.set(0, "CLOSE");
                 }
-                if (disconnection)
-                    break;
-            } catch (EOFException e) {
-                disconnection = true;
-                throw new RuntimeException(e);
-            } catch (ClassNotFoundException | IOException | InterruptedException e) {
-                System.out.println("Server closed");
-                disconnection = true;
+                handleResponse(streamObjects);
             }
         }
+    }
+
+    private void closeResources() {
         try {
-            in.close();
-            out.close();
-            socket.close();
+            if (in != null) in.close();
+            if (out != null) out.close();
+            if (socket != null) socket.close();
         } catch (IOException e) {
-            System.out.println();
+            System.out.println("Error while closing resources");
         }
     }
 
@@ -163,12 +177,14 @@ public class ClientGUI extends Client implements Runnable {
                 break;
             case "DISABLEALL": // todo da rifare
                 if (mainGameController != null)
-                    disableAll((String) streamObjects.get(1), false);
+                    disableAll((String) streamObjects.get(1));
                 break;
             case "STARTPINGING":
-                //   new Thread(this::pong).start();
+                new Thread(this::pong).start();
                 break;
-
+            case "STOPPINGING":
+                quit();
+                break;
 
 //            case "UPDATEPLAYER":
 //                updatePlayer((User) streamObjects.get(1));
@@ -192,9 +208,18 @@ public class ClientGUI extends Client implements Runnable {
         }
     }
 
+    private void quit() {
+        System.out.println("Client " + this + " stopped");
+        if (pingTimer != null) {
+            pingTimer.cancel();  // Ferma il timer
+            pingTimer.purge();   // Rimuove le task cancellate
+            pingTimer = null;
+        }
+    }
+
     @Override
     public void pong() {
-        Timer timer = new Timer();
+        pingTimer = new Timer();
         TimerTask task = new TimerTask() {
             @Override
             public void run() {
@@ -202,54 +227,30 @@ public class ClientGUI extends Client implements Runnable {
                     ping = false;
                     sendMessages("PONG");
                 } else {
-                    showAlert("DISCONNECTED FROM SERVER");
-                    disableAll(player.getUsername(), true);
+                    GUIApplication.showAlert("DISCONNECTED FROM THE SERVER");
+                    disableAll(player.getUsername());
                     disconnection = true;
-                    timer.cancel();
+                    quit();
                 }
             }
         };
-        timer.scheduleAtFixedRate(task, 10000, 10000);
+        pingTimer.scheduleAtFixedRate(task, 10000, 10000);
     }
 
     /**
      * Disables all GUI elements when a player is disconnected.
      *
-     * @param username          the username of the disconnected player
-     * @param disableQuitButton true to disable the quit button, false otherwise
+     * @param username the username of the disconnected player
      */
-    public void disableAll(String username, boolean disableQuitButton) {
+    public void disableAll(String username) {
         Platform.runLater(() -> {
-//            if (lobby.isInGame()) {
-//                mainGameController.guideLabel.setText(username + " DISCONNECTED FROM THE GAME");
-//                mainGameController.handPane.setDisable(true);
-//                mainGameController.saveGameButton.setDisable(true);
-//                mainGameController.confirmButton.setDisable(true);
-//                mainGameController.gameScreenPane.setDisable(true);
-//                mainGameController.gameScrollPane.setDisable(true);
-//                mainGameController.drawDecksPane.setDisable(true);
-//                mainGameController.confirmButton.setVisible(false);
-//                if (disableQuitButton)
-//                    mainGameController.quitGameButton.setDisable(true);
-//                if (resultScreenController != null)
-//                    if (resultScreenController.closeGameButton != null)
-//                        resultScreenController.closeGameButton.setDisable(true);
-//            } else {
-//                if (startScreenController != null) {
-//                    if (startScreenController.numberOfPlayers != null) {
-//                        startScreenController.numberOfPlayers.setDisable(true);
-//                        startScreenController.joinGameButton.setDisable(true);
-//                        startScreenController.loadGameButton.setDisable(true);
-//                        startScreenController.usernameField.setDisable(true);
-//                    }
-//                }
-//                if (waitingRoomController != null) {
-//                    if (waitingRoomController.startGameButton != null) {
-//                        waitingRoomController.startGameButton.setDisable(true);
-//                        waitingRoomController.backButton.setDisable(true);
-//                    }
-//                }
-//            }
+            if (lobby.isInGame()) {
+                mainGameController.getCircularButtonContainer().setDisable(true);
+                mainGameController.getCircularButtonContainer().setDisable(true);
+                mainGameController.getBackButton().setDisable(false);
+                mainGameController.getBackButton().setVisible(true);
+                mainGameController.setCenterTitleLabel("YOU WIN\nYour opponent has disconnected");
+            }
         });
     }
 
@@ -305,8 +306,7 @@ public class ClientGUI extends Client implements Runnable {
      * show alert into GUI
      */
     public void showAlert(String alert) {
-        if (!(Objects.equals(alert, "a lobby has just been created") && player.isMaster()))
-            GUIApplication.showAlert(alert);
+        GUIApplication.showAlert(alert);
     }
 
     public void setScreenController(@NotNull BaseScreenController controller) {

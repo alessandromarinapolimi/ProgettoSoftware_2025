@@ -28,6 +28,8 @@ public class StartScreenController extends BaseScreenController {
     private Button exitGameButton;
     @FXML
     private Label usernameWarningLabel;
+    @FXML
+    private TextField usernameField;
 
     @Override
     protected void initializeScreen() {

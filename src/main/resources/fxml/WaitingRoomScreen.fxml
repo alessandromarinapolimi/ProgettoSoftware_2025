@@ -44,7 +44,7 @@
 
             <Button fx:id="backButton"
                     text="Back"
-                    onAction="#switchBackToStartScreen"
+                    onAction="#switchToMainMenu"
                     styleClass="base-button"/>
 
             <Button fx:id="startGameButton"
@@ -53,6 +53,11 @@
                     styleClass="base-button"
                     visible="false"
                     managed="false"/>
+
+            <Button fx:id="quitButton"
+                    text="Quit"
+                    onAction="#onQuitClicked"
+                    styleClass="base-button"/>
         </HBox>
 
         <Label fx:id="lobbyCodeLabel"

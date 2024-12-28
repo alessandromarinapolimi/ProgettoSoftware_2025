@@ -26,6 +26,7 @@ public class ClientHandler implements Runnable {
     private User player;
     private String mode;
     private String code;
+    private Timer pingTimer;
 
     public ClientHandler(@NotNull Server server, @NotNull Socket socket) throws IOException {
         this.disconnection = false;
@@ -38,33 +39,53 @@ public class ClientHandler implements Runnable {
     }
 
     @Override
+    public String toString() {
+        return "@" + Integer.toHexString(hashCode());
+    }
+
+    @Override
     public void run() {
-        System.out.println("Client connected");
+        System.out.println("Client " + this + " connected");
+        try {
+            processClientConnection();
+        } catch (Exception e) {
+            handleException(e);
+        } finally {
+            closeResources();
+        }
+        System.out.println("Client " + this + " disconnected");
+    }
+
+    private void processClientConnection() throws Exception {
         while (!this.disconnection) {
-            try {
-                List<Object> streamObjects = readObjects(in);
-                if (!streamObjects.isEmpty()) {
-                    System.out.println(streamObjects.get(0));
-                    if (streamObjects.get(0).toString() == null)
-                        streamObjects.set(0, "CLOSE");
-                    handleServerResponse(streamObjects);
+            List<Object> streamObjects = readObjects(in);
+            if (!streamObjects.isEmpty()) {
+                System.out.println(streamObjects.get(0));
+                if (streamObjects.get(0).toString() == null) {
+                    streamObjects.set(0, "CLOSE");
                 }
-            } catch (IOException | ClassNotFoundException e) {
-                this.disconnection = true;
-                try {
-                    close(server.getGameController(this.code).getGame().getLobby());
-                } catch (IOException ex) {
-                    throw new RuntimeException(ex);
-                }
-            } catch (Exception e) {
-                throw new RuntimeException(e);
+                handleServerResponse(streamObjects);
             }
         }
+    }
+
+    private void handleException(Exception e) {
+        this.disconnection = true;
         try {
-            in.close();
-            out.close();
+            if (this.server.getGameController(this.code) != null) {
+                close(this.server.getGameController(this.code).getGame().getLobby());
+            }
+        } catch (IOException ex) {
+            System.err.println("Error during cleanup: " + ex.getMessage());
+        }
+    }
+
+    private void closeResources() {
+        try {
+            if (in != null) in.close();
+            if (out != null) out.close();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.err.println("Error closing resources: " + e.getMessage());
         }
     }
 
@@ -98,7 +119,12 @@ public class ClientHandler implements Runnable {
 //                );
                 return;
             case "CONNECTION":
-                connection();
+                new Thread(this::ping).start();
+                sendObjects("STARTPINGING");
+                return;
+            case "QUIT":
+                quit();
+                sendObjects("STOPPINGING");
                 return;
         }
 
@@ -127,7 +153,7 @@ public class ClientHandler implements Runnable {
                 startGame(gameController, lobby);
                 break;
             case "DELETELOBBY":
-                deleteLobby();
+                this.server.deleteController(this.code);
                 break;
 
 
@@ -137,9 +163,7 @@ public class ClientHandler implements Runnable {
 //                server.broadcastLobby("GAMECLOSED", this.code);
 //                server.broadcastLobby("RESETLOBBY", this.code);
 //                break;
-//            case "QUIT":
-//                quit(lobby, (User) streamObjects.get(1));
-//                break;
+
 //            case "STOPGAME":
 //                stopGame(lobby, gameController);
 //                break;
@@ -151,6 +175,14 @@ public class ClientHandler implements Runnable {
                 break;
         }
 
+    }
+
+    private void quit() {
+        if (pingTimer != null) {
+            pingTimer.cancel();
+            pingTimer.purge();   // Rimuove le task cancellate
+            pingTimer = null;
+        }
     }
 
 
@@ -207,51 +239,31 @@ public class ClientHandler implements Runnable {
         // this.server.broadcastLobby("GOTORESULTSCREEN",this.code); // todo da rifare
     }
 
-    private void quit(@NotNull Lobby lobby, User user) {
-        lobby.removePlayer(user);
-        if (lobby.getPLayersNumber() == 0) {
-            lobby.isInGame(false);
-            lobby.isWaiting(false);
-        }
-        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
-        // sendObjects("GOBACKTOSTARTSCREEN"); // todo da rifare
-    }
-
-    /**
-     * start ping session
-     * send game status updated to all clients
-     * send lobby updated to all clients
-     */
-    public void connection() {
-        //   new Thread(this::ping).start();
-        sendObjects("STARTPINGING");
-    }
 
     /**
      * set pong=false and ping client to verify that is still connected
      */
     public void ping() {
-        Timer timer = new Timer();
+        pingTimer = new Timer();
         ClientHandler handler = this;
         TimerTask task = new TimerTask() {
             @Override
             public void run() {
                 if (!server.getClientList().contains(handler)) {
                     disconnection = true;
-                    timer.cancel();
+                    quit();
                     return;
                 }
                 if (pong) {
                     pong = false;
                     sendObjects("PING");
                 } else {
-                    System.out.println("Client " + handler + " disconnected");
                     disconnection = true;
-                    timer.cancel();
+                    quit();
                 }
             }
         };
-        timer.scheduleAtFixedRate(task, 10000, 10000);
+        pingTimer.scheduleAtFixedRate(task, 10000, 10000);
     }
 
     private void passTurn(Lobby lobby, @NotNull GameController gameController) {
@@ -297,10 +309,6 @@ public class ClientHandler implements Runnable {
             lobby.getPlayers().get(0).setMaster(true);
         this.server.removeLoadUsername(this.player.getUsername());
         this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
-    }
-
-    private void deleteLobby() {
-        this.server.deleteController(this.code);
     }
 
     private void createLobby(User player) throws IOException {

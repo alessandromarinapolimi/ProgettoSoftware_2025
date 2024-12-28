@@ -3,6 +3,7 @@ package it.polimi.progettosoftware.client.view.GUI.screens;
 import it.polimi.progettosoftware.client.view.GUI.objects.LapillusButton;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import org.jetbrains.annotations.NotNull;
@@ -14,7 +15,8 @@ public class GameScreenController extends BaseScreenController {
     private static final double BASE_BUTTON_SIZE = 60;
     private static final double BASE_WINDOW_WIDTH = 1280.0;
     private final List<LapillusButton> lapilliButtons;
-
+    @FXML
+    private Button backButton;
     @FXML
     private Label player1Label;
     @FXML
@@ -28,6 +30,10 @@ public class GameScreenController extends BaseScreenController {
         lapilliButtons = new ArrayList<>();
     }
 
+    public Pane getCircularButtonContainer() {
+        return circularButtonContainer;
+    }
+
     @Override
     protected void initializeScreen() {
         setupLapillusButtons();
@@ -36,6 +42,10 @@ public class GameScreenController extends BaseScreenController {
 
     public List<LapillusButton> getLapilliButtons() {
         return lapilliButtons;
+    }
+
+    public void setCenterTitleLabel(String text) {
+        this.centerTitleLabel.setText(text);
     }
 
     private void setupPlayerLabels() {
@@ -100,7 +110,7 @@ public class GameScreenController extends BaseScreenController {
 
         String squad = "with-pebble-" + (player.isMaster() ? "black" : "white");
 
-        //todo logica pass turn estetico
+        //todo logica pass turn estetico centerTitleLabel
 
         if (getLobby().isPreGameEnded()) {
             if (button.getStyleClass().contains("available-position")) {
@@ -218,5 +228,8 @@ public class GameScreenController extends BaseScreenController {
     }
 
 
+    public Button getBackButton() {
+        return backButton;
+    }
 }
 

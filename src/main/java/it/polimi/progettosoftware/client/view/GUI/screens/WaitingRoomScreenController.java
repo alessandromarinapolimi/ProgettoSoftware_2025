@@ -1,6 +1,5 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
-import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
@@ -69,19 +68,6 @@ public class WaitingRoomScreenController extends BaseScreenController {
     }
 
     /**
-     * Method triggered when "< Back" button is clicked
-     * Switches back to the previous screen from present screen.
-     */
-    public void switchBackToStartScreen() {
-        GUIController.changeScene("/fxml/StartScreen.fxml");
-
-        if (client.getLobby().getPLayersNumber() > 1)
-            client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        else if (client.getLobby().getPLayersNumber() == 1)
-            client.sendMessages("DELETELOBBY");
-    }
-
-    /**
      * Sends a message to the server indicating that the client is ready to start the game.
      */
     public void onStartGame() {
@@ -96,7 +82,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
         }
 
         if (event.getCode() == KeyCode.BACK_SPACE) {
-            switchBackToStartScreen();
+            switchToMainMenu();
             event.consume();
             return;
         }

@@ -39,19 +39,24 @@
             <Button fx:id="newGameButton"
                     text="New Game"
                     onAction="#onNewGame"
-                    styleClass="menu-button"
+                    styleClass="base-button"
                     disable="true"/>
 
             <Button fx:id="joinGameButton"
                     text="Join Game"
                     onAction="#onJoinGame"
-                    styleClass="menu-button"
+                    styleClass="base-button"
                     disable="true"/>
 
             <Button fx:id="loadGameButton"
                     text="Load Game"
                     onAction="#onLoadGame"
-                    styleClass="menu-button"/>
+                    styleClass="base-button"/>
+
+            <Button fx:id="quitButton"
+                    text="Quit"
+                    onAction="#onQuitClicked"
+                    styleClass="base-button"/>
 
         </VBox>
 

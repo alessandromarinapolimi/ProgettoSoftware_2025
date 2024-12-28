@@ -1,6 +1,5 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
-import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -19,8 +18,6 @@ public class ResultScreenController extends BaseScreenController {
     private ListView<String> resultListView;
     @FXML
     private Button mainMenuButton;
-    @FXML
-    private Button quitButton;
 
     @Override
     protected void initializeScreen() {
@@ -47,26 +44,6 @@ public class ResultScreenController extends BaseScreenController {
         });
     }
 
-    @FXML
-    private void switchToMainMenu() {
-        GUIController.changeScene("/fxml/StartScreen.fxml");
-
-        if (client.getLobby().getPLayersNumber() > 1)
-            client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        else if (client.getLobby().getPLayersNumber() == 1)
-            client.sendMessages("DELETELOBBY");
-    }
-
-    @FXML
-    private void onQuitClicked() {
-        Platform.exit();
-
-        if (client.getLobby().getPLayersNumber() > 1)
-            client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        else if (client.getLobby().getPLayersNumber() == 1)
-            client.sendMessages("DELETELOBBY");
-
-    }
 
     public void onKeyPressed(@NotNull KeyEvent event) {
         if (event.getCode() == KeyCode.ESCAPE) {

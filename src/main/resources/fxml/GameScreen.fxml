@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
@@ -48,9 +48,9 @@
                styleClass="center-title"
                AnchorPane.topAnchor="50.0"
                AnchorPane.leftAnchor="0.0"
-               AnchorPane.rightAnchor="0.0"/>
+               AnchorPane.rightAnchor="0.0"
+               text="aaaaaaaaaaaa"/>
 
-        <!-- Adding the circular button container -->
         <Pane fx:id="circularButtonContainer"
               styleClass="circular-container"
               AnchorPane.topAnchor="0.0"
@@ -58,5 +58,19 @@
               AnchorPane.leftAnchor="0.0"
               AnchorPane.rightAnchor="0.0">
         </Pane>
+
+        <HBox spacing="15" alignment="CENTER">
+            <Button fx:id="backButton"
+                    text="Back"
+                    onAction="#switchToMainMenu"
+                    styleClass="base-button"
+                    disable="true"
+                    visible="false"/>
+
+            <Button fx:id="quitButton"
+                    text="Quit"
+                    onAction="#onQuitClicked"
+                    styleClass="base-button"/>
+        </HBox>
     </AnchorPane>
 </StackPane>
