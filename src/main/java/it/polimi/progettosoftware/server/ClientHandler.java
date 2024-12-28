@@ -152,33 +152,23 @@ public class ClientHandler implements Runnable {
                 close(lobby);
                 break;
             case "STARTLOADGAME":
-                startLoadGame(gameController, lobby);
+                startGame(gameController, lobby);
                 break;
             case "LOADQUIT":
-                quitLoad((User) streamObjects.get(1));
+                quitLoad();
                 break;
             default:
                 break;
         }
     }
 
-    private void quitLoad(@NotNull User user) {
+    private void quitLoad() {
         Lobby lobby = this.server.getLobby(this.code);
+        if (lobby == null) return;
         lobby.isWaiting(false);
-        this.server.broadcastLobby("CHANGESCENE", this.code, lobby);
-        if (user.isMaster()) this.server.deleteController(this.code);
-    }
-
-    private void startLoadGame(@NotNull GameController gameController, @NotNull Lobby lobby) {
-        lobby.isInGame(true);
-        lobby.isWaiting(false);
-
-        Game game = gameController.getGame();
-        lobby = game.getLobby();
-
-        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
-        this.server.broadcastLobby("UPDATEBOARD", this.code, game.getBoard());
-        this.server.broadcastLobby("STARTGAME", this.code, lobby.getCode());
+        sendObjects("CHANGESCENE", lobby);
+        if (lobby.getPlayers().size() == 1)
+            this.server.deleteController(this.code);
     }
 
     private void joinLoadLobby(String code) {
@@ -263,10 +253,14 @@ public class ClientHandler implements Runnable {
     }
 
     private void startNewGame(@NotNull GameController gameController, @NotNull Lobby lobby) throws IOException {
+        gameController.newGame();
+        startGame(gameController, lobby);
+    }
+
+    private void startGame(@NotNull GameController gameController, @NotNull Lobby lobby) {
         lobby.isInGame(true);
         lobby.isWaiting(false);
 
-        gameController.newGame();
 
         Game game = gameController.getGame();
         lobby = game.getLobby();
@@ -372,37 +366,6 @@ public class ClientHandler implements Runnable {
                 return true;
         return false;
     }
-
-    //    public void readyToPlay(@NotNull Lobby lobby) throws IOException {
-    //        lobby.setIsInGame(true);
-    //        GameController gameController;
-    //        if (Objects.equals(this.persistentMode, "join")) {
-    //            lobby.resetPreGameEnded();
-    //            server.setGameController(new GameController(lobby));
-    //            gameController = server.getGameController();
-    //            gameController.newGame();
-    //        } else {
-    //            server.setGameController(new GameController(this.fileName));
-    //            gameController = server.getGameController();
-    //        }
-    //        Game game = gameController.getGame();
-    //        Board board = game.getBoard();
-    //        this.server.broadcastLobby("UPDATEBOARD",this.code, board);
-    //        lobby = game.getLobby();
-    //        ArrayList<User> players = lobby.getPlayers();
-    //        if (Objects.equals(this.persistentMode, "load"))
-    //            for (int userIndex = 0; userIndex < players.size(); userIndex++)
-    //                players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
-    //        this.server.removeAllUsernames();
-    //        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE",this.code, lobby);
-    //        for (int i = 0; i < players.size(); i++)
-    //            for (int j = 0; j < server.getClientList().size(); j++)
-    //                if (players.get(i).equals(this.server.getClientList().get(j).player)) {
-    //                    players.get(i).setPositionSpiedPlayerInLobby(i);
-    //                    this.server.getClientList().get(j).sendObjects("UPDATEPLAYER", players.get(i));
-    //                }
-    //        this.server.broadcastLobby("STARTGAME",this.code, lobby.isInGame());
-    //    }
 
 
     public void close(@NotNull Lobby lobby) throws IOException {

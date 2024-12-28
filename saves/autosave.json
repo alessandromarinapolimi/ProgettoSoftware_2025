@@ -3,17 +3,26 @@
     "board": {
       "availablePositions": [
         true,
+        true,
         false,
         false,
-        true,
-        true,
-        true,
+        false,
+        false,
         false,
         false,
         true
       ],
       "lapilli": [
         {},
+        {},
+        {
+          "color": "white",
+          "name": "XVPUT"
+        },
+        {
+          "color": "white",
+          "name": "XVPUT"
+        },
         {
           "color": "black",
           "name": "asd"
@@ -22,16 +31,13 @@
           "color": "black",
           "name": "asd"
         },
-        {},
-        {},
-        {},
         {
-          "color": "white",
-          "name": "zxc"
+          "color": "black",
+          "name": "asd"
         },
         {
           "color": "white",
-          "name": "zxc"
+          "name": "XVPUT"
         },
         {}
       ]
@@ -39,25 +45,25 @@
     "lobby": {
       "players": [
         {
-          "lapilli": 2,
+          "lapilli": 0,
           "username": "asd",
           "turnToken": true,
           "isMaster": true,
-          "score": 11
+          "score": 0
         },
         {
-          "lapilli": 2,
-          "username": "zxc",
+          "lapilli": 0,
+          "username": "XVPUT",
           "turnToken": false,
           "isMaster": false,
-          "score": 11
+          "score": 0
         }
       ],
-      "code": "RQAGW",
+      "code": "XVPUT",
       "ranking": [],
       "isPreGameEnded": 0,
       "isWaiting": false,
-      "isInGame": true,
+      "isInGame": false,
       "rematch": 0,
       "mode": "load"
     }

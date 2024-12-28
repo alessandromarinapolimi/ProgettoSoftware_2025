@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -77,6 +78,11 @@ public class ClientGUI extends Client implements Runnable {
 
     private static void changeScene(Lobby lobby) {
         Platform.runLater(() -> {
+            if (lobby == null) {
+                GUIController.changeScene("/fxml/StartScreen.fxml");
+                return;
+            }
+
             if (lobby.isInGame()) return;
 
             if (startScreenController != null && lobby.isWaiting())
@@ -157,9 +163,8 @@ public class ClientGUI extends Client implements Runnable {
                 break;
             case "UPDATELOBBY":
                 Lobby lobby = (Lobby) streamObjects.get(1);
+                if (lobby == null) return;
                 updateLobby(lobby);
-                if (lobby.getPlayers().get(0).getUsername().equals(player.getUsername()))
-                    changeScene(lobby);
                 break;
             case "UPDATEBOARD":
                 updateBoard((Board) streamObjects.get(1));
@@ -326,13 +331,16 @@ public class ClientGUI extends Client implements Runnable {
     @Override
     public void updateLobby(Lobby lobbyParam) {
         lobby = lobbyParam;
-        player = lobby.getPlayers().stream()
+        ArrayList<User> players = lobby.getPlayers();
+        player = players.stream()
                 .filter(p -> p.getUsername().equals(player.getUsername()))
                 .findFirst()
                 .orElseGet(() -> {
-                    User user = lobby.getPlayers().get(0);
+                    User user = players.get(0);
                     if (user.isMaster()) {
-                        return lobby.getPlayers().get(1);
+                        if (players.size() > 1)
+                            return players.get(1);
+                        else return player;
                     } else {
                         user.setMaster(true);
                         return user;

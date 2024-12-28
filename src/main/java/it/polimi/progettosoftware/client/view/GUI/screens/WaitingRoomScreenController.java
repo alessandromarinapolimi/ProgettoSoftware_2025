@@ -37,7 +37,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
     public void updateLobbyView(Lobby lobby) {
         Platform.runLater(() -> {
             updatePlayerList(lobby);
-            boolean isMaster = client.getPlayer().isMaster();
+            boolean isMaster = client.getPlayer().isMaster() || client.getPlayer().getUsername().equals(client.getLobby().getPlayers().get(0).getUsername());
             boolean hasNotEnoughPlayers = lobby.getPLayersNumber() < 2;
             updateStartGameButton(startNewGameButton, "new", isMaster, hasNotEnoughPlayers);
             updateStartGameButton(startLoadGameButton, "load", isMaster, hasNotEnoughPlayers);
@@ -65,18 +65,17 @@ public class WaitingRoomScreenController extends BaseScreenController {
         }
     }
 
-    @FXML
     @Override
+    @FXML
     void switchToMainMenu() {
         GUIController.changeScene("/fxml/StartScreen.fxml");
-
         if (client.getLobby().getMode().equals("new")) {
             if (client.getLobby().getPLayersNumber() > 1)
                 client.sendMessages("REMOVEPLAYERFROMLOBBY");
             else if (client.getLobby().getPLayersNumber() == 1)
                 client.sendMessages("DELETELOBBY");
         } else {
-            client.sendMessages("LOADQUIT", client.getPlayer());
+            client.sendMessages("LOADQUIT");
         }
     }
 
@@ -90,7 +89,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
                 else if (client.getLobby().getPLayersNumber() == 1)
                     client.sendMessages("DELETELOBBY");
             } else {
-                client.sendMessages("LOADQUIT", client.getPlayer());
+                client.sendMessages("LOADQUIT");
             }
         }
         client.sendMessages("QUIT");
