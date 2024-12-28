@@ -1,10 +1,7 @@
 package it.polimi.progettosoftware.server;
 
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
-import com.google.gson.reflect.TypeToken;
+import com.google.gson.*;
 import it.polimi.progettosoftware.server.model.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,7 +10,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -34,6 +31,11 @@ public class GameController {
      */
     public GameController(Lobby lobby) throws IOException {
         this.game = new Game(lobby);
+    }
+
+    public GameController(String fileName) throws IOException {
+        deserializeJSON(fileName);
+        turnOnLoadManager();
     }
 
     /**
@@ -60,40 +62,51 @@ public class GameController {
 
 
     /**
-     * Loads a game state from a file.
-     *
-     * @param fileName Path to the saved game file.
-     */
-    public void loadGame(String fileName) {
-        deserializeJSON(fileName);
-        turnOnLoadManager();
-    }
-
-    /**
      * Deserializes the game state from a JSON file.
      *
      * @param fileName Path to the JSON file.
      */
-    private void deserializeJSON(String fileName) {
-        Gson gson = new Gson();
+    private void deserializeJSON(String fileName) throws FileNotFoundException {
+        Gson gson = new GsonBuilder()
+                .setLenient()
+                .create();
+
         String filePath = "saves/" + fileName;
         File file = new File(filePath);
+
         if (!file.exists()) {
-            System.err.println("Error: File " + fileName + " not found.");
-            return;
+            throw new FileNotFoundException("The file " + fileName + " was not found.");
         }
+
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             JsonObject jsonData = gson.fromJson(reader, JsonObject.class);
-            this.game = gson.fromJson(jsonData.get("game"), new TypeToken<Game>() {
-            }.getType()); // Deserialize game
-            Integer currentPlayerValue = gson.fromJson(jsonData.get("currentPlayer"), new TypeToken<Integer>() {
-            }.getType()); // Deserialize currentPlayer
-            this.currentPlayer = Objects.requireNonNullElse(currentPlayerValue, 0);
-            Boolean isEndedValue = gson.fromJson(jsonData.get("isEnded"), new TypeToken<Boolean>() {
-            }.getType()); // Deserialize isEnded
-            this.isEnded = Objects.requireNonNullElse(isEndedValue, false);
-        } catch (IOException | NullPointerException e) {
-            System.err.println("Error: " + e); // change
+
+            if (jsonData == null) {
+                throw new JsonParseException("JSON file is corrupted");
+            }
+
+            // Deserializza il gioco con gestione null-safety
+            JsonElement gameElement = jsonData.get("game");
+            if (gameElement != null && !gameElement.isJsonNull()) {
+                this.game = gson.fromJson(gameElement, Game.class);
+            } else {
+                throw new JsonParseException("'game' missing in JSON");
+            }
+
+            // Deserializza currentPlayer con valore di default
+            this.currentPlayer = Optional.ofNullable(
+                            gson.fromJson(jsonData.get("currentPlayer"), Integer.class))
+                    .orElse(0);
+
+            // Deserializza isEnded con valore di default
+            this.isEnded = Optional.ofNullable(
+                            gson.fromJson(jsonData.get("isEnded"), Boolean.class))
+                    .orElse(false);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error during file read: " + e.getMessage(), e);
+        } catch (JsonParseException e) {
+            throw new RuntimeException("Error during JSON parsing: " + e.getMessage(), e);
         }
     }
 
@@ -112,6 +125,7 @@ public class GameController {
     private void startTurn() {
         try {
             getCurrentPlayer().setTurnToken(true);
+            autosaveGame();
         } catch (IndexOutOfBoundsException e) {
             //todo solo un player nella lobby per qualche motivo
         }
@@ -134,17 +148,17 @@ public class GameController {
         Lapillus lapillus = new Lapillus(player.getUsername(), player.isMaster() ? "black" : "white");
 
         board.placeLapillus(lapillus, position);
-        player.placeLapillus(lapillus, position);
+        player.placeLapillus(position);
         board.updateNewAvailablePositions(position);
 
-        if (player.getLapilli().size() == 3 && board.hasPlayerWon(player)) {
+        if (player.getLapilli() == 3 && board.hasPlayerWon(player)) {
             this.isEnded = true;
             player.setScore(21);
             lobby.isInGame(false);
             return false;
         }
 
-        if (player.getLapilli().size() == 3)
+        if (player.getLapilli() == 3)
             lobby.preGameEnded();
 
         turnManager(player);
@@ -179,16 +193,15 @@ public class GameController {
     /**
      * Saves the current game state to a file.
      */
-    public void saveGame(boolean createNewFile) {
-        String savesDirectory = "saves/";
-        String filePath;
-        if (createNewFile) {
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd_HHmmss");
-            String currentTimeStamp = dateFormat.format(new Date());
-            filePath = savesDirectory + "gamesave_" + currentTimeStamp + ".json";
-        } else
-            filePath = savesDirectory + "autosave.json"; // Path to existing "autosave" file
-        serializeJSON(filePath);
+    public void saveGame() {
+        serializeJSON("saves/" + "gamesave_" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + ".json");
+    }
+
+    /**
+     * Saves the current game state to an autosave file.
+     */
+    public void autosaveGame() {
+        serializeJSON("saves/" + "autosave.json");
     }
 
     /**
@@ -270,5 +283,12 @@ public class GameController {
 
     public String getCode() {
         return this.game.getLobby().getCode();
+    }
+
+    public void setCode(String code) {
+
+    }
+
+    public void load() {
     }
 }

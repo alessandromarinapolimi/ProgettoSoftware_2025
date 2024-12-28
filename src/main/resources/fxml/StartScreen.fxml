@@ -44,13 +44,18 @@
 
             <Button fx:id="joinGameButton"
                     text="Join Game"
-                    onAction="#onJoinGame"
+                    onAction="#onJoinNewGame"
                     styleClass="base-button"
                     disable="true"/>
 
             <Button fx:id="loadGameButton"
                     text="Load Game"
                     onAction="#onLoadGame"
+                    styleClass="base-button"/>
+
+            <Button fx:id="joinLoadGameButton"
+                    text="Join loaded Game"
+                    onAction="#onJoinLoadGame"
                     styleClass="base-button"/>
 
             <Button fx:id="quitButton"

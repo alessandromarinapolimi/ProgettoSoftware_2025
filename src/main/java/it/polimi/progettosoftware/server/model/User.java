@@ -3,10 +3,9 @@ package it.polimi.progettosoftware.server.model;
 import com.google.gson.Gson;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 
 public class User implements Serializable {
-    private ArrayList<Lapillus> lapilli;
+    private int lapilli;
     private String username;
     private boolean turnToken;
     private boolean isMaster;
@@ -15,7 +14,7 @@ public class User implements Serializable {
     // TODO aggiungere id
     public User() {
         score = 0;
-        lapilli = new ArrayList<>();
+        lapilli = 0;
         isMaster = false;
     }
 
@@ -35,8 +34,8 @@ public class User implements Serializable {
         return gson.fromJson(json, User.class);
     }
 
-    public ArrayList<Lapillus> getLapilli() {
-        return lapilli;
+    public int getLapilli() {
+        return this.lapilli;
     }
 
     public String getUsername() {
@@ -48,7 +47,7 @@ public class User implements Serializable {
     }
 
     public void giveLapilli() {
-        this.lapilli = new ArrayList<>(3);
+        this.lapilli = 0;
     }
 
     private int calculatePoints(int position) {
@@ -66,8 +65,8 @@ public class User implements Serializable {
         };
     }
 
-    public void placeLapillus(Lapillus lapillus, int position) {
-        this.lapilli.add(lapillus);
+    public void placeLapillus(int position) {
+        this.lapilli++;
         this.score += calculatePoints(position);
     }
 

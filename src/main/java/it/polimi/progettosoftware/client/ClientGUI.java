@@ -35,13 +35,11 @@ public class ClientGUI extends Client implements Runnable {
     private Timer pingTimer;
 
     public ClientGUI(@NotNull Socket socket) throws IOException {
+        super();
         waitingRoomController = new WaitingRoomScreenController();
         out = new ObjectOutputStream(socket.getOutputStream());
         in = new ObjectInputStream(socket.getInputStream());
-        player = new User();
-        this.ping = true;
         this.socket = socket;
-        this.disconnection = false;
     }
 
     public static void launch(String[] args, String ipAddress) throws IOException {
@@ -84,8 +82,14 @@ public class ClientGUI extends Client implements Runnable {
             if (startScreenController != null && lobby.isWaiting())
                 GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
 
-            if (waitingRoomController != null)
-                waitingRoomController.updateLobbyView(lobby);
+            if (waitingRoomController == null) return;
+
+            if (!lobby.isWaiting()) {
+                GUIController.changeScene("/fxml/StartScreen.fxml");
+                return;
+            }
+
+            waitingRoomController.updateLobbyView(lobby);
         });
     }
 
@@ -172,36 +176,23 @@ public class ClientGUI extends Client implements Runnable {
             case "ENDGAME":
                 endGame((Lobby) streamObjects.get(1), (Board) streamObjects.get(2));
                 break;
-            case "ASKMODERESPONSE": // todo da rifare
-                persistentMode = (String) streamObjects.get(1);
-                break;
             case "DISABLEALL": // todo da rifare
                 if (mainGameController != null)
                     disableAll((String) streamObjects.get(1));
                 break;
             case "STARTPINGING":
-                new Thread(this::pong).start();
+                //  new Thread(this::pong).start();
                 break;
             case "STOPPINGING":
                 quit();
                 break;
+            case "CHANGESCENE":
+                changeScene((Lobby) streamObjects.get(1));
+                break;
 
-//            case "UPDATEPLAYER":
-//                updatePlayer((User) streamObjects.get(1));
-//                break;
 //            case "SHOWALERT":
 //                showAlert((String) streamObjects.get(1));
 //                break;
-//            case "RESETLOBBY":
-//                lobby.removeAllPlayers();
-//                lobby.setIsInGame(false);
-//                break;
-
-            //case "GAMECLOSED":
-            //   if (lobby.getPlayers().contains(player))
-            //      player.setGameClosed(true);
-            //   break;
-
 
             default:
                 break;
@@ -338,7 +329,15 @@ public class ClientGUI extends Client implements Runnable {
         player = lobby.getPlayers().stream()
                 .filter(p -> p.getUsername().equals(player.getUsername()))
                 .findFirst()
-                .orElse(player);
+                .orElseGet(() -> {
+                    User user = lobby.getPlayers().get(0);
+                    if (user.isMaster()) {
+                        return lobby.getPlayers().get(1);
+                    } else {
+                        user.setMaster(true);
+                        return user;
+                    }
+                });
     }
 
     public void setStage(Stage stage) {

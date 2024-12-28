@@ -8,13 +8,14 @@ import java.util.stream.Collectors;
 
 public class Lobby implements Serializable {
 
-    private final String code;
     private final ArrayList<User> players;
+    private String code;
     private ArrayList<User> ranking;
     private int isPreGameEnded;
     private boolean isWaiting;
     private boolean isInGame;
     private int rematch;
+    private String mode;
 
     public Lobby() {
         this(new ArrayList<>(), "SERVER");
@@ -31,6 +32,7 @@ public class Lobby implements Serializable {
         this.isWaiting = false;
         this.isInGame = false;
         this.code = code;
+        this.mode = "new";
     }
 
     /**
@@ -84,14 +86,6 @@ public class Lobby implements Serializable {
         for (User player : players) player.setScore(0);
     }
 
-    public ArrayList<ArrayList<Lapillus>> getAllLapilli() {
-        ArrayList<ArrayList<Lapillus>> lapilli = new ArrayList<>();
-        for (User player : this.players) {
-            lapilli.add(player.getLapilli());
-        }
-        return lapilli;
-    }
-
     public boolean isWaiting() {
         return this.isWaiting;
     }
@@ -124,6 +118,10 @@ public class Lobby implements Serializable {
         return this.code;
     }
 
+    public void setCode(String code) {
+        this.code = code;
+    }
+
     public void resetRanking() {
         this.ranking = new ArrayList<>();
     }
@@ -138,5 +136,13 @@ public class Lobby implements Serializable {
 
     public void resetRematch() {
         this.rematch = 0;
+    }
+
+    public String getMode() {
+        return this.mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
     }
 }

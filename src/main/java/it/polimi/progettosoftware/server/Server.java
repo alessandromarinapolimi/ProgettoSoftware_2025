@@ -124,6 +124,11 @@ public class Server implements Runnable {
         gameControllers.add(new GameController(lobbyParam));
     }
 
+    public void addController(GameController gameController) throws IOException {
+        gameControllers.add(gameController);
+        lobbies.add(gameController.getGame().getLobby());
+    }
+
     public void deleteController(String code) {
         // Rimuove il controller dalla lista dei controller
         gameControllers.removeIf(gameController ->
@@ -132,5 +137,9 @@ public class Server implements Runnable {
         // Rimuove la lobby dalla lista delle lobby
         lobbies.removeIf(lobby ->
                 lobby.getCode().equals(code));
+    }
+
+    public void removeClient(ClientHandler clientHandler) {
+        clientList.remove(clientHandler);
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
+import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
@@ -17,11 +18,16 @@ public class WaitingRoomScreenController extends BaseScreenController {
     @FXML
     private ListView<String> playerListView;
     @FXML
-    private Button startGameButton;
+    private Button startNewGameButton;
+    @FXML
+    private Button startLoadGameButton;
+    private String mode;
 
     @Override
     protected void initializeScreen() {
-        updateLobbyView(client.getLobby());
+        Lobby lobby = client.getLobby();
+        this.mode = lobby.getMode();
+        updateLobbyView(lobby);
     }
 
     /**
@@ -31,7 +37,10 @@ public class WaitingRoomScreenController extends BaseScreenController {
     public void updateLobbyView(Lobby lobby) {
         Platform.runLater(() -> {
             updatePlayerList(lobby);
-            updateStartGameButton(lobby);
+            boolean isMaster = client.getPlayer().isMaster();
+            boolean hasNotEnoughPlayers = lobby.getPLayersNumber() < 2;
+            updateStartGameButton(startNewGameButton, "new", isMaster, hasNotEnoughPlayers);
+            updateStartGameButton(startLoadGameButton, "load", isMaster, hasNotEnoughPlayers);
             updateCode(lobby.getCode());
         });
     }
@@ -56,27 +65,60 @@ public class WaitingRoomScreenController extends BaseScreenController {
         }
     }
 
-    private void updateStartGameButton(Lobby lobby) {
-        if (startGameButton == null) return;
+    @FXML
+    @Override
+    void switchToMainMenu() {
+        GUIController.changeScene("/fxml/StartScreen.fxml");
 
-        boolean isMaster = client.getPlayer().isMaster();
-        boolean hasEnoughPlayers = lobby.getPLayersNumber() >= 2;
-
-        startGameButton.setVisible(isMaster);
-        startGameButton.setManaged(isMaster);
-        startGameButton.setDisable(!hasEnoughPlayers);
+        if (client.getLobby().getMode().equals("new")) {
+            if (client.getLobby().getPLayersNumber() > 1)
+                client.sendMessages("REMOVEPLAYERFROMLOBBY");
+            else if (client.getLobby().getPLayersNumber() == 1)
+                client.sendMessages("DELETELOBBY");
+        } else {
+            client.sendMessages("LOADQUIT", client.getPlayer());
+        }
     }
+
+    @FXML
+    private void onQuitClicked() {
+        Platform.exit();
+        if (client.getLobby() != null) {
+            if (client.getLobby().getMode().equals("new")) {
+                if (client.getLobby().getPLayersNumber() > 1)
+                    client.sendMessages("REMOVEPLAYERFROMLOBBY");
+                else if (client.getLobby().getPLayersNumber() == 1)
+                    client.sendMessages("DELETELOBBY");
+            } else {
+                client.sendMessages("LOADQUIT", client.getPlayer());
+            }
+        }
+        client.sendMessages("QUIT");
+    }
+
+    private void updateStartGameButton(Button startButton, String mode, boolean isMaster, boolean hasEnoughPlayers) {
+        if (startButton == null || !this.mode.equals(mode)) return;
+        startButton.setVisible(isMaster);
+        startButton.setManaged(isMaster);
+        startButton.setDisable(hasEnoughPlayers);
+    }
+
 
     /**
      * Sends a message to the server indicating that the client is ready to start the game.
      */
-    public void onStartGame() {
-        client.sendMessages("STARTGAME");
+    public void onStartNewGame() {
+        client.sendMessages("STARTNEWGAME");
+    }
+
+    public void onStartLoadGame() {
+        client.sendMessages("STARTLOADGAME");
     }
 
     public void onKeyPressed(@NotNull KeyEvent event) {
         if (event.getCode() == KeyCode.ENTER && client.getPlayer().isMaster() && client.getLobby().getPLayersNumber() == 2) {
-            onStartGame();
+            if (mode.equals("load")) onStartLoadGame();
+            else onStartNewGame();
             event.consume();
             return;
         }
@@ -88,5 +130,13 @@ public class WaitingRoomScreenController extends BaseScreenController {
         }
 
         event.consume();
+    }
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
     }
 }

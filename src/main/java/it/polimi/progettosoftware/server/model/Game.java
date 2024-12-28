@@ -26,10 +26,6 @@ public class Game implements Serializable {
         return gson.fromJson(json, Game.class);
     }
 
-    public ArrayList<Lapillus> getPlayerLapilli(User player) {
-        return this.lobby.getPlayers().stream().filter(p -> p.equals(player)).findFirst().map(User::getLapilli).orElseThrow(() -> new RuntimeException("Lapilli not found for the specified player"));
-    }
-
     public Board getBoard() {
         return this.board;
     }

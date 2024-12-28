@@ -1,0 +1,64 @@
+{
+  "game": {
+    "board": {
+      "availablePositions": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "lapilli": [
+        {},
+        {
+          "color": "black",
+          "name": "asd"
+        },
+        {
+          "color": "black",
+          "name": "asd"
+        },
+        {},
+        {},
+        {},
+        {},
+        {
+          "color": "white",
+          "name": "zxc"
+        },
+        {}
+      ]
+    },
+    "lobby": {
+      "players": [
+        {
+          "lapilli": 2,
+          "username": "asd",
+          "turnToken": false,
+          "isMaster": true,
+          "score": 11
+        },
+        {
+          "lapilli": 1,
+          "username": "zxc",
+          "turnToken": true,
+          "isMaster": false,
+          "score": 6
+        }
+      ],
+      "code": "RQAGW",
+      "ranking": [],
+      "isPreGameEnded": 0,
+      "isWaiting": false,
+      "isInGame": true,
+      "rematch": 0,
+      "mode": "new"
+    }
+  },
+  "currentPlayer": 1,
+  "isEnded": false
+}

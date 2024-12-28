@@ -67,6 +67,11 @@
                     disable="true"
                     visible="false"/>
 
+            <Button fx:id="saveButton"
+                    text="SAVE"
+                    onAction="#onSaveCLicked"
+                    styleClass="base-button"/>
+
             <Button fx:id="quitButton"
                     text="Quit"
                     onAction="#onQuitClicked"

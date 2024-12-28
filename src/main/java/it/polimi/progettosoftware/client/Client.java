@@ -25,9 +25,11 @@ public abstract class Client {
     protected Socket socket;
     protected boolean ping;
     protected boolean disconnection;
-    String persistentMode;
 
     protected Client() {
+        player = new User();
+        this.ping = true;
+        this.disconnection = false;
     }
 
     @NotNull
@@ -97,10 +99,6 @@ public abstract class Client {
         player = playerParam;
     }
 
-    public String getPersistentMode() {
-        return this.persistentMode;
-    }
-
     /**
      * set ping=false and pong server to verify that is still connected
      */
@@ -117,7 +115,7 @@ public abstract class Client {
     public abstract void updateBoardPlaceLapillus(Board boardParam, int position);
 
     public abstract void updateBoardMoveLapillus(Board boardParam, int newPosition, int oldPosition);
- 
+
     public abstract void updateLobbyChangeScene(Lobby lobby) throws IOException, InterruptedException;
 
 

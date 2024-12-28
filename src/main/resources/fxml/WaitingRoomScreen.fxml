@@ -47,9 +47,16 @@
                     onAction="#switchToMainMenu"
                     styleClass="base-button"/>
 
-            <Button fx:id="startGameButton"
+            <Button fx:id="startNewGameButton"
                     text="Start Game"
-                    onAction="#onStartGame"
+                    onAction="#onStartNewGame"
+                    styleClass="base-button"
+                    visible="false"
+                    managed="false"/>
+
+            <Button fx:id="startLoadGameButton"
+                    text="Start Game"
+                    onAction="#onStartLoadGame"
                     styleClass="base-button"
                     visible="false"
                     managed="false"/>

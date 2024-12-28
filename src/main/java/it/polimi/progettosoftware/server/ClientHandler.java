@@ -11,7 +11,10 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import static it.polimi.progettosoftware.client.ClientGUI.getObjects;
 
@@ -20,11 +23,9 @@ public class ClientHandler implements Runnable {
     private final ObjectInputStream in;
     private final ObjectOutputStream out;
     private final Server server;
-    private String fileName;
     private boolean pong;
     private boolean disconnection;
     private User player;
-    private String mode;
     private String code;
     private Timer pingTimer;
 
@@ -32,8 +33,6 @@ public class ClientHandler implements Runnable {
         this.disconnection = false;
         this.server = server;
         this.pong = true;
-        this.mode = "join";
-        this.fileName = "autosave.json";
         this.in = new ObjectInputStream(socket.getInputStream());
         this.out = new ObjectOutputStream(socket.getOutputStream());
     }
@@ -49,10 +48,11 @@ public class ClientHandler implements Runnable {
         try {
             processClientConnection();
         } catch (Exception e) {
-            handleException(e);
+            handleException();
         } finally {
             closeResources();
         }
+        this.server.removeClient(this);
         System.out.println("Client " + this + " disconnected");
     }
 
@@ -69,14 +69,13 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    private void handleException(Exception e) {
+    private void handleException() {
         this.disconnection = true;
         try {
-            if (this.server.getGameController(this.code) != null) {
+            if (this.server.getGameController(this.code) != null)
                 close(this.server.getGameController(this.code).getGame().getLobby());
-            }
-        } catch (IOException ex) {
-            System.err.println("Error during cleanup: " + ex.getMessage());
+        } catch (IOException e) {
+            System.err.println("Error during cleanup: " + e.getMessage());
         }
     }
 
@@ -103,28 +102,25 @@ public class ClientHandler implements Runnable {
             case "CREATELOBBY":
                 createLobby((User) streamObjects.get(1));
                 return;
-            case "JOINLOBBY":
-                joinLobby((User) streamObjects.get(1), (String) streamObjects.get(2));
+            case "JOINNEWLOBBY":
+                joinLobby((String) streamObjects.get(1), (String) streamObjects.get(2));
                 return;
             case "REMATCHLOBBY":
                 rematchLobby();
                 return;
-            case "LOADLOBBY":
-//                if (streamObjects.get(2) != null)
-//                    this.mode = (String) streamObjects.get(2);
-//                if (lobby.getPlayers().isEmpty())
-//                    this.persistentMode = this.mode;
-//                loadLobby(lobby, (String) streamObjects.get(1),
-//                        streamObjects.size() > 3 ? (String) streamObjects.get(3) : ""
-//                );
-                return;
             case "CONNECTION":
-                new Thread(this::ping).start();
+                //   new Thread(this::ping).start();
                 sendObjects("STARTPINGING");
                 return;
             case "QUIT":
                 quit();
                 sendObjects("STOPPINGING");
+                return;
+            case "LOADLOBBY":
+                loadLobby((String) streamObjects.get(1));
+                return;
+            case "JOINLOADLOBBY":
+                joinLoadLobby((String) streamObjects.get(1));
                 return;
         }
 
@@ -134,8 +130,8 @@ public class ClientHandler implements Runnable {
         Lobby lobby = game.getLobby();
 
         switch (request) {
-            case "SAVEGAME": // todo
-                gameController.saveGame(true);
+            case "SAVEGAME":
+                gameController.saveGame();
                 break;
             case "LAPILLUSMOVED":
                 lapillusMoved(lobby, (int) streamObjects.get(1), (int) streamObjects.get(2), gameController, board);
@@ -143,38 +139,91 @@ public class ClientHandler implements Runnable {
             case "LAPILLUSPLACED":
                 lapillusPlaced(lobby, (int) streamObjects.get(1), gameController, board);
                 break;
-            case "ASKMODE":
-                sendObjects("ASKMODERESPONSE", mode); // todo da rifare
-                break;
             case "REMOVEPLAYERFROMLOBBY":
                 removePlayerFromLobby(lobby);
                 break;
-            case "STARTGAME":
-                startGame(gameController, lobby);
+            case "STARTNEWGAME":
+                startNewGame(gameController, lobby);
                 break;
             case "DELETELOBBY":
                 this.server.deleteController(this.code);
                 break;
-
-
-//            case "RESETLOBBY":
-//                lobby.removeAllPlayers();
-//                lobby.setIsInGame(false);
-//                server.broadcastLobby("GAMECLOSED", this.code);
-//                server.broadcastLobby("RESETLOBBY", this.code);
-//                break;
-
-//            case "STOPGAME":
-//                stopGame(lobby, gameController);
-//                break;
-
             case "CLOSE":
                 close(lobby);
+                break;
+            case "STARTLOADGAME":
+                startLoadGame(gameController, lobby);
+                break;
+            case "LOADQUIT":
+                quitLoad((User) streamObjects.get(1));
                 break;
             default:
                 break;
         }
+    }
 
+    private void quitLoad(@NotNull User user) {
+        Lobby lobby = this.server.getLobby(this.code);
+        lobby.isWaiting(false);
+        this.server.broadcastLobby("CHANGESCENE", this.code, lobby);
+        if (user.isMaster()) this.server.deleteController(this.code);
+    }
+
+    private void startLoadGame(@NotNull GameController gameController, @NotNull Lobby lobby) {
+        lobby.isInGame(true);
+        lobby.isWaiting(false);
+
+        Game game = gameController.getGame();
+        lobby = game.getLobby();
+
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
+        this.server.broadcastLobby("UPDATEBOARD", this.code, game.getBoard());
+        this.server.broadcastLobby("STARTGAME", this.code, lobby.getCode());
+    }
+
+    private void joinLoadLobby(String code) {
+        Lobby lobby = this.server.getLobby(code);
+        if (lobby == null || lobby.getMode().equals("new")) return;
+
+        this.code = code;
+        this.player = lobby.getPlayers().get(1);
+
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
+    }
+
+    private void createLobby(User player) throws IOException {
+        this.player = player;
+        this.code = generateRandomString();
+
+        Lobby lobby = new Lobby(this.code);
+        lobby.isWaiting(true);
+        lobby.addPlayer(this.player);
+
+        this.server.addController(lobby);
+
+        System.out.println(lobby.getCode());// todo da togliere
+
+        sendObjects("UPDATELOBBYCHANGESCENE", lobby);
+    }
+
+    private void loadLobby(String fileName) throws IOException {
+        GameController gameController = new GameController(fileName);
+        this.code = generateRandomString(gameController.getCode());
+        gameController.setCode(this.code);
+        this.server.addController(gameController);
+
+        Lobby lobby = gameController.getGame().getLobby();
+        lobby.setMode("load");
+        lobby.isWaiting(true);
+        lobby.isInGame(false);
+
+        this.player = lobby.getPlayers().get(0);
+        this.player.setMaster(false);
+
+        System.out.println(this.code);// todo da togliere
+
+        sendObjects("UPDATELOBBYCHANGESCENE", lobby);
+        this.player.setMaster(true);
     }
 
     private void quit() {
@@ -185,6 +234,11 @@ public class ClientHandler implements Runnable {
         }
     }
 
+    public @NotNull String generateRandomString(String code) {
+        if (server.getLobbies().stream().anyMatch(lobby -> lobby.getCode().equals(code)))
+            return generateRandomString();
+        return code;
+    }
 
     public @NotNull String generateRandomString() {
         String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -208,37 +262,19 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    private void startGame(GameController gameController, @NotNull Lobby lobby) throws IOException {
+    private void startNewGame(@NotNull GameController gameController, @NotNull Lobby lobby) throws IOException {
         lobby.isInGame(true);
         lobby.isWaiting(false);
 
-        if (Objects.equals(this.mode, "join")) {
-            gameController.newGame();
-        }
+        gameController.newGame();
+
         Game game = gameController.getGame();
         lobby = game.getLobby();
-
-        if (Objects.equals(this.mode, "load")) {
-            gameController.loadGame(this.fileName);
-            ArrayList<User> players = lobby.getPlayers();
-            for (int userIndex = 0; userIndex < players.size(); userIndex++)
-                players.get(userIndex).setUsername(this.server.getLoadUsernames().get(userIndex));
-        }
-
-        this.server.removeAllUsernames();
 
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
         this.server.broadcastLobby("UPDATEBOARD", this.code, game.getBoard());
         this.server.broadcastLobby("STARTGAME", this.code, lobby.getCode());
     }
-
-    private void stopGame(@NotNull Lobby lobby, @NotNull GameController gameController) {
-        this.mode = "join";
-        gameController.endGame();
-        this.server.broadcastLobby("UPDATELOBBYGAMEENDED", this.code, lobby);
-        // this.server.broadcastLobby("GOTORESULTSCREEN",this.code); // todo da rifare
-    }
-
 
     /**
      * set pong=false and ping client to verify that is still connected
@@ -275,7 +311,6 @@ public class ClientHandler implements Runnable {
     }
 
     private void endGame(Lobby lobby, @NotNull GameController gameController) {
-        this.mode = "join";
         gameController.endGame();
         this.server.broadcastLobby("ENDGAME", this.code, lobby, gameController.getGame().getBoard());
     }
@@ -311,59 +346,21 @@ public class ClientHandler implements Runnable {
         this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
     }
 
-    private void createLobby(User player) throws IOException {
-        this.player = player;
-        this.code = generateRandomString();
-        Lobby lobby = new Lobby(this.code);
-        lobby.isWaiting(true);
-        lobby.addPlayer(this.player);
-        this.server.addController(lobby);
-        System.out.println(lobby.getCode());// todo da togliere
-        sendObjects("UPDATELOBBYCHANGESCENE", lobby);
-    }
 
-    public void joinLobby(User player, String code) {
-        this.player = player;
-        this.code = code;
+    public void joinLobby(String username, String code) {
         Lobby lobby = this.server.getLobby(code);
-        if (lobby != null) {
-            lobby.addPlayer(this.player);
-            this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
-        }
+        if (lobby == null || lobby.getMode().equals("load")) return;
+        this.code = code;
+        this.player = new User(username);
+        lobby.addPlayer(this.player);
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
     }
 
     public void rematchLobby() throws Exception {
         Lobby lobby = this.server.getLobby(this.code);
         lobby.rematch();
         if (lobby.getRematch())
-            startGame(this.server.getGameController(this.code), lobby);
-    }
-
-    public void loadLobby(Lobby lobby, String username, String fileName) {
-        if (Objects.equals(this.mode, "load")) {
-            mode = "load";
-            this.fileName = fileName;
-        }
-
-        this.player = new User(username);
-        addPlayerToLobbyAndNotifyAllClients(lobby);
-    }
-
-    /**
-     * add player to lobby
-     * send player updated to the client
-     * send lobby updated to all clients
-     */
-
-    private void addPlayerToLobbyAndNotifyAllClients(@NotNull Lobby lobby) {
-        if (lobby.getPLayersNumber() == 0) {
-            this.player.setMaster(true);
-            lobby.isWaiting(true);
-        }
-        // todo dovrebbe essere tolto sendObjects("UPDATEPLAYER", this.player);
-        lobby.addPlayer(this.player);
-        this.server.addLoadUsernames(this.player.getUsername());
-        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
+            startNewGame(this.server.getGameController(this.code), lobby);
     }
 
     /**
@@ -407,32 +404,6 @@ public class ClientHandler implements Runnable {
     //        this.server.broadcastLobby("STARTGAME",this.code, lobby.isInGame());
     //    }
 
-
-    //    private @Nullable User updatePlayerFromLobby(User user, @NotNull ArrayList<User> players) {
-    //        for (User lobbyPlayer : players)
-    //            if (Objects.equals(user.getUsername(), lobbyPlayer.getUsername()))
-    //                return lobbyPlayer;
-    //        return null;
-    //    }
-
-
-    //    public void updateLobbyOnClientHandler(@NotNull Lobby lobby, ArrayList<User> players, GameCard terrainCard, @NotNull GameController gameController) {
-    //        gameController.placeCard(terrainCard, terrainCard.getPosition());
-    //        for (int i = 0; i < lobby.getNumOfPlayers(); i++)
-    //            if (Objects.equals(players.get(i).getUsername(), this.player.getUsername())) {
-    //                players.get(i).setCodex(this.player.getCodex());
-    //                players.get(i).setHand(this.player.getHand());
-    //                players.get(i).setScore(this.player.getScore());
-    //                players.get(i).setTurnToken(this.player.getTurnToken());
-    //                players.get(i).setStartTurnToken(this.player.getTurnStartToken());
-    //            }
-    //    }
-
-    //    public void updatePlayerRequest(Board board, @NotNull GameController gameController) throws IOException {
-    //        gameController.giveCardsToPlayers(board);
-    //        gameController.giveTerrainToPlayers(board);
-    //        sendObjects(this.player);
-    //    }
 
     public void close(@NotNull Lobby lobby) throws IOException {
         ArrayList<User> players = lobby.getPlayers();

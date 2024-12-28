@@ -1,6 +1,7 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.objects.LapillusButton;
+import it.polimi.progettosoftware.server.model.Board;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -15,6 +16,8 @@ public class GameScreenController extends BaseScreenController {
     private static final double BASE_BUTTON_SIZE = 60;
     private static final double BASE_WINDOW_WIDTH = 1280.0;
     private final List<LapillusButton> lapilliButtons;
+    @FXML
+    private Button saveButton;
     @FXML
     private Button backButton;
     @FXML
@@ -38,6 +41,16 @@ public class GameScreenController extends BaseScreenController {
     protected void initializeScreen() {
         setupLapillusButtons();
         setupPlayerLabels();
+        if (client.getLobby().getMode().equals("load"))
+            loadGame();
+    }
+
+    private void loadGame() {
+        for (int i = 0; i < 9; i++) {
+            Board board = client.getBoard();
+            if (!board.getAvailablePositions()[i])
+                placeLapillus(i, "with-pebble-" + board.getLapilli().get(i).getColor());
+        }
     }
 
     public List<LapillusButton> getLapilliButtons() {
@@ -230,6 +243,10 @@ public class GameScreenController extends BaseScreenController {
 
     public Button getBackButton() {
         return backButton;
+    }
+
+    public void onSaveCLicked() {
+        client.sendMessages("SAVEGAME");
     }
 }
 
