@@ -1,13 +1,13 @@
 /* CommonStyles.css */
 .base-screen {
-    -fx-background-color: #1a1a1a; /* Sfondo più scuro */
+    -fx-background-color: #1a1a1a;
 }
 
 .base-overlay {
-    -fx-background-color: rgba(40, 44, 52, 0.95); /* Overlay più scuro e opaco */
+    -fx-background-color: rgba(40, 44, 52, 0.95);
     -fx-background-radius: 20px;
     -fx-padding: 40px;
-    -fx-max-width: 70%; /* Percentuale fissa per tutti i menu */
+    -fx-max-width: 70%;
     -fx-min-width: 40%;
     -fx-max-height: 80%;
 }
@@ -23,7 +23,7 @@
 }
 
 .base-button {
-    -fx-background-color: #2d5a88; /* Blu più scuro */
+    -fx-background-color: #2d5a88;
     -fx-text-fill: white;
     -fx-background-radius: 10px;
     -fx-min-width: 200px;
@@ -33,7 +33,7 @@
 }
 
 .base-button:hover {
-    -fx-background-color: #3771a6; /* Blu più chiaro per hover */
+    -fx-background-color: #3771a6;
 }
 
 .base-button:disabled {

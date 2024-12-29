@@ -36,6 +36,12 @@
         </TextField>
 
         <VBox spacing="15" alignment="CENTER">
+            <Button fx:id="joinRandomGameButton"
+                    text="Play"
+                    onAction="#onJoinRandomGameButton"
+                    styleClass="base-button"
+                    disable="true"/>
+
             <Button fx:id="newGameButton"
                     text="New Game"
                     onAction="#onNewGame"

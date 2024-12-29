@@ -17,14 +17,15 @@ import java.io.File;
 import java.util.Objects;
 
 public class StartScreenController extends BaseScreenController {
-    @FXML
-    private Button joinLoadGameButton;
+    public Button joinRandomGameButton;
     @FXML
     private Button newGameButton;
     @FXML
+    private Button joinGameButton;
+    @FXML
     private Button loadGameButton;
     @FXML
-    private Button joinGameButton;
+    private Button joinLoadGameButton;
     @FXML
     private Label usernameWarningLabel;
     @FXML
@@ -38,7 +39,6 @@ public class StartScreenController extends BaseScreenController {
     private void updateUIBasedOnValidation(UsernameValidator.@NotNull ValidationResult result) {
         boolean isValid = result.isValid();
         newGameButton.setDisable(!isValid);
-        loadGameButton.setDisable(!isValid);
         joinGameButton.setDisable(!isValid);
         usernameWarningLabel.setVisible(!isValid);
         if (!isValid) {
@@ -236,6 +236,10 @@ public class StartScreenController extends BaseScreenController {
         dialog.showAndWait().ifPresent(result -> {
             client.sendMessages("JOINLOADLOBBY", result);
         });
+    }
+
+    public void onJoinRandomGameButton(ActionEvent actionEvent) {
+        //todo
     }
 
     public static class UsernameValidator {
