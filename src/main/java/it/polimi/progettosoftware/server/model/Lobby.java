@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.stream.Collectors;
 
 public class Lobby implements Serializable {
 
@@ -16,6 +15,8 @@ public class Lobby implements Serializable {
     private boolean isInGame;
     private int rematch;
     private String mode;
+    private int playersWaiting;
+    private String screen;
 
     public Lobby() {
         this(new ArrayList<>(), "SERVER");
@@ -33,6 +34,8 @@ public class Lobby implements Serializable {
         this.isInGame = false;
         this.code = code;
         this.mode = "new";
+        this.screen = "start";
+        this.playersWaiting = 0;
     }
 
     /**
@@ -52,22 +55,17 @@ public class Lobby implements Serializable {
         }
     }
 
-    public void removePlayer(User player) {
-        if (player == null)
-            return;
-        if (!players.isEmpty())
-            players.remove(player);
-        else System.err.println("Invalid lobby size");
+    public void removePlayer(int id) {
+        if (!players.isEmpty()) {
+            for (int i = 0; i < players.size(); i++) {
+                if (players.get(i).getId() == id)
+                    players.remove(i);
+            }
+        } else System.err.println("Invalid lobby size");
     }
 
     public ArrayList<User> getPlayers() {
         return this.players;
-    }
-
-    public ArrayList<String> getPlayersUsernames() {
-        return players.stream()
-                .map(User::getUsername)
-                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public boolean isPreGameEnded() {
@@ -110,7 +108,7 @@ public class Lobby implements Serializable {
         this.ranking = ranking;
     }
 
-    public int getPLayersNumber() {
+    public int getPlayersNumber() {
         return players.size();
     }
 
@@ -144,5 +142,45 @@ public class Lobby implements Serializable {
 
     public void setMode(String mode) {
         this.mode = mode;
+    }
+
+    public void resetPlayersWaiting() {
+        this.playersWaiting = 0;
+    }
+
+    public void setPlayerWaiting(int playersWaiting) {
+        this.playersWaiting = playersWaiting;
+    }
+
+    public void playerJoinWaiting() {
+        this.playersWaiting++;
+    }
+
+    public void playerLeaveWaiting() {
+        this.playersWaiting--;
+    }
+
+    public boolean playersWaiting() {
+        return this.playersWaiting == 2;
+    }
+
+    public boolean playerWaiting() {
+        return this.playersWaiting == 1;
+    }
+
+    public String getScreen() {
+        return this.screen;
+    }
+
+    public void setScreen(String screen) {
+        this.screen = screen;
+    }
+
+    public int newId() {
+        return Math.max(this.players.get(0).getId(), (this.players.size() > 1 ? this.players.get(1).getId() : 0)) + 1;
+    }
+
+    public void resetCode() {
+        this.code = "";
     }
 }

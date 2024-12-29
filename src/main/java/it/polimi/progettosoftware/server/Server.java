@@ -11,14 +11,12 @@ import java.util.Objects;
 
 public class Server implements Runnable {
     private static ArrayList<ClientHandler> clientList;
-    private static ArrayList<String> loadUsernames;
     private final ArrayList<Lobby> lobbies;
     private final ArrayList<GameController> gameControllers;
 
     public Server() {
         super();
         clientList = new ArrayList<>();
-        loadUsernames = new ArrayList<>();
         this.lobbies = new ArrayList<>();
         gameControllers = new ArrayList<>();
     }
@@ -70,7 +68,6 @@ public class Server implements Runnable {
                 .forEach(client -> client.sendObjects(message, objects));
     }
 
-
     public ArrayList<ClientHandler> getClientList() {
         return clientList;
     }
@@ -91,14 +88,6 @@ public class Server implements Runnable {
     }
 
 
-    public ArrayList<String> getLoadUsernames() {
-        return loadUsernames;
-    }
-
-    public void addLoadUsernames(String loadUsernamesParam) {
-        Server.loadUsernames.add(loadUsernamesParam);
-    }
-
     public GameController getGameController(String code) {
         return gameControllers.stream()
                 .filter(gameController -> gameController.getCode().equals(code))
@@ -111,13 +100,6 @@ public class Server implements Runnable {
         gameControllers.add(gameControllerParam);
     }
 
-    public void removeLoadUsername(String username) {
-        Server.loadUsernames.remove(username);
-    }
-
-    public void removeAllUsernames() {
-        loadUsernames = new ArrayList<>();
-    }
 
     public void addController(Lobby lobbyParam) throws IOException {
         lobbies.add(lobbyParam);
@@ -142,4 +124,6 @@ public class Server implements Runnable {
     public void removeClient(ClientHandler clientHandler) {
         clientList.remove(clientHandler);
     }
+
+
 }

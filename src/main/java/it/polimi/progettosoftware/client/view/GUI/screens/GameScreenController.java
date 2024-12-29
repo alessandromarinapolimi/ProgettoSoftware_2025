@@ -64,8 +64,8 @@ public class GameScreenController extends BaseScreenController {
     private void setupPlayerLabels() {
         ArrayList<User> players = getLobby().getPlayers();
         if (player1Label == null || player2Label == null || players.size() < 2) return;
-        player1Label.setText(players.get(0).getUsername() + (players.get(0).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : ""));
-        player2Label.setText(players.get(1).getUsername() + (players.get(1).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : ""));
+        player1Label.setText(players.get(0).getUsername() + (players.get(0).getId() == client.getPlayer().getId() ? " (You)" : ""));
+        player2Label.setText(players.get(1).getUsername() + (players.get(1).getId() == client.getPlayer().getId() ? " (You)" : ""));
     }
 
     private @NotNull LapillusButton createButton(int index) {

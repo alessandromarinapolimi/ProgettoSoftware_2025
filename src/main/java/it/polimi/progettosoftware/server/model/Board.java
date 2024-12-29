@@ -59,24 +59,24 @@ public class Board implements Serializable {
     }
 
     public boolean hasPlayerWon(@NotNull User player) {
-        String username = player.getUsername();
+        int id = player.getId();
         int score = player.getScore();
 
         return score == 21 ||
-                (score == 12 && Objects.equals(this.lapilli.get(8).getName(), username)) ||
-                (this.isTrioAtIndex(username, 0, 6, 7)) ||
-                this.isTrio(username);
+                (score == 12 && this.lapilli.get(8).getId() == id) ||
+                (this.isTrioAtIndex(id, 0, 6, 7)) ||
+                this.isTrio(id);
     }
 
-    private boolean isTrioAtIndex(String username, int firstIndex, int secondIndex, int thirdIndex) {
-        return Objects.equals(this.lapilli.get(firstIndex).getName(), username) &&
-                Objects.equals(this.lapilli.get(secondIndex).getName(), username) &&
-                Objects.equals(this.lapilli.get(thirdIndex).getName(), username);
+    private boolean isTrioAtIndex(int id, int firstIndex, int secondIndex, int thirdIndex) {
+        return Objects.equals(this.lapilli.get(firstIndex).getId(), id) &&
+                Objects.equals(this.lapilli.get(secondIndex).getId(), id) &&
+                Objects.equals(this.lapilli.get(thirdIndex).getId(), id);
     }
 
-    private boolean isTrio(String username) {
+    private boolean isTrio(int id) {
         return IntStream.range(0, 6)
-                .anyMatch(i -> isTrioAtIndex(username, i, i + 1, i + 2));
+                .anyMatch(i -> isTrioAtIndex(id, i, i + 1, i + 2));
     }
 
     public ArrayList<Lapillus> getLapilli() {

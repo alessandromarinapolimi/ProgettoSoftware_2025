@@ -145,7 +145,7 @@ public class GameController {
             return true;
         Lobby lobby = this.game.getLobby();
         User player = lobby.getPlayers().get(this.currentPlayer);
-        Lapillus lapillus = new Lapillus(player.getUsername(), player.isMaster() ? "black" : "white");
+        Lapillus lapillus = new Lapillus(player.getId(), player.isMaster() ? "black" : "white");
 
         board.placeLapillus(lapillus, position);
         player.placeLapillus(position);

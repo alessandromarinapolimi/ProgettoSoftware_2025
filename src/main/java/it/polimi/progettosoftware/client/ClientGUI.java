@@ -78,24 +78,20 @@ public class ClientGUI extends Client implements Runnable {
 
     private static void changeScene(Lobby lobby) {
         Platform.runLater(() -> {
-            if (lobby == null) {
+            if (lobby == null || lobby.getScreen().equals("start")) {
                 GUIController.changeScene("/fxml/StartScreen.fxml");
                 return;
             }
 
-            if (lobby.isInGame()) return;
+            if (lobby.getScreen().equals("game") || lobby.getScreen().equals("result"))
+                return;
 
-            if (startScreenController != null && lobby.isWaiting())
+            if (lobby.getScreen().equals("waiting") && lobby.isWaiting()) {
                 GUIController.changeScene("/fxml/WaitingRoomScreen.fxml");
-
-            if (waitingRoomController == null) return;
-
-            if (!lobby.isWaiting()) {
-                GUIController.changeScene("/fxml/StartScreen.fxml");
+                waitingRoomController.updateLobbyView(lobby);
                 return;
             }
-
-            waitingRoomController.updateLobbyView(lobby);
+            GUIController.changeScene("/fxml/StartScreen.fxml");
         });
     }
 
@@ -110,7 +106,7 @@ public class ClientGUI extends Client implements Runnable {
         try {
             processServerConnection();
         } catch (EOFException e) {
-            System.out.println("Connection terminated unexpectedly");
+            System.out.println("Connection terminated");
             disconnection = true;
         } catch (Exception e) {
             System.out.println("Server closed");
@@ -161,6 +157,11 @@ public class ClientGUI extends Client implements Runnable {
             case "UPDATELOBBYCHANGESCENE":
                 updateLobbyChangeScene((Lobby) streamObjects.get(1));
                 break;
+            case "STARTLOADACTIVE":
+                Platform.runLater(() -> {
+                    // todo
+                });
+                break;
             case "UPDATELOBBY":
                 Lobby lobby = (Lobby) streamObjects.get(1);
                 if (lobby == null) return;
@@ -183,7 +184,7 @@ public class ClientGUI extends Client implements Runnable {
                 break;
             case "DISABLEALL": // todo da rifare
                 if (mainGameController != null)
-                    disableAll((String) streamObjects.get(1));
+                    disableAll();
                 break;
             case "STARTPINGING":
                 //  new Thread(this::pong).start();
@@ -191,8 +192,8 @@ public class ClientGUI extends Client implements Runnable {
             case "STOPPINGING":
                 quit();
                 break;
-            case "CHANGESCENE":
-                changeScene((Lobby) streamObjects.get(1));
+            case "LOADSWAPMASTER":
+                player = this.getLobby().getPlayers().get(0);
                 break;
 
 //            case "SHOWALERT":
@@ -224,7 +225,7 @@ public class ClientGUI extends Client implements Runnable {
                     sendMessages("PONG");
                 } else {
                     GUIApplication.showAlert("DISCONNECTED FROM THE SERVER");
-                    disableAll(player.getUsername());
+                    disableAll();
                     disconnection = true;
                     quit();
                 }
@@ -235,10 +236,8 @@ public class ClientGUI extends Client implements Runnable {
 
     /**
      * Disables all GUI elements when a player is disconnected.
-     *
-     * @param username the username of the disconnected player
      */
-    public void disableAll(String username) {
+    public void disableAll() {
         Platform.runLater(() -> {
             if (lobby.isInGame()) {
                 mainGameController.getCircularButtonContainer().setDisable(true);
@@ -330,14 +329,19 @@ public class ClientGUI extends Client implements Runnable {
 
     @Override
     public void updateLobby(Lobby lobbyParam) {
-        lobby = lobbyParam;
+        this.lobby = lobbyParam;
+        if (lobby.getPlayers().isEmpty()) {
+            this.lobby.setScreen("start");
+            player = new User();
+            return;
+        }
         ArrayList<User> players = lobby.getPlayers();
         player = players.stream()
-                .filter(p -> p.getUsername().equals(player.getUsername()))
+                .filter(p -> p.getId() == player.getId())
                 .findFirst()
                 .orElseGet(() -> {
                     User user = players.get(0);
-                    if (user.isMaster()) {
+                    if (this.lobby.playersWaiting()) {
                         if (players.size() > 1)
                             return players.get(1);
                         else return player;

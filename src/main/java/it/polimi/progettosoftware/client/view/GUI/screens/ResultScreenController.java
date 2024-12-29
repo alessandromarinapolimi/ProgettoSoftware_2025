@@ -35,11 +35,11 @@ public class ResultScreenController extends BaseScreenController {
             resultListView.getItems().clear();
 
             // Add winner with trophy emoji
-            String winnerText = "🏆 Winner: " + players.get(0).getUsername() + (players.get(0).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : "");
+            String winnerText = "🏆 Winner: " + players.get(0).getUsername() + (players.get(0).getId() == client.getPlayer().getId() ? " (You)" : "");
             resultListView.getItems().add(winnerText);
 
             // Add loser
-            String loserText = "Runner-up: " + players.get(1).getUsername() + (players.get(1).getUsername().equals(client.getPlayer().getUsername()) ? " (You)" : "");
+            String loserText = "Runner-up: " + players.get(1).getUsername() + (players.get(1).getId() == client.getPlayer().getId() ? " (You)" : "");
             resultListView.getItems().add(loserText);
         });
     }

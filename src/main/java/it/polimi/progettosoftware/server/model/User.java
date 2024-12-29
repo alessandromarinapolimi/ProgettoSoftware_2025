@@ -10,18 +10,25 @@ public class User implements Serializable {
     private boolean turnToken;
     private boolean isMaster;
     private int score;
+    private int id;
 
-    // TODO aggiungere id
     public User() {
         score = 0;
         lapilli = 0;
         isMaster = false;
+        id = -1;
     }
 
-    public User(String username) {
+    public User(int id) {
         this();
+        this.id = id;
+    }
+
+    public User(String username, int id) {
+        this(id);
         this.username = username;
     }
+
 
     /**
      * Converts a JSON string to an object.
@@ -103,4 +110,11 @@ public class User implements Serializable {
     }
 
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 }

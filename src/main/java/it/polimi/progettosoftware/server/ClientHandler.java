@@ -145,9 +145,6 @@ public class ClientHandler implements Runnable {
             case "STARTNEWGAME":
                 startNewGame(gameController, lobby);
                 break;
-            case "DELETELOBBY":
-                this.server.deleteController(this.code);
-                break;
             case "CLOSE":
                 close(lobby);
                 break;
@@ -155,20 +152,47 @@ public class ClientHandler implements Runnable {
                 startGame(gameController, lobby);
                 break;
             case "LOADQUIT":
-                quitLoad();
+                loadQuit(this.server.getLobby(this.code), (boolean) streamObjects.get(1));
                 break;
             default:
                 break;
         }
     }
 
-    private void quitLoad() {
-        Lobby lobby = this.server.getLobby(this.code);
-        if (lobby == null) return;
-        lobby.isWaiting(false);
-        sendObjects("CHANGESCENE", lobby);
-        if (lobby.getPlayers().size() == 1)
-            this.server.deleteController(this.code);
+    private void loadQuit(@NotNull Lobby lobby, boolean deleteLobby) {
+        String code = this.code;
+        this.code = "";
+
+        if (deleteLobby) {
+            this.server.deleteController(code);
+            lobby.setScreen("start");
+        } else
+            lobby.playerLeaveWaiting();
+
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", code, lobby);
+    }
+
+    /**
+     * remove player from lobby
+     * send player updated to the client
+     * send lobby updated to all clients
+     */
+    public void removePlayerFromLobby(@NotNull Lobby lobby) {
+        User player = this.player;
+        String code = this.code;
+
+        lobby.removePlayer(player.getId());
+
+        this.player = new User();
+        this.code = "";
+
+        lobby.playerLeaveWaiting();
+        
+        if (!lobby.getPlayers().isEmpty()) lobby.getPlayers().get(0).setMaster(true);
+        else this.server.deleteController(code);
+
+        if (lobby.getScreen().equals("game")) this.server.broadcastLobby("DISABLEALL", code);
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", code, lobby);
     }
 
     private void joinLoadLobby(String code) {
@@ -177,7 +201,7 @@ public class ClientHandler implements Runnable {
 
         this.code = code;
         this.player = lobby.getPlayers().get(1);
-
+        lobby.playerJoinWaiting();
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
     }
 
@@ -187,7 +211,9 @@ public class ClientHandler implements Runnable {
 
         Lobby lobby = new Lobby(this.code);
         lobby.isWaiting(true);
+        lobby.setPlayerWaiting(1);
         lobby.addPlayer(this.player);
+        lobby.setScreen("waiting");
 
         this.server.addController(lobby);
 
@@ -203,17 +229,18 @@ public class ClientHandler implements Runnable {
         this.server.addController(gameController);
 
         Lobby lobby = gameController.getGame().getLobby();
+        lobby.setCode(this.code);
+        lobby.setPlayerWaiting(1);
         lobby.setMode("load");
         lobby.isWaiting(true);
         lobby.isInGame(false);
+        lobby.setScreen("waiting");
 
         this.player = lobby.getPlayers().get(0);
-        this.player.setMaster(false);
 
         System.out.println(this.code);// todo da togliere
 
         sendObjects("UPDATELOBBYCHANGESCENE", lobby);
-        this.player.setMaster(true);
     }
 
     private void quit() {
@@ -261,9 +288,11 @@ public class ClientHandler implements Runnable {
         lobby.isInGame(true);
         lobby.isWaiting(false);
 
+        lobby.resetPlayersWaiting();
 
         Game game = gameController.getGame();
         lobby = game.getLobby();
+        lobby.setScreen("game");
 
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
         this.server.broadcastLobby("UPDATEBOARD", this.code, game.getBoard());
@@ -304,8 +333,9 @@ public class ClientHandler implements Runnable {
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
     }
 
-    private void endGame(Lobby lobby, @NotNull GameController gameController) {
+    private void endGame(@NotNull Lobby lobby, @NotNull GameController gameController) {
         gameController.endGame();
+        lobby.setScreen("result");
         this.server.broadcastLobby("ENDGAME", this.code, lobby, gameController.getGame().getBoard());
     }
 
@@ -325,27 +355,12 @@ public class ClientHandler implements Runnable {
         passTurn(lobby, gameController);
     }
 
-    /**
-     * remove player from lobby
-     * send player updated to the client
-     * send lobby updated to all clients
-     */
-    public void removePlayerFromLobby(@NotNull Lobby lobby) {
-        if (this.player.isMaster())
-            this.player.setMaster(false);
-        lobby.removePlayer(this.player);
-        if (!lobby.getPlayers().isEmpty())
-            lobby.getPlayers().get(0).setMaster(true);
-        this.server.removeLoadUsername(this.player.getUsername());
-        this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
-    }
-
-
     public void joinLobby(String username, String code) {
         Lobby lobby = this.server.getLobby(code);
         if (lobby == null || lobby.getMode().equals("load")) return;
         this.code = code;
-        this.player = new User(username);
+        this.player = new User(username, lobby.newId());
+        lobby.playerJoinWaiting();
         lobby.addPlayer(this.player);
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
     }
@@ -357,27 +372,19 @@ public class ClientHandler implements Runnable {
             startNewGame(this.server.getGameController(this.code), lobby);
     }
 
-    /**
-     * check if client's username is valid
-     */
-    private boolean usernameTaken(String username, @NotNull ArrayList<User> players) {
-        for (User player : players)
-            if (username.equalsIgnoreCase(player.getUsername()))
-                return true;
-        return false;
-    }
-
 
     public void close(@NotNull Lobby lobby) throws IOException {
         ArrayList<User> players = lobby.getPlayers();
         this.disconnection = true;
         this.server.getClientList().remove(this);
-        this.server.broadcastLobby("DISABLEALL", this.code, this.player.getUsername());
+        this.server.broadcastLobby("DISABLEALL", this.code);
         if (!players.isEmpty() && players.contains(this.player)) {
             removePlayerFromLobby(lobby);
-            if (lobby.getPLayersNumber() == 0) {
+            if (lobby.getPlayersNumber() == 0) {
                 lobby.isInGame(false);
                 lobby.isWaiting(false);
+
+                this.server.deleteController(this.code);
             }
         }
     }

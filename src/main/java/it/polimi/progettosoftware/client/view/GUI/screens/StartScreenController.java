@@ -2,7 +2,6 @@ package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.User;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -18,15 +17,14 @@ import java.io.File;
 import java.util.Objects;
 
 public class StartScreenController extends BaseScreenController {
-    public Button joinLoadGameButton;
+    @FXML
+    private Button joinLoadGameButton;
     @FXML
     private Button newGameButton;
     @FXML
     private Button loadGameButton;
     @FXML
     private Button joinGameButton;
-    @FXML
-    private Button exitGameButton;
     @FXML
     private Label usernameWarningLabel;
     @FXML
@@ -35,19 +33,6 @@ public class StartScreenController extends BaseScreenController {
     @Override
     protected void initializeScreen() {
         setupUsernameValidation();
-        setupExitHandler();
-    }
-
-    private void setupExitHandler() {
-        if (exitGameButton != null) {
-            Platform.runLater(() -> {
-                exitGameButton.setOnAction(this::exitGame);
-                Stage primaryStage = (Stage) exitGameButton.getScene().getWindow();
-                if (primaryStage != null) {
-                    primaryStage.setOnCloseRequest(this::exitGame);
-                }
-            });
-        }
     }
 
     private void updateUIBasedOnValidation(UsernameValidator.@NotNull ValidationResult result) {
@@ -80,7 +65,7 @@ public class StartScreenController extends BaseScreenController {
 
     @FXML
     public void onNewGame() {
-        client.setPlayer(new User(usernameField.getText()));
+        client.setPlayer(new User(usernameField.getText(), 0));
         client.getPlayer().setMaster(true);
         client.sendMessages("CREATELOBBY", client.getPlayer());
     }
@@ -179,7 +164,7 @@ public class StartScreenController extends BaseScreenController {
         client.sendMessages("LOADLOBBY", selectedFile.getName());
     }
 
-    public void onJoinLoadGame(ActionEvent actionEvent) {
+    public void onJoinLoadGame() {
         Dialog<String> dialog = new Dialog<>();
         dialog.setTitle("Join Game");
         dialog.setHeaderText("Join an existing game lobby");
@@ -252,7 +237,6 @@ public class StartScreenController extends BaseScreenController {
             client.sendMessages("JOINLOADLOBBY", result);
         });
     }
-
 
     public static class UsernameValidator {
         private static final int MAX_LENGTH = 12;

@@ -22,7 +22,7 @@ public abstract class BaseScreenController extends GUIController {
     @FXML
     protected ImageView backgroundImage;
     @FXML
-    private Button quitButton;
+    protected Button quitButton;
 
     @FXML
     public void initialize() {
@@ -100,13 +100,10 @@ public abstract class BaseScreenController extends GUIController {
 
 
     @FXML
-    private void onQuitClicked() {
+    void onQuitClicked() {
         Platform.exit();
         if (client.getLobby() != null) {
-            if (client.getLobby().getPLayersNumber() > 1)
-                client.sendMessages("REMOVEPLAYERFROMLOBBY");
-            else if (client.getLobby().getPLayersNumber() == 1)
-                client.sendMessages("DELETELOBBY");
+            client.sendMessages("REMOVEPLAYERFROMLOBBY");
         }
         client.sendMessages("QUIT");
     }
@@ -114,11 +111,7 @@ public abstract class BaseScreenController extends GUIController {
     @FXML
     void switchToMainMenu() {
         GUIController.changeScene("/fxml/StartScreen.fxml");
-
-        if (client.getLobby().getPLayersNumber() > 1)
-            client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        else if (client.getLobby().getPLayersNumber() == 1)
-            client.sendMessages("DELETELOBBY");
+        client.sendMessages("REMOVEPLAYERFROMLOBBY");
     }
 
     // Template method to be implemented by concrete controllers

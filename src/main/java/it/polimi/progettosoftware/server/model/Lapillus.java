@@ -6,14 +6,14 @@ import java.io.Serializable;
 
 public class Lapillus implements Serializable {
     private String color;
-    private String name;
+    private int id;
 
     public Lapillus() {
     }
 
-    public Lapillus(String name, String color) {
+    public Lapillus(int id, String color) {
         this();
-        this.name = name;
+        this.id = id;
         this.color = color;
     }
 
@@ -32,8 +32,8 @@ public class Lapillus implements Serializable {
         return color;
     }
 
-    public String getName() {
-        return name;
-    }
 
+    public int getId() {
+        return this.id;
+    }
 }
