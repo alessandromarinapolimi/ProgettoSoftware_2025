@@ -24,12 +24,9 @@
 
     <VBox alignment="CENTER"
           spacing="25"
-          styleClass="waiting-room-overlay"
-          maxWidth="500"
+          styleClass="menu"
+          maxWidth="600"
           minWidth="400">
-
-        <Label text="Waiting Room"
-               styleClass="title-label"/>
 
         <ListView fx:id="playerListView"
                   styleClass="player-list"
@@ -43,9 +40,9 @@
         <HBox spacing="15" alignment="CENTER">
 
             <Button fx:id="backButton"
-                    text="Back"
+                    text="BACK"
                     onAction="#switchToMainMenu"
-                    styleClass="base-button"/>
+                    styleClass="base-button, secondary-button"/>
 
             <Button fx:id="startNewGameButton"
                     text="Start Game"
@@ -62,13 +59,19 @@
                     managed="false"/>
 
             <Button fx:id="quitButton"
-                    text="Quit"
+                    text="QUIT"
                     onAction="#onQuitClicked"
-                    styleClass="base-button"/>
+                    styleClass="quit-button, secondary-button"/>
         </HBox>
 
-        <Label fx:id="lobbyCodeLabel"
-               text="Lobby: "
-               styleClass="title-label"/>
+        <HBox alignment="CENTER" spacing="10">
+            <Label fx:id="lobbyCodeLabel"
+                   text="Lobby: "
+                   styleClass="title-label"/>
+            <Button fx:id="copyButton"
+                    text="COPY"
+                    onAction="#onCopyCode"
+                    styleClass="base-button, tertiary-button"/>
+        </HBox>
     </VBox>
 </StackPane>

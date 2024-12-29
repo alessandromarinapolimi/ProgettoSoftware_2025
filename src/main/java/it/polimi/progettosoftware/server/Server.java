@@ -38,11 +38,9 @@ public class Server implements Runnable {
     @Override
     public void run() {
         System.out.println("Server started");
-        this.lobbies.add(new Lobby());
         ConnectionUtil conn = new ConnectionUtil();
         try {
             ServerSocket serverSocket = new ServerSocket(conn.port);
-            gameControllers.add(new GameController(lobbies.get(0)));
             System.out.println("Listening on port " + conn.port + "...");
             while (true) {
                 Socket clientSocket = serverSocket.accept();

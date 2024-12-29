@@ -3,8 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.effect.GaussianBlur?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="it.polimi.progettosoftware.client.view.GUI.screens.StartScreenController"
@@ -22,9 +21,11 @@
     </ImageView>
 
     <VBox alignment="CENTER"
-          spacing="20"
-          styleClass="main-menu-overlay"
+          spacing="30"
+          styleClass="menu"
           maxWidth="600">
+
+        <Region VBox.vgrow="ALWAYS" minHeight="40"/>
 
         <TextField fx:id="usernameField"
                    alignment="CENTER"
@@ -37,37 +38,38 @@
 
         <VBox spacing="15" alignment="CENTER">
             <Button fx:id="joinRandomGameButton"
-                    text="Play"
-                    onAction="#onJoinRandomGameButton"
-                    styleClass="base-button"
+                    text="PLAY"
+                    onAction="#onQuickPlay"
+                    styleClass="play-button"
                     disable="true"/>
+            <HBox spacing="15" alignment="CENTER">
+                <Button fx:id="newGameButton"
+                        text="Host Game"
+                        onAction="#onNewGame"
+                        styleClass="base-button"
+                        disable="true"/>
 
-            <Button fx:id="newGameButton"
-                    text="New Game"
-                    onAction="#onNewGame"
-                    styleClass="base-button"
-                    disable="true"/>
+                <Button fx:id="joinGameButton"
+                        text="Join Game"
+                        onAction="#onJoinNewGame"
+                        styleClass="base-button"
+                        disable="true"/>
+            </HBox>
+            <HBox spacing="15" alignment="CENTER">
+                <Button fx:id="loadGameButton"
+                        text="Host loaded Game"
+                        onAction="#onLoadGame"
+                        styleClass="base-button"/>
 
-            <Button fx:id="joinGameButton"
-                    text="Join Game"
-                    onAction="#onJoinNewGame"
-                    styleClass="base-button"
-                    disable="true"/>
-
-            <Button fx:id="loadGameButton"
-                    text="Load Game"
-                    onAction="#onLoadGame"
-                    styleClass="base-button"/>
-
-            <Button fx:id="joinLoadGameButton"
-                    text="Join loaded Game"
-                    onAction="#onJoinLoadGame"
-                    styleClass="base-button"/>
-
+                <Button fx:id="joinLoadGameButton"
+                        text="Join loaded Game"
+                        onAction="#onJoinLoadGame"
+                        styleClass="base-button"/>
+            </HBox>
             <Button fx:id="quitButton"
-                    text="Quit"
+                    text="QUIT"
                     onAction="#onQuitClicked"
-                    styleClass="base-button"/>
+                    styleClass="quit-button"/>
 
         </VBox>
 

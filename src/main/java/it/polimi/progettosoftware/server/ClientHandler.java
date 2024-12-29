@@ -99,6 +99,9 @@ public class ClientHandler implements Runnable {
             case "PINGRESPONSE":
                 this.pong = true;
                 return;
+            case "QUICKPLAY":
+                quickPlay((User) streamObjects.get(1)); // todo
+                return;
             case "CREATELOBBY":
                 createLobby((User) streamObjects.get(1));
                 return;
@@ -157,6 +160,10 @@ public class ClientHandler implements Runnable {
             default:
                 break;
         }
+    }
+
+    private void quickPlay(User user) {
+
     }
 
     private void loadQuit(@NotNull Lobby lobby, boolean deleteLobby) {

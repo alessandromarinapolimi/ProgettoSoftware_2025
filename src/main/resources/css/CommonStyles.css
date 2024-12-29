@@ -28,7 +28,7 @@
     -fx-background-radius: 10px;
     -fx-min-width: 200px;
     -fx-min-height: 45px;
-    -fx-font-size: 16px;
+    -fx-font-size: 20px;
     -fx-cursor: hand;
 }
 
@@ -93,4 +93,30 @@
 
 .game-menu-button:hover {
     -fx-background-color: #3771a6;
+}
+
+.quit-button {
+    -fx-background-color: #a50d0d;
+    -fx-text-fill: white;
+    -fx-background-radius: 10px;
+    -fx-min-width: 200px;
+    -fx-min-height: 45px;
+    -fx-font-size: 20px;
+    -fx-cursor: hand;
+}
+
+.secondary-button {
+    -fx-min-width: 100px;
+}
+
+.tertiary-button {
+    -fx-min-width: 50px;
+    -fx-min-height: 30px;
+}
+
+.menu {
+    -fx-background-color: rgba(85, 81, 81, 0.5);
+    -fx-background-radius: 15px;
+    -fx-padding: 40px;
+    -fx-max-height: 500px;
 }

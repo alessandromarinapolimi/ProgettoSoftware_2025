@@ -3,12 +3,6 @@
     -fx-background-color: rgba(0, 0, 0, 0.7);
 }
 
-.waiting-room-overlay {
-    -fx-background-color: rgba(255, 255, 255, 0.1);
-    -fx-background-radius: 15px;
-    -fx-padding: 40px;
-    -fx-max-height: 500px;
-}
 
 .player-list {
     -fx-background-color: rgba(255, 255, 255, 0.1);

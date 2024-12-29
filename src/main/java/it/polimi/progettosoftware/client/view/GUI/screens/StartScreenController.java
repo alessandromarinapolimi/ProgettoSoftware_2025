@@ -31,6 +31,77 @@ public class StartScreenController extends BaseScreenController {
     @FXML
     private TextField usernameField;
 
+    public static @NotNull Dialog<String> createLobbyCodeDialog(String title, String headerText) {
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle(title);
+        dialog.setHeaderText(headerText);
+
+        // Create the custom dialog pane
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.getStyleClass().add("dialog-overlay");
+        dialogPane.getStylesheets().add(Objects.requireNonNull(StartScreenController.class.getResource("/css/StartScreen.css")).toExternalForm());
+
+        // Add OK and Cancel buttons
+        ButtonType joinButtonType = new ButtonType("Join", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelButtonType = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialogPane.getButtonTypes().addAll(joinButtonType, cancelButtonType);
+
+        // Create and configure the input field
+        TextField codeField = new TextField();
+        codeField.setPromptText("Enter 5-letter lobby code");
+        codeField.getStyleClass().add("username-field");
+
+        // Create an error label (initially hidden)
+        Label errorLabel = new Label();
+        errorLabel.getStyleClass().add("warning-label");
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
+
+        // Create a VBox to hold the input field and error label
+        VBox content = new VBox(10);
+        content.getChildren().addAll(codeField, errorLabel);
+        dialogPane.setContent(content);
+
+        // Style the dialog buttons
+        Node joinButton = dialogPane.lookupButton(joinButtonType);
+        joinButton.getStyleClass().add("menu-button");
+        Node cancelButton = dialogPane.lookupButton(cancelButtonType);
+        cancelButton.getStyleClass().add("menu-button");
+
+        // Add validation listener to the input field
+        codeField.textProperty().addListener((observable, oldValue, newValue) -> {
+            // Only allow letters and limit to 5 characters
+            if (!newValue.matches("[a-zA-Z]*")) {
+                codeField.setText(newValue.replaceAll("[^a-zA-Z]", ""));
+            }
+            if (newValue.length() > 5) {
+                codeField.setText(oldValue);
+            }
+
+            // Enable/disable join button based on input validity
+            boolean isValid = newValue.length() == 5;
+            joinButton.setDisable(!isValid);
+
+            // Show/hide error message
+            errorLabel.setVisible(!isValid && !newValue.isEmpty());
+            errorLabel.setManaged(!isValid && !newValue.isEmpty());
+            errorLabel.setText("Please enter exactly 5 letters");
+        });
+
+        // Initially disable the join button
+        joinButton.setDisable(true);
+
+        // Convert the result to uppercase when dialog is closed
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == joinButtonType) {
+                return codeField.getText().toUpperCase();
+            }
+            return null;
+        });
+
+        return dialog;
+    }
+
     @Override
     protected void initializeScreen() {
         setupUsernameValidation();
@@ -72,72 +143,7 @@ public class StartScreenController extends BaseScreenController {
 
     @FXML
     public void onJoinNewGame() {
-        Dialog<String> dialog = new Dialog<>();
-        dialog.setTitle("Join Game");
-        dialog.setHeaderText("Join an existing game lobby");
-
-        // Create the custom dialog pane
-        DialogPane dialogPane = dialog.getDialogPane();
-        dialogPane.getStyleClass().add("dialog-overlay");
-        dialogPane.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/css/StartScreen.css")).toExternalForm());
-
-        // Add OK and Cancel buttons
-        ButtonType joinButtonType = new ButtonType("Join", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancelButtonType = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
-        dialogPane.getButtonTypes().addAll(joinButtonType, cancelButtonType);
-
-        // Create and configure the input field
-        TextField codeField = new TextField();
-        codeField.setPromptText("Enter 5-letter lobby code");
-        codeField.getStyleClass().add("username-field");
-
-        // Create an error label (initially hidden)
-        Label errorLabel = new Label();
-        errorLabel.getStyleClass().add("warning-label");
-        errorLabel.setVisible(false);
-        errorLabel.setManaged(false);
-
-        // Create a VBox to hold the input field and error label
-        VBox content = new VBox(10);
-        content.getChildren().addAll(codeField, errorLabel);
-        dialogPane.setContent(content);
-
-        // Style the dialog buttons
-        Node joinButton = dialogPane.lookupButton(joinButtonType);
-        joinButton.getStyleClass().add("menu-button");
-        Node cancelButton = dialogPane.lookupButton(cancelButtonType);
-        cancelButton.getStyleClass().add("menu-button");
-
-        // Add validation listener to the input field
-        codeField.textProperty().addListener((observable, oldValue, newValue) -> {
-            // Only allow letters and limit to 5 characters
-            if (!newValue.matches("[a-zA-Z]*")) {
-                codeField.setText(newValue.replaceAll("[^a-zA-Z]", ""));
-            }
-            if (newValue.length() > 5) {
-                codeField.setText(oldValue);
-            }
-
-            // Enable/disable join button based on input validity
-            boolean isValid = newValue.length() == 5;
-            joinButton.setDisable(!isValid);
-
-            // Show/hide error message
-            errorLabel.setVisible(!isValid && !newValue.isEmpty());
-            errorLabel.setManaged(!isValid && !newValue.isEmpty());
-            errorLabel.setText("Please enter exactly 5 letters");
-        });
-
-        // Initially disable the join button
-        joinButton.setDisable(true);
-
-        // Convert the result to uppercase when dialog is closed
-        dialog.setResultConverter(dialogButton -> {
-            if (dialogButton == joinButtonType) {
-                return codeField.getText().toUpperCase();
-            }
-            return null;
-        });
+        Dialog<String> dialog = createLobbyCodeDialog("Join Game", "Join an existing game lobby");
 
         // Show dialog and handle result
         dialog.showAndWait().ifPresent(result -> {
@@ -165,72 +171,7 @@ public class StartScreenController extends BaseScreenController {
     }
 
     public void onJoinLoadGame() {
-        Dialog<String> dialog = new Dialog<>();
-        dialog.setTitle("Join Game");
-        dialog.setHeaderText("Join an existing game lobby");
-
-        // Create the custom dialog pane
-        DialogPane dialogPane = dialog.getDialogPane();
-        dialogPane.getStyleClass().add("dialog-overlay");
-        dialogPane.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/css/StartScreen.css")).toExternalForm());
-
-        // Add OK and Cancel buttons
-        ButtonType joinButtonType = new ButtonType("Join", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancelButtonType = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
-        dialogPane.getButtonTypes().addAll(joinButtonType, cancelButtonType);
-
-        // Create and configure the input field
-        TextField codeField = new TextField();
-        codeField.setPromptText("Enter 5-letter lobby code");
-        codeField.getStyleClass().add("username-field");
-
-        // Create an error label (initially hidden)
-        Label errorLabel = new Label();
-        errorLabel.getStyleClass().add("warning-label");
-        errorLabel.setVisible(false);
-        errorLabel.setManaged(false);
-
-        // Create a VBox to hold the input field and error label
-        VBox content = new VBox(10);
-        content.getChildren().addAll(codeField, errorLabel);
-        dialogPane.setContent(content);
-
-        // Style the dialog buttons
-        Node joinButton = dialogPane.lookupButton(joinButtonType);
-        joinButton.getStyleClass().add("menu-button");
-        Node cancelButton = dialogPane.lookupButton(cancelButtonType);
-        cancelButton.getStyleClass().add("menu-button");
-
-        // Add validation listener to the input field
-        codeField.textProperty().addListener((observable, oldValue, newValue) -> {
-            // Only allow letters and limit to 5 characters
-            if (!newValue.matches("[a-zA-Z]*")) {
-                codeField.setText(newValue.replaceAll("[^a-zA-Z]", ""));
-            }
-            if (newValue.length() > 5) {
-                codeField.setText(oldValue);
-            }
-
-            // Enable/disable join button based on input validity
-            boolean isValid = newValue.length() == 5;
-            joinButton.setDisable(!isValid);
-
-            // Show/hide error message
-            errorLabel.setVisible(!isValid && !newValue.isEmpty());
-            errorLabel.setManaged(!isValid && !newValue.isEmpty());
-            errorLabel.setText("Please enter exactly 5 letters");
-        });
-
-        // Initially disable the join button
-        joinButton.setDisable(true);
-
-        // Convert the result to uppercase when dialog is closed
-        dialog.setResultConverter(dialogButton -> {
-            if (dialogButton == joinButtonType) {
-                return codeField.getText().toUpperCase();
-            }
-            return null;
-        });
+        Dialog<String> dialog = createLobbyCodeDialog("Join Game", "Join an existing game lobby");
 
         // Show dialog and handle result
         dialog.showAndWait().ifPresent(result -> {
@@ -238,8 +179,9 @@ public class StartScreenController extends BaseScreenController {
         });
     }
 
-    public void onJoinRandomGameButton(ActionEvent actionEvent) {
-        //todo
+    public void onQuickPlay() {
+        client.setPlayer(new User(usernameField.getText(), -1));
+        client.sendMessages("QUICKPLAY", client.getPlayer());
     }
 
     public static class UsernameValidator {

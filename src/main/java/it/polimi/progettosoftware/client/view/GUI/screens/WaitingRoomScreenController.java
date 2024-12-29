@@ -8,11 +8,14 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class WaitingRoomScreenController extends BaseScreenController {
+    public Button copyButton;
     @FXML
     private Label lobbyCodeLabel;
     @FXML
@@ -125,4 +128,25 @@ public class WaitingRoomScreenController extends BaseScreenController {
         event.consume();
     }
 
+    @FXML
+    private void onCopyCode() {
+        String code = client.getLobby().getCode();
+
+        final ClipboardContent content = new ClipboardContent();
+        content.putString(code);
+        Clipboard.getSystemClipboard().setContent(content);
+
+        // Provide visual feedback
+        copyButton.setText("Copied!");
+
+        // Reset button text after a short delay
+        new Thread(() -> {
+            try {
+                Thread.sleep(1000);
+                Platform.runLater(() -> copyButton.setText("Copy"));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
 }
