@@ -157,11 +157,6 @@ public class ClientGUI extends Client implements Runnable {
             case "UPDATELOBBYCHANGESCENE":
                 updateLobbyChangeScene((Lobby) streamObjects.get(1));
                 break;
-            case "STARTLOADACTIVE":
-                Platform.runLater(() -> {
-                    // todo
-                });
-                break;
             case "UPDATELOBBY":
                 Lobby lobby = (Lobby) streamObjects.get(1);
                 if (lobby == null) return;
@@ -187,7 +182,7 @@ public class ClientGUI extends Client implements Runnable {
                     disableAll();
                 break;
             case "STARTPINGING":
-                //  new Thread(this::pong).start();
+                new Thread(this::pong).start();
                 break;
             case "STOPPINGING":
                 quit();
@@ -239,7 +234,7 @@ public class ClientGUI extends Client implements Runnable {
      */
     public void disableAll() {
         Platform.runLater(() -> {
-            if (lobby.isInGame()) {
+            if (lobby != null && lobby.isInGame()) {
                 mainGameController.getCircularButtonContainer().setDisable(true);
                 mainGameController.getCircularButtonContainer().setDisable(true);
                 mainGameController.getBackButton().setDisable(false);

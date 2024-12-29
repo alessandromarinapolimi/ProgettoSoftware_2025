@@ -109,7 +109,7 @@ public class ClientHandler implements Runnable {
                 rematchLobby();
                 return;
             case "CONNECTION":
-                //   new Thread(this::ping).start();
+                new Thread(this::ping).start();
                 sendObjects("STARTPINGING");
                 return;
             case "QUIT":
@@ -187,7 +187,7 @@ public class ClientHandler implements Runnable {
         this.code = "";
 
         lobby.playerLeaveWaiting();
-        
+
         if (!lobby.getPlayers().isEmpty()) lobby.getPlayers().get(0).setMaster(true);
         else this.server.deleteController(code);
 
