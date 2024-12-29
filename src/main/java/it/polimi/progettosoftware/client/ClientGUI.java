@@ -169,7 +169,6 @@ public class ClientGUI extends Client implements Runnable {
                 updateBoard((Board) streamObjects.get(1));
                 break;
             case "LAPILLUSPLACED":
-                System.out.println((int) streamObjects.get(2));
                 updateBoardPlaceLapillus((Board) streamObjects.get(1), (int) streamObjects.get(2));
                 break;
             case "LAPILLUSMOVED":
