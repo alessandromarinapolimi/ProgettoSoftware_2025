@@ -9,6 +9,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
@@ -30,6 +31,11 @@ public abstract class BaseScreenController extends GUIController {
         Platform.runLater(() -> {
             resizeManager(root, backgroundImage);
             root.getScene().getWindow().addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, this::handleWindowCloseRequest);
+            root.getScene().setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ESCAPE) {
+                    handleEscapeKey();
+                }
+            });
         });
         initializeScreen();
     }
@@ -105,6 +111,9 @@ public abstract class BaseScreenController extends GUIController {
             client.sendMessages("REMOVEPLAYERFROMLOBBY");
         }
         client.sendMessages("QUIT");
+    }
+
+    protected void handleEscapeKey() {
     }
 
     @FXML

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.image.ImageView?>
@@ -44,6 +45,14 @@
             </effect>
         </Label>
 
+        <Label fx:id="escapeLabel"
+               text="Press ESC to open menu"
+               styleClass="escape-notice"
+               AnchorPane.topAnchor="25.0"
+               AnchorPane.leftAnchor="0.0"
+               AnchorPane.rightAnchor="0.0"
+               visible="false"/>
+
         <Label fx:id="centerTitleLabel"
                styleClass="center-title"
                AnchorPane.topAnchor="50.0"
@@ -59,23 +68,98 @@
               AnchorPane.rightAnchor="0.0">
         </Pane>
 
-        <HBox spacing="15" alignment="CENTER">
-            <Button fx:id="backButton"
-                    text="Back"
-                    onAction="#switchToMainMenu"
-                    styleClass="base-button"
-                    disable="true"
-                    visible="false"/>
 
-            <Button fx:id="saveButton"
-                    text="SAVE"
-                    onAction="#onSaveCLicked"
-                    styleClass="base-button"/>
+        <VBox fx:id="escMenu"
+              alignment="CENTER"
+              spacing="25"
+              styleClass="menu"
+              visible="false"
+              AnchorPane.topAnchor="50.0"
+              AnchorPane.bottomAnchor="50.0"
+              AnchorPane.leftAnchor="340.0"
+              AnchorPane.rightAnchor="340.0">
 
-            <Button fx:id="quitButton"
-                    text="Quit"
-                    onAction="#onQuitClicked"
-                    styleClass="base-button"/>
-        </HBox>
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+                <Button fx:id="closeMenuButton"
+                        text="X"
+                        onAction="#closeEscMenu"
+                        styleClass="base-button, tertiary-button"/>
+            </HBox>
+
+            <VBox spacing="15" alignment="CENTER">
+                <Button fx:id="backButton"
+                        text="Surrender"
+                        onAction="#switchToMainMenu"
+                        styleClass="base-button"/>
+
+                <Button fx:id="saveButton"
+                        text="SAVE"
+                        onAction="#onSaveCLicked"
+                        styleClass="base-button"/>
+
+                <Button fx:id="quitButton"
+                        text="Quit"
+                        onAction="#onQuitClicked"
+                        styleClass="quit-button"/>
+            </VBox>
+        </VBox>
+        <AnchorPane fx:id="chatContainer"
+                    styleClass="chat-container"
+                    prefWidth="300"
+                    prefHeight="400"
+                    minWidth="200"
+                    minHeight="200"
+                    maxWidth="500"
+                    maxHeight="600"
+                    AnchorPane.rightAnchor="20.0"
+                    AnchorPane.bottomAnchor="20.0">
+
+            <VBox spacing="5" AnchorPane.topAnchor="0.0"
+                  AnchorPane.bottomAnchor="0.0"
+                  AnchorPane.leftAnchor="0.0"
+                  AnchorPane.rightAnchor="0.0">
+
+                <!-- Chat header per il dragging -->
+                <HBox fx:id="chatHeader" styleClass="chat-header" alignment="CENTER_LEFT" spacing="10">
+                    <padding>
+                        <Insets top="8" right="12" bottom="8" left="12"/>
+                    </padding>
+                    <Label text="Chat" styleClass="chat-title"/>
+                </HBox>
+
+                <!-- Chat content -->
+                <ListView fx:id="chatListView" VBox.vgrow="ALWAYS" styleClass="chat-list">
+                    <VBox.margin>
+                        <Insets left="5" right="5"/>
+                    </VBox.margin>
+                </ListView>
+
+                <HBox spacing="5" alignment="CENTER">
+                    <padding>
+                        <Insets left="5" right="5" bottom="5"/>
+                    </padding>
+                    <TextField fx:id="messageInput"
+                               HBox.hgrow="ALWAYS"
+                               styleClass="chat-input"
+                               promptText="Type a message..."/>
+                    <Button text="Send"
+                            onAction="#sendMessage"
+                            styleClass="base-button, send-button"/>
+                </HBox>
+            </VBox>
+
+            <!-- Resize handles -->
+            <Region fx:id="rightResize" styleClass="resize-right"
+                    AnchorPane.rightAnchor="0.0"
+                    AnchorPane.topAnchor="0.0"
+                    AnchorPane.bottomAnchor="0.0"/>
+            <Region fx:id="bottomResize" styleClass="resize-bottom"
+                    AnchorPane.bottomAnchor="0.0"
+                    AnchorPane.leftAnchor="0.0"
+                    AnchorPane.rightAnchor="0.0"/>
+            <Region fx:id="cornerResize" styleClass="resize-corner"
+                    AnchorPane.bottomAnchor="0.0"
+                    AnchorPane.rightAnchor="0.0"/>
+        </AnchorPane>
     </AnchorPane>
 </StackPane>

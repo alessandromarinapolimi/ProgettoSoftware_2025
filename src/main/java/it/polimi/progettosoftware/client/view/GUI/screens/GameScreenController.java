@@ -3,10 +3,15 @@ package it.polimi.progettosoftware.client.view.GUI.screens;
 import it.polimi.progettosoftware.client.view.GUI.objects.LapillusButton;
 import it.polimi.progettosoftware.server.model.Board;
 import it.polimi.progettosoftware.server.model.User;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.Pane;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.*;
+import javafx.util.Duration;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -28,6 +33,27 @@ public class GameScreenController extends BaseScreenController {
     private Label centerTitleLabel;
     @FXML
     private Pane circularButtonContainer;
+    @FXML
+    private Label escapeLabel;
+    @FXML
+    private VBox escMenu;
+    @FXML
+    private AnchorPane chatContainer;
+    @FXML
+    private HBox chatHeader;
+    @FXML
+    private Region rightResize;
+    @FXML
+    private Region bottomResize;
+    @FXML
+    private Region cornerResize;
+    @FXML
+    private ListView<String> chatListView;
+    @FXML
+    private TextField messageInput;
+    private double dragDeltaX, dragDeltaY;
+    private double initialX, initialY;
+    private double initialWidth, initialHeight;
 
     public GameScreenController() {
         lapilliButtons = new ArrayList<>();
@@ -41,8 +67,122 @@ public class GameScreenController extends BaseScreenController {
     protected void initializeScreen() {
         setupLapillusButtons();
         setupPlayerLabels();
+        setupEscapeNotice();
+        setupChat();
+        escMenu.setVisible(false);
         if (client.getLobby().getMode().equals("load"))
             loadGame();
+    }
+
+    private void setupChat() {
+        // Setup chat dragging
+        chatHeader.setOnMousePressed(event -> {
+            dragDeltaX = chatContainer.getLayoutX() - event.getSceneX();
+            dragDeltaY = chatContainer.getLayoutY() - event.getSceneY();
+        });
+
+        chatHeader.setOnMouseDragged(event -> {
+            double newX = event.getSceneX() + dragDeltaX;
+            double newY = event.getSceneY() + dragDeltaY;
+
+            // Mantieni la chat all'interno dei bordi della finestra
+            double maxX = root.getWidth() - chatContainer.getWidth() - 20; // 20 è il padding
+            double maxY = root.getHeight() - chatContainer.getHeight() - 20;
+
+            newX = Math.max(20, Math.min(newX, maxX));
+            newY = Math.max(20, Math.min(newY, maxY));
+
+            AnchorPane.setLeftAnchor(chatContainer, newX);
+            AnchorPane.setTopAnchor(chatContainer, newY);
+            // Rimuovi gli anchor right e bottom quando si trascina
+            AnchorPane.setRightAnchor(chatContainer, null);
+            AnchorPane.setBottomAnchor(chatContainer, null);
+        });
+
+        // Setup chat resizing
+        setupResizeHandle(rightResize, true, false);
+        setupResizeHandle(bottomResize, false, true);
+        setupResizeHandle(cornerResize, true, true);
+
+        // Initial setup to make sure chat is properly positioned
+        Platform.runLater(() -> {
+            double initX = root.getWidth() - chatContainer.getPrefWidth() - 20;
+            double initY = root.getHeight() - chatContainer.getPrefHeight() - 20;
+            AnchorPane.setLeftAnchor(chatContainer, initX);
+            AnchorPane.setTopAnchor(chatContainer, initY);
+        });
+    }
+
+
+    private void setupResizeHandle(Region handle, boolean allowWidth, boolean allowHeight) {
+        handle.setOnMousePressed(event -> {
+            event.consume();
+            initialWidth = chatContainer.getWidth();
+            initialHeight = chatContainer.getHeight();
+            dragDeltaX = event.getSceneX();
+            dragDeltaY = event.getSceneY();
+        });
+
+        handle.setOnMouseDragged(event -> {
+            event.consume();
+            if (allowWidth) {
+                double deltaX = event.getSceneX() - dragDeltaX;
+                double newWidth = initialWidth + deltaX;
+                if (newWidth >= chatContainer.getMinWidth() && newWidth <= chatContainer.getMaxWidth()) {
+                    chatContainer.setPrefWidth(newWidth);
+                }
+            }
+
+            if (allowHeight) {
+                double deltaY = event.getSceneY() - dragDeltaY;
+                double newHeight = initialHeight + deltaY;
+                if (newHeight >= chatContainer.getMinHeight() && newHeight <= chatContainer.getMaxHeight()) {
+                    chatContainer.setPrefHeight(newHeight);
+                }
+            }
+        });
+    }
+
+    @FXML
+    private void toggleChat() {
+        chatContainer.setVisible(!chatContainer.isVisible());
+    }
+
+    @FXML
+    private void sendMessage() {
+        String message = messageInput.getText().trim();
+        if (!message.isEmpty()) {
+            chatListView.getItems().add(client.getPlayer().getUsername() + ": " + message);
+            messageInput.clear();
+            // Here you would also send the message to other players
+            // client.sendMessages("CHAT", message);
+        }
+    }
+
+    @Override
+    protected void handleEscapeKey() {
+        toggleEscMenu();
+    }
+
+    private void setupEscapeNotice() {
+        PauseTransition initialDelay = new PauseTransition(Duration.millis(100));
+        initialDelay.setOnFinished(event -> {
+            escapeLabel.setVisible(true);
+
+            PauseTransition hideDelay = new PauseTransition(Duration.seconds(5));
+            hideDelay.setOnFinished(e -> escapeLabel.setVisible(false));
+            hideDelay.play();
+        });
+        initialDelay.play();
+    }
+
+    private void toggleEscMenu() {
+        escMenu.setVisible(!escMenu.isVisible());
+    }
+
+    @FXML
+    private void closeEscMenu() {
+        escMenu.setVisible(false);
     }
 
     private void loadGame() {
@@ -245,8 +385,13 @@ public class GameScreenController extends BaseScreenController {
         return backButton;
     }
 
+    public Button getSaveButton() {
+        return saveButton;
+    }
+
     public void onSaveCLicked() {
         client.sendMessages("SAVEGAME");
     }
+
 }
 

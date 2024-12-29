@@ -240,9 +240,9 @@ public class ClientGUI extends Client implements Runnable {
             if (lobby != null && lobby.isInGame()) {
                 mainGameController.getCircularButtonContainer().setDisable(true);
                 mainGameController.getCircularButtonContainer().setDisable(true);
-                mainGameController.getBackButton().setDisable(false);
-                mainGameController.getBackButton().setVisible(true);
-                mainGameController.setCenterTitleLabel("YOU WIN\nYour opponent has disconnected");
+                mainGameController.getBackButton().setText("Return Home");
+                mainGameController.getSaveButton().setDisable(true);
+                mainGameController.setCenterTitleLabel("YOU WIN\nYour opponent has surrendered");
             }
         });
     }

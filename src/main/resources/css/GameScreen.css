@@ -65,3 +65,71 @@
 .selected-lapillus {
     -fx-background-color: gold;
 }
+
+.escape-notice {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 10, 0, 0, 0);
+}
+
+.chat-container {
+    -fx-background-color: rgba(85, 85, 85, 0.7);
+    -fx-background-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 10, 0, 0, 0);
+}
+
+.chat-header {
+    -fx-background-color: rgba(45, 90, 136, 0.9);
+    -fx-background-radius: 10px 10px 0 0;
+    -fx-cursor: move;
+}
+
+.chat-title {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.chat-list {
+    -fx-background-color: transparent;
+}
+
+.chat-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-padding: 5px;
+}
+
+.chat-input {
+    -fx-background-color: rgba(30, 33, 40, 0.9);
+    -fx-text-fill: white;
+    -fx-prompt-text-fill: gray;
+    -fx-padding: 8px;
+}
+
+.send-button {
+    -fx-min-width: 70px;
+    -fx-min-height: 35px;
+    -fx-font-size: 14px;
+}
+
+.resize-right {
+    -fx-cursor: e-resize;
+    -fx-pref-width: 5px;
+    -fx-background-color: transparent;
+}
+
+.resize-bottom {
+    -fx-cursor: s-resize;
+    -fx-pref-height: 5px;
+    -fx-background-color: transparent;
+}
+
+.resize-corner {
+    -fx-cursor: se-resize;
+    -fx-pref-width: 10px;
+    -fx-pref-height: 10px;
+    -fx-background-color: transparent;
+}
