@@ -14,12 +14,11 @@
 
 .base-input-field {
     -fx-background-color: rgba(30, 33, 40, 0.9);
-    -fx-background-radius: 10px;
+    -fx-background-radius: 7px;
     -fx-text-fill: white;
     -fx-prompt-text-fill: rgba(255, 255, 255, 0.8);
-    -fx-padding: 15px;
-    -fx-border-color: rgba(255, 255, 255, 0.2);
-    -fx-border-radius: 10px;
+    -fx-padding: 5px;
+    -fx-border-radius: 1px;
 }
 
 .base-button {
@@ -106,17 +105,18 @@
 }
 
 .secondary-button {
-    -fx-min-width: 100px;
+    -fx-min-width: 145px;
 }
 
 .tertiary-button {
     -fx-min-width: 50px;
-    -fx-min-height: 30px;
+    -fx-max-height: 30px;
 }
 
 .menu {
     -fx-background-color: rgba(85, 81, 81, 0.5);
     -fx-background-radius: 15px;
     -fx-padding: 40px;
-    -fx-max-height: 500px;
+    -fx-max-height: 600px;
+    -fx-max-width: 600px;
 }

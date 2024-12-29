@@ -18,7 +18,6 @@ import java.util.TimerTask;
 
 import static it.polimi.progettosoftware.client.ClientGUI.getObjects;
 
-
 public class ClientHandler implements Runnable {
     private final ObjectInputStream in;
     private final ObjectOutputStream out;
@@ -102,17 +101,17 @@ public class ClientHandler implements Runnable {
             case "QUICKPLAY":
                 quickPlay((User) streamObjects.get(1)); // todo
                 return;
+            case "REMATCHLOBBY":
+                rematchLobby();
+                return;
             case "CREATELOBBY":
                 createLobby((User) streamObjects.get(1));
                 return;
             case "JOINNEWLOBBY":
                 joinLobby((String) streamObjects.get(1), (String) streamObjects.get(2));
                 return;
-            case "REMATCHLOBBY":
-                rematchLobby();
-                return;
             case "CONNECTION":
-                new Thread(this::ping).start();
+                //    new Thread(this::ping).start();
                 sendObjects("STARTPINGING");
                 return;
             case "QUIT":
@@ -163,7 +162,7 @@ public class ClientHandler implements Runnable {
     }
 
     private void quickPlay(User user) {
-
+        // todo
     }
 
     private void loadQuit(@NotNull Lobby lobby, boolean deleteLobby) {
@@ -171,11 +170,14 @@ public class ClientHandler implements Runnable {
         this.code = "";
 
         if (deleteLobby) {
+            lobby = null;
+            this.player = new User();
+            sendObjects("RESETLOAD");
             this.server.deleteController(code);
-            lobby.setScreen("start");
         } else
             lobby.playerLeaveWaiting();
 
+        this.server.broadcastLobby("RESETLOAD", code);
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", code, lobby);
     }
 
@@ -288,6 +290,7 @@ public class ClientHandler implements Runnable {
 
     private void startNewGame(@NotNull GameController gameController, @NotNull Lobby lobby) throws IOException {
         gameController.newGame();
+        lobby.resetChat();
         startGame(gameController, lobby);
     }
 

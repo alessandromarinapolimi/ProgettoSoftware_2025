@@ -17,7 +17,8 @@ import java.io.File;
 import java.util.Objects;
 
 public class StartScreenController extends BaseScreenController {
-    public Button joinRandomGameButton;
+    @FXML
+    private Button joinRandomGameButton;
     @FXML
     private Button newGameButton;
     @FXML

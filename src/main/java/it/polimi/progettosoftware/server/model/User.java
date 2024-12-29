@@ -13,6 +13,7 @@ public class User implements Serializable {
     private int id;
 
     public User() {
+        this.username = "";
         score = 0;
         lapilli = 0;
         isMaster = false;

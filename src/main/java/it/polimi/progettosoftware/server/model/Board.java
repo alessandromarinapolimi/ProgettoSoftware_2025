@@ -61,11 +61,8 @@ public class Board implements Serializable {
     public boolean hasPlayerWon(@NotNull User player) {
         int id = player.getId();
         int score = player.getScore();
-
-        return score == 21 ||
-                (score == 12 && this.lapilli.get(8).getId() == id) ||
-                (this.isTrioAtIndex(id, 0, 6, 7)) ||
-                this.isTrio(id);
+ 
+        return this.lapilli.get(8).getId() == id ? score == 12 : score == 21 || this.isTrioAtIndex(id, 0, 6, 7) || this.isTrio(id);
     }
 
     private boolean isTrioAtIndex(int id, int firstIndex, int secondIndex, int thirdIndex) {

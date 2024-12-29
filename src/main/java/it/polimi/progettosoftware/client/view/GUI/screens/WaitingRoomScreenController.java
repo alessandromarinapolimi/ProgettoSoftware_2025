@@ -15,7 +15,9 @@ import javafx.scene.input.KeyEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class WaitingRoomScreenController extends BaseScreenController {
-    public Button copyButton;
+    private String mode;
+    @FXML
+    private Button copyButton;
     @FXML
     private Label lobbyCodeLabel;
     @FXML
@@ -24,7 +26,11 @@ public class WaitingRoomScreenController extends BaseScreenController {
     private Button startNewGameButton;
     @FXML
     private Button startLoadGameButton;
-    private String mode;
+
+    @FXML
+    private void onSendMessage() {
+        // Implementazione del metodo di invio da aggiungere qui
+    }
 
     @Override
     protected void initializeScreen() {
@@ -71,11 +77,11 @@ public class WaitingRoomScreenController extends BaseScreenController {
     @FXML
     void switchToMainMenu() {
         GUIController.changeScene("/fxml/StartScreen.fxml");
-        if (client.getLobby().getMode().equals("new")) {
+
+        if (client.getLobby().getMode().equals("new"))
             client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        } else {
+        else
             client.sendMessages("LOADQUIT", client.getPlayer().isMaster());
-        }
     }
 
     @Override
@@ -83,11 +89,10 @@ public class WaitingRoomScreenController extends BaseScreenController {
     void onQuitClicked() {
         Platform.exit();
         if (client.getLobby() != null) {
-            if (client.getLobby().getMode().equals("new")) {
+            if (client.getLobby().getMode().equals("new"))
                 client.sendMessages("REMOVEPLAYERFROMLOBBY");
-            } else {
+            else
                 client.sendMessages("LOADQUIT", client.getPlayer().isMaster());
-            }
         }
         client.sendMessages("QUIT");
     }

@@ -54,14 +54,15 @@
         },
         {
           "lapilli": 0,
-          "username": "JBBLR",
+          "username": "asd",
           "turnToken": false,
           "isMaster": false,
           "score": 0,
           "id": 1
         }
       ],
-      "code": "JBBLR",
+      "chat": [],
+      "code": "EVKRD",
       "ranking": [],
       "isPreGameEnded": 0,
       "isWaiting": true,

@@ -3,9 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.effect.GaussianBlur?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="it.polimi.progettosoftware.client.view.GUI.screens.WaitingRoomScreenController"
            fx:id="root"
@@ -27,6 +25,16 @@
           styleClass="menu"
           maxWidth="600"
           minWidth="400">
+
+        <HBox alignment="CENTER" spacing="10">
+            <Label fx:id="lobbyCodeLabel"
+                   text="Lobby: "
+                   styleClass="title-label"/>
+            <Button fx:id="copyButton"
+                    text="COPY"
+                    onAction="#onCopyCode"
+                    styleClass="base-button, tertiary-button"/>
+        </HBox>
 
         <ListView fx:id="playerListView"
                   styleClass="player-list"
@@ -63,15 +71,22 @@
                     onAction="#onQuitClicked"
                     styleClass="quit-button, secondary-button"/>
         </HBox>
+        <VBox spacing="10" styleClass="chat-container">
+            <ListView fx:id="chatListView"
+                      styleClass="chat-list"
+                      prefHeight="170"/>
 
-        <HBox alignment="CENTER" spacing="10">
-            <Label fx:id="lobbyCodeLabel"
-                   text="Lobby: "
-                   styleClass="title-label"/>
-            <Button fx:id="copyButton"
-                    text="COPY"
-                    onAction="#onCopyCode"
-                    styleClass="base-button, tertiary-button"/>
-        </HBox>
+            <HBox spacing="10" alignment="CENTER">
+                <TextField fx:id="messageInput"
+                           styleClass="base-input-field"
+                           promptText="Type your message..."
+                           HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="sendButton"
+                        text="SEND"
+                        onAction="#onSendMessage"
+                        styleClass="send-message"/>
+            </HBox>
+        </VBox>
     </VBox>
 </StackPane>

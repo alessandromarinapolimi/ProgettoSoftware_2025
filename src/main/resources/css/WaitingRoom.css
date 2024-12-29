@@ -13,8 +13,9 @@
 .player-list .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: white;
-    -fx-font-size: 16px;
-    -fx-padding: 10px;
+    -fx-font-size: 24px;
+    -fx-alignment: center;
+    -fx-padding: 0;
 }
 
 .player-list .scroll-bar {
@@ -56,4 +57,43 @@
 
 .start-button:disabled {
     -fx-background-color: rgba(128, 128, 128, 0.5);
+}
+
+.chat-container {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 10px;
+    -fx-padding: 10px;
+}
+
+.chat-list {
+    -fx-background-color: rgba(0, 0, 0, 0.3);
+    -fx-background-radius: 5px;
+}
+
+.chat-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-padding: 5px 10px;
+}
+
+.chat-list .list-cell:odd {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+}
+
+.chat-list .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.chat-list .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-background-radius: 5px;
+}
+
+.send-message {
+    -fx-max-height: 15px;
+    -fx-background-color: #2d5a88;
+    -fx-text-fill: white;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
 }

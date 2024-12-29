@@ -66,3 +66,12 @@
     -fx-font-size: 28px;
     -fx-cursor: hand;
 }
+
+.rota {
+    -fx-font-family: 'Tondo';
+    -fx-font-size: 70px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 10, 0.0, 0.0, 0.0);
+}

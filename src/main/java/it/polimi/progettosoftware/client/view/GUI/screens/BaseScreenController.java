@@ -40,8 +40,7 @@ public abstract class BaseScreenController extends GUIController {
         Stage stage = (Stage) scene.getWindow();
         if (stage == null) return;
         // Set initial minimum dimensions
-        stage.setMinWidth(640);
-        stage.setMinHeight(360);
+        stage.setMinHeight(690);
 
         // Configure background image
         backgroundImage.setPreserveRatio(true);

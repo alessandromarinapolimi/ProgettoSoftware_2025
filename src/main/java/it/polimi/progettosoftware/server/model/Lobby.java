@@ -8,6 +8,7 @@ import java.util.ArrayList;
 public class Lobby implements Serializable {
 
     private final ArrayList<User> players;
+    private final ArrayList<String> chat;
     private String code;
     private ArrayList<User> ranking;
     private int isPreGameEnded;
@@ -19,7 +20,7 @@ public class Lobby implements Serializable {
     private String screen;
 
     public Lobby() {
-        this(new ArrayList<>(), "SERVER");
+        this(new ArrayList<>(), "");
     }
 
     public Lobby(String code) {
@@ -36,6 +37,7 @@ public class Lobby implements Serializable {
         this.mode = "new";
         this.screen = "start";
         this.playersWaiting = 0;
+        this.chat = new ArrayList<>();
     }
 
     /**
@@ -180,7 +182,15 @@ public class Lobby implements Serializable {
         return Math.max(this.players.get(0).getId(), (this.players.size() > 1 ? this.players.get(1).getId() : 0)) + 1;
     }
 
-    public void resetCode() {
-        this.code = "";
+    public ArrayList<String> getChat() {
+        return this.chat;
+    }
+
+    public void newMessage(String newMessage) {
+        this.chat.add(newMessage);
+    }
+
+    public void resetChat() {
+        this.chat.clear();
     }
 }

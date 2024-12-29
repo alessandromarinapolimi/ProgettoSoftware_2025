@@ -76,9 +76,10 @@ public class ClientGUI extends Client implements Runnable {
         GUIApplication.main(args);
     }
 
-    private static void changeScene(Lobby lobby) {
+    private void changeScene(Lobby lobby) {
         Platform.runLater(() -> {
             if (lobby == null || lobby.getScreen().equals("start")) {
+                this.setPlayer(new User());
                 GUIController.changeScene("/fxml/StartScreen.fxml");
                 return;
             }
@@ -91,6 +92,8 @@ public class ClientGUI extends Client implements Runnable {
                 waitingRoomController.updateLobbyView(lobby);
                 return;
             }
+
+            this.setPlayer(new User());
             GUIController.changeScene("/fxml/StartScreen.fxml");
         });
     }
@@ -166,6 +169,7 @@ public class ClientGUI extends Client implements Runnable {
                 updateBoard((Board) streamObjects.get(1));
                 break;
             case "LAPILLUSPLACED":
+                System.out.println((int) streamObjects.get(2));
                 updateBoardPlaceLapillus((Board) streamObjects.get(1), (int) streamObjects.get(2));
                 break;
             case "LAPILLUSMOVED":
@@ -182,13 +186,13 @@ public class ClientGUI extends Client implements Runnable {
                     disableAll();
                 break;
             case "STARTPINGING":
-                new Thread(this::pong).start();
+                //  new Thread(this::pong).start();
+                break;
+            case "RESETLOAD":
+                this.setPlayer(new User());
                 break;
             case "STOPPINGING":
                 quit();
-                break;
-            case "LOADSWAPMASTER":
-                player = this.getLobby().getPlayers().get(0);
                 break;
 
 //            case "SHOWALERT":
@@ -318,6 +322,12 @@ public class ClientGUI extends Client implements Runnable {
      */
     @Override
     public void updateLobbyChangeScene(Lobby lobby) {
+        if (lobby == null || lobby.getPlayers().isEmpty()) {
+            this.lobby = new Lobby();
+            player = new User();
+            GUIController.changeScene("/fxml/StartScreen.fxml");
+            return;
+        }
         updateLobby(lobby);
         changeScene(lobby);
     }
@@ -325,11 +335,6 @@ public class ClientGUI extends Client implements Runnable {
     @Override
     public void updateLobby(Lobby lobbyParam) {
         this.lobby = lobbyParam;
-        if (lobby.getPlayers().isEmpty()) {
-            this.lobby.setScreen("start");
-            player = new User();
-            return;
-        }
         ArrayList<User> players = lobby.getPlayers();
         player = players.stream()
                 .filter(p -> p.getId() == player.getId())

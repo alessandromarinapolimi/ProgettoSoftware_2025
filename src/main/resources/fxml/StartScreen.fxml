@@ -25,8 +25,11 @@
           styleClass="menu"
           maxWidth="600">
 
-        <Region VBox.vgrow="ALWAYS" minHeight="40"/>
-
+        <Label styleClass="rota"
+               AnchorPane.topAnchor="50.0"
+               AnchorPane.leftAnchor="0.0"
+               AnchorPane.rightAnchor="0.0"
+               text="ROTA"/>
         <TextField fx:id="usernameField"
                    alignment="CENTER"
                    promptText="Choose Your Username"
@@ -81,5 +84,6 @@
                 <Font size="14"/>
             </font>
         </Label>
+ 
     </VBox>
 </StackPane>
