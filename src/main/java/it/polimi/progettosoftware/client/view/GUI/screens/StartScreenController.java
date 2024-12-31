@@ -2,6 +2,7 @@ package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.server.model.User;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -14,7 +15,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.util.Objects;
+import java.net.URL;
 
 public class StartScreenController extends BaseScreenController {
     @FXML
@@ -40,7 +41,12 @@ public class StartScreenController extends BaseScreenController {
         // Create the custom dialog pane
         DialogPane dialogPane = dialog.getDialogPane();
         dialogPane.getStyleClass().add("dialog-overlay");
-        dialogPane.getStylesheets().add(Objects.requireNonNull(StartScreenController.class.getResource("/css/StartScreen.css")).toExternalForm());
+
+        // Safely load CSS
+        URL cssUrl = StartScreenController.class.getResource("/css/StartScreen.css");
+        if (cssUrl != null) {
+            dialogPane.getStylesheets().add(cssUrl.toExternalForm());
+        }
 
         // Add OK and Cancel buttons
         ButtonType joinButtonType = new ButtonType("Join", ButtonBar.ButtonData.OK_DONE);
@@ -65,37 +71,59 @@ public class StartScreenController extends BaseScreenController {
 
         // Style the dialog buttons
         Node joinButton = dialogPane.lookupButton(joinButtonType);
-        joinButton.getStyleClass().add("menu-button");
+        if (joinButton != null) {
+            joinButton.getStyleClass().add("menu-button");
+            joinButton.setDisable(true); // Initially disable
+        }
+
         Node cancelButton = dialogPane.lookupButton(cancelButtonType);
-        cancelButton.getStyleClass().add("menu-button");
+        if (cancelButton != null) {
+            cancelButton.getStyleClass().add("menu-button");
+        }
 
-        // Add validation listener to the input field
+        // Add validation listener to the input field with guard against recursive calls
         codeField.textProperty().addListener((observable, oldValue, newValue) -> {
-            // Only allow letters and limit to 5 characters
-            if (!newValue.matches("[a-zA-Z]*")) {
-                codeField.setText(newValue.replaceAll("[^a-zA-Z]", ""));
-            }
-            if (newValue.length() > 5) {
-                codeField.setText(oldValue);
+            if (newValue == null) return;
+
+            String processedText = newValue;
+            boolean textChanged = false;
+
+            // Remove non-letters
+            String lettersOnly = processedText.replaceAll("[^a-zA-Z]", "");
+            if (!lettersOnly.equals(processedText)) {
+                processedText = lettersOnly;
+                textChanged = true;
             }
 
-            // Enable/disable join button based on input validity
-            boolean isValid = newValue.length() == 5;
-            joinButton.setDisable(!isValid);
+            // Truncate to 5 characters if necessary
+            if (processedText.length() > 5) {
+                processedText = processedText.substring(0, 5);
+                textChanged = true;
+            }
 
-            // Show/hide error message
-            errorLabel.setVisible(!isValid && !newValue.isEmpty());
-            errorLabel.setManaged(!isValid && !newValue.isEmpty());
+            // Only update the text field if we made changes
+            if (textChanged) {
+                String finalProcessedText = processedText;
+                Platform.runLater(() -> codeField.setText(finalProcessedText));
+                return;
+            }
+
+            // Update UI state
+            boolean isValid = processedText.length() == 5;
+            if (joinButton != null) {
+                joinButton.setDisable(!isValid);
+            }
+
+            errorLabel.setVisible(!isValid && !processedText.isEmpty());
+            errorLabel.setManaged(!isValid && !processedText.isEmpty());
             errorLabel.setText("Please enter exactly 5 letters");
         });
-
-        // Initially disable the join button
-        joinButton.setDisable(true);
 
         // Convert the result to uppercase when dialog is closed
         dialog.setResultConverter(dialogButton -> {
             if (dialogButton == joinButtonType) {
-                return codeField.getText().toUpperCase();
+                String text = codeField.getText();
+                return text != null ? text.toUpperCase() : null;
             }
             return null;
         });
