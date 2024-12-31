@@ -271,12 +271,10 @@ public class Lobby implements Serializable {
     }
 
     /**
-     * Sets the number of players waiting to join.
-     *
-     * @param playersWaiting the number of players waiting.
+     * Sets the number of players waiting to join to one.
      */
-    public void setPlayerWaiting(int playersWaiting) {
-        this.playersWaiting = playersWaiting;
+    public void firstPlayerWaiting() {
+        this.playersWaiting = 1;
     }
 
     /**

@@ -110,6 +110,7 @@ public class StartScreenController extends BaseScreenController {
 
     private void updateUIBasedOnValidation(UsernameValidator.@NotNull ValidationResult result) {
         boolean isValid = result.isValid();
+        joinRandomGameButton.setDisable(!isValid);
         newGameButton.setDisable(!isValid);
         joinGameButton.setDisable(!isValid);
         usernameWarningLabel.setVisible(!isValid);
@@ -136,14 +137,15 @@ public class StartScreenController extends BaseScreenController {
     }
 
     @FXML
-    public void onNewGame() {
-        client.setPlayer(new User(usernameField.getText(), 0));
-        client.getPlayer().setMaster(true);
-        client.sendMessages("CREATELOBBY", client.getPlayer());
+    private void onNewGame() {
+        User player = new User(usernameField.getText(), 0);
+        player.setMaster(true);
+        client.setPlayer(player);
+        client.sendMessages("CREATELOBBY", player);
     }
 
     @FXML
-    public void onJoinNewGame() {
+    private void onJoinNewGame() {
         Dialog<String> dialog = createLobbyCodeDialog("Join Game", "Join an existing game lobby");
 
         // Show dialog and handle result
@@ -152,7 +154,8 @@ public class StartScreenController extends BaseScreenController {
         });
     }
 
-    public void onLoadGame(@NotNull ActionEvent event) {
+    @FXML
+    private void onLoadGame(@NotNull ActionEvent event) {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Select Game File");
         fileChooser.getExtensionFilters().addAll(
@@ -171,7 +174,8 @@ public class StartScreenController extends BaseScreenController {
         client.sendMessages("LOADLOBBY", selectedFile.getName());
     }
 
-    public void onJoinLoadGame() {
+    @FXML
+    private void onJoinLoadGame() {
         Dialog<String> dialog = createLobbyCodeDialog("Join Game", "Join an existing game lobby");
 
         // Show dialog and handle result
@@ -180,9 +184,11 @@ public class StartScreenController extends BaseScreenController {
         });
     }
 
-    public void onQuickPlay() {
-        client.setPlayer(new User(usernameField.getText(), -1));
-        client.sendMessages("QUICKPLAY", client.getPlayer());
+    @FXML
+    private void onQuickPlay() {
+        User player = new User(usernameField.getText(), -1);
+        client.setPlayer(player);
+        client.sendMessages("QUICKPLAY", player);
     }
 
     public static class UsernameValidator {

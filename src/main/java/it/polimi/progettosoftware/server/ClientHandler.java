@@ -99,7 +99,7 @@ public class ClientHandler implements Runnable {
                 this.pong = true;
                 return;
             case "QUICKPLAY":
-                quickPlay((User) streamObjects.get(1)); // todo
+                quickPlay((User) streamObjects.get(1));
                 return;
             case "REMATCHLOBBY":
                 rematchLobby();
@@ -108,7 +108,7 @@ public class ClientHandler implements Runnable {
                 createLobby((User) streamObjects.get(1));
                 return;
             case "JOINNEWLOBBY":
-                joinLobby((String) streamObjects.get(1), (String) streamObjects.get(2));
+                joinNewLobby((String) streamObjects.get(1), (String) streamObjects.get(2));
                 return;
             case "CONNECTION":
                 //    new Thread(this::ping).start();
@@ -161,9 +161,6 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    private void quickPlay(User user) {
-        // todo
-    }
 
     private void loadQuit(@NotNull Lobby lobby, boolean deleteLobby) {
         String code = this.code;
@@ -204,6 +201,16 @@ public class ClientHandler implements Runnable {
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", code, lobby);
     }
 
+    public void joinNewLobby(String username, String code) {
+        Lobby lobby = this.server.getLobby(code);
+        if (lobby == null || lobby.getMode().equals("load")) return;
+        this.code = code;
+        this.player = new User(username, lobby.newId());
+        lobby.playerJoinWaiting();
+        lobby.addPlayer(this.player);
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
+    }
+
     private void joinLoadLobby(String code) {
         Lobby lobby = this.server.getLobby(code);
         if (lobby == null || lobby.getMode().equals("new")) return;
@@ -214,40 +221,63 @@ public class ClientHandler implements Runnable {
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
     }
 
+    private @NotNull Lobby createNewLobby(String lobbyCode) {
+        Lobby lobby;
+        lobby = new Lobby(lobbyCode);
+        lobby.isWaiting(true);
+        lobby.firstPlayerWaiting();
+        lobby.setScreen("waiting");
+        return lobby;
+    }
+
+    private void quickPlay(User player) throws IOException {
+        Lobby lobby = this.server.getFreeLobby();
+
+        if (lobby == null) {
+            lobby = createNewLobby(createLobbyCode());
+
+            player.setMaster(true);
+            this.server.addController(lobby);
+            player.setId(0);
+        } else {
+            player.setId(lobby.newId());
+            lobby.playerJoinWaiting();
+        }
+
+        lobby.addPlayer(player);
+        this.code = lobby.getCode();
+        this.player = player;
+
+        sendObjects("UPDATELOBBYCHANGESCENE", lobby);
+        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
+    }
+
     private void createLobby(User player) throws IOException {
         this.player = player;
-        this.code = generateRandomString();
+        this.code = createLobbyCode();
 
-        Lobby lobby = new Lobby(this.code);
-        lobby.isWaiting(true);
-        lobby.setPlayerWaiting(1);
+        Lobby lobby = createNewLobby(this.code);
         lobby.addPlayer(this.player);
-        lobby.setScreen("waiting");
-
         this.server.addController(lobby);
-
-        System.out.println(lobby.getCode());// todo da togliere
 
         sendObjects("UPDATELOBBYCHANGESCENE", lobby);
     }
 
     private void loadLobby(String fileName) throws IOException {
         GameController gameController = new GameController(fileName);
-        this.code = generateRandomString(gameController.getCode());
+        this.code = createLobbyCode(gameController.getCode());
         gameController.setCode(this.code);
         this.server.addController(gameController);
 
         Lobby lobby = gameController.getGame().getLobby();
         lobby.setCode(this.code);
-        lobby.setPlayerWaiting(1);
+        lobby.firstPlayerWaiting();
         lobby.setMode("load");
         lobby.isWaiting(true);
         lobby.isInGame(false);
         lobby.setScreen("waiting");
 
         this.player = lobby.getPlayers().get(0);
-
-        System.out.println(this.code);// todo da togliere
 
         sendObjects("UPDATELOBBYCHANGESCENE", lobby);
     }
@@ -260,13 +290,13 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    public @NotNull String generateRandomString(String code) {
+    public @NotNull String createLobbyCode(String code) {
         if (server.getLobbies().stream().anyMatch(lobby -> lobby.getCode().equals(code)))
-            return generateRandomString();
+            return createLobbyCode();
         return code;
     }
 
-    public @NotNull String generateRandomString() {
+    public @NotNull String createLobbyCode() {
         String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         java.util.Random random = new java.util.Random();
 
@@ -365,15 +395,6 @@ public class ClientHandler implements Runnable {
         passTurn(lobby, gameController);
     }
 
-    public void joinLobby(String username, String code) {
-        Lobby lobby = this.server.getLobby(code);
-        if (lobby == null || lobby.getMode().equals("load")) return;
-        this.code = code;
-        this.player = new User(username, lobby.newId());
-        lobby.playerJoinWaiting();
-        lobby.addPlayer(this.player);
-        this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
-    }
 
     public void rematchLobby() throws Exception {
         Lobby lobby = this.server.getLobby(this.code);

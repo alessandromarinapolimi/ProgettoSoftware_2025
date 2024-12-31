@@ -3,7 +3,7 @@
     "board": {
       "availablePositions": [
         true,
-        true,
+        false,
         true,
         true,
         true,
@@ -17,6 +17,7 @@
           "id": 0
         },
         {
+          "color": "black",
           "id": 0
         },
         {
@@ -45,34 +46,34 @@
     "lobby": {
       "players": [
         {
-          "lapilli": 0,
+          "lapilli": 1,
           "username": "asd",
-          "turnToken": true,
+          "turnToken": false,
           "isMaster": true,
-          "score": 0,
+          "score": 8,
           "id": 0
         },
         {
           "lapilli": 0,
-          "username": "XPDEW",
-          "turnToken": false,
+          "username": "zxc",
+          "turnToken": true,
           "isMaster": false,
           "score": 0,
           "id": 1
         }
       ],
       "chat": [],
-      "code": "XPDEW",
+      "code": "JFCVG",
       "ranking": [],
       "isPreGameEnded": 0,
-      "isWaiting": true,
-      "isInGame": false,
+      "isWaiting": false,
+      "isInGame": true,
       "rematch": 0,
       "mode": "new",
-      "playersWaiting": 2,
-      "screen": "waiting"
+      "playersWaiting": 0,
+      "screen": "game"
     }
   },
-  "currentPlayer": 0,
+  "currentPlayer": 1,
   "isEnded": false
 }

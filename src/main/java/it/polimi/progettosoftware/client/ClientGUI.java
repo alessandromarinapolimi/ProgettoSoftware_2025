@@ -239,9 +239,8 @@ public class ClientGUI extends Client implements Runnable {
         Platform.runLater(() -> {
             if (lobby != null && lobby.isInGame()) {
                 mainGameController.getCircularButtonContainer().setDisable(true);
-                mainGameController.getCircularButtonContainer().setDisable(true);
-                mainGameController.getBackButton().setText("Return Home");
                 mainGameController.getSaveButton().setDisable(true);
+                mainGameController.getBackButton().setText("Return Home");
                 mainGameController.setCenterTitleLabel("YOU WIN\nYour opponent has surrendered");
             }
         });
@@ -334,21 +333,25 @@ public class ClientGUI extends Client implements Runnable {
     @Override
     public void updateLobby(Lobby lobbyParam) {
         this.lobby = lobbyParam;
+        player = player();
+    }
+
+    private @NotNull User player() {
         ArrayList<User> players = lobby.getPlayers();
-        player = players.stream()
-                .filter(p -> p.getId() == player.getId())
-                .findFirst()
-                .orElseGet(() -> {
-                    User user = players.get(0);
-                    if (this.lobby.playersWaiting()) {
-                        if (players.size() > 1)
-                            return players.get(1);
-                        else return player;
-                    } else {
-                        user.setMaster(true);
-                        return user;
-                    }
-                });
+        for (User user : players) {
+            if (user.getId() == Client.player.getId()) return user;
+        }
+
+        User firstPlayer = players.get(0);
+
+        if (this.lobby.playersWaiting()) {
+            if (players.size() > 1)
+                return players.get(1);
+            else return player;
+        } else {
+            firstPlayer.setMaster(true);
+            return firstPlayer;
+        }
     }
 
     public void setStage(Stage stage) {
