@@ -103,13 +103,10 @@ public abstract class BaseScreenController extends GUIController {
         onQuitClicked();
     }
 
-
     @FXML
     void onQuitClicked() {
         Platform.exit();
-        if (client.getLobby() != null) {
-            client.sendMessages("REMOVEPLAYERFROMLOBBY");
-        }
+        if (client.getLobby() != null) client.sendMessages("REMOVEPLAYERFROMLOBBY");
         client.sendMessages("QUIT");
     }
 
