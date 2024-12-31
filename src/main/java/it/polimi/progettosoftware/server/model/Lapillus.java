@@ -9,6 +9,7 @@ public class Lapillus implements Serializable {
     private int id;
 
     public Lapillus() {
+        this.id = -1;
     }
 
     public Lapillus(int id, String color) {

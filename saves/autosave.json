@@ -3,7 +3,7 @@
     "board": {
       "availablePositions": [
         true,
-        false,
+        true,
         true,
         true,
         true,
@@ -14,66 +14,65 @@
       ],
       "lapilli": [
         {
-          "id": 0
+          "id": -1
         },
         {
-          "color": "black",
-          "id": 0
+          "id": -1
         },
         {
-          "id": 0
+          "id": -1
         },
         {
-          "id": 0
+          "id": -1
         },
         {
-          "id": 0
+          "id": -1
         },
         {
-          "id": 0
+          "id": -1
         },
         {
-          "id": 0
+          "id": -1
         },
         {
-          "id": 0
+          "id": -1
         },
         {
-          "id": 0
+          "id": -1
         }
       ]
     },
     "lobby": {
       "players": [
         {
-          "lapilli": 1,
+          "lapilli": 0,
           "username": "asd",
-          "turnToken": false,
+          "turnToken": true,
           "isMaster": true,
-          "score": 8,
+          "score": 0,
           "id": 0
         },
         {
           "lapilli": 0,
-          "username": "zxc",
-          "turnToken": true,
+          "username": "sdf",
+          "turnToken": false,
           "isMaster": false,
           "score": 0,
           "id": 1
         }
       ],
       "chat": [],
-      "code": "JFCVG",
+      "code": "ZOPVF",
       "ranking": [],
       "isPreGameEnded": 0,
-      "isWaiting": false,
-      "isInGame": true,
+      "isWaiting": true,
+      "isInGame": false,
       "rematch": 0,
       "mode": "new",
-      "playersWaiting": 0,
-      "screen": "game"
+      "playersWaiting": 2,
+      "screen": "waiting"
     }
   },
-  "currentPlayer": 1,
+  "currentPlayer": 0,
   "isEnded": false
 }

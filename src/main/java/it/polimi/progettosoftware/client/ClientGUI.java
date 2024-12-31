@@ -265,6 +265,7 @@ public class ClientGUI extends Client implements Runnable {
     public void updateBoardPlaceLapillus(Board boardParam, int position) {
         board = boardParam;
         Platform.runLater(() -> {
+            mainGameController.turn(player);
             String squad = "with-pebble-" + getBoard().getLapilli().get(position).getColor();
             mainGameController.clearLapillusButtons();
             mainGameController.placeLapillus(position, squad);
@@ -275,6 +276,8 @@ public class ClientGUI extends Client implements Runnable {
     public void updateBoardMoveLapillus(Board boardParam, int newPosition, int oldPosition) {
         board = boardParam;
         Platform.runLater(() -> {
+
+            mainGameController.turn(player);
             String squad = "with-pebble-" + getBoard().getLapilli().get(newPosition).getColor();
 
             mainGameController.getLapilliButtons().get(oldPosition).getStyleClass().remove(squad);

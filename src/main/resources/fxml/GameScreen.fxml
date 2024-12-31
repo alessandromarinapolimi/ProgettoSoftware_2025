@@ -58,7 +58,7 @@
                AnchorPane.topAnchor="50.0"
                AnchorPane.leftAnchor="0.0"
                AnchorPane.rightAnchor="0.0"
-               text="aaaaaaaaaaaa"/>
+        />
 
         <Pane fx:id="circularButtonContainer"
               styleClass="circular-container"

@@ -383,16 +383,16 @@ public class ClientHandler implements Runnable {
         if (gameController.placeLapillus(position))
             return;
 
-        this.server.broadcastLobby("LAPILLUSPLACED", this.code, board, position);
         passTurn(lobby, gameController);
+        this.server.broadcastLobby("LAPILLUSPLACED", this.code, board, position);
     }
 
     public void lapillusMoved(Lobby lobby, int newPosition, int oldPosition, @NotNull GameController gameController, @NotNull Board board) {
         if (gameController.moveLapillus(newPosition, oldPosition))
             return;
 
-        this.server.broadcastLobby("LAPILLUSMOVED", this.code, board, newPosition, oldPosition);
         passTurn(lobby, gameController);
+        this.server.broadcastLobby("LAPILLUSMOVED", this.code, board, newPosition, oldPosition);
     }
 
 

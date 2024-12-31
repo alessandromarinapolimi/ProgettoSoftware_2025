@@ -69,6 +69,7 @@ public class GameScreenController extends BaseScreenController {
         setupPlayerLabels();
         setupEscapeNotice();
         setupChat();
+        turn(client.getPlayer());
         escMenu.setVisible(false);
         if (client.getLobby().getMode().equals("load"))
             loadGame();
@@ -114,7 +115,7 @@ public class GameScreenController extends BaseScreenController {
     }
 
 
-    private void setupResizeHandle(Region handle, boolean allowWidth, boolean allowHeight) {
+    private void setupResizeHandle(@NotNull Region handle, boolean allowWidth, boolean allowHeight) {
         handle.setOnMousePressed(event -> {
             event.consume();
             initialWidth = chatContainer.getWidth();
@@ -263,7 +264,6 @@ public class GameScreenController extends BaseScreenController {
 
         String squad = "with-pebble-" + (player.isMaster() ? "black" : "white");
 
-        //todo logica pass turn estetico centerTitleLabel
 
         if (getLobby().isPreGameEnded()) {
             if (button.getStyleClass().contains("available-position")) {
@@ -292,6 +292,20 @@ public class GameScreenController extends BaseScreenController {
         button.getStyleClass().add(squad);
         client.sendMessages("LAPILLUSPLACED", button.getIndex());
     }
+
+    public void turn(User player) {
+        String turnText = "";
+        for (User user : client.getLobby().getPlayers()) {
+            if (user.getTurnToken()) {
+                turnText = user.getId() == player.getId()
+                        ? "It's your turn"
+                        : "It's " + user.getUsername() + "'s turn";
+                break;
+            }
+        }
+        centerTitleLabel.setText(turnText);
+    }
+
 
     public void clearLapillusButtons() {
         for (LapillusButton b : lapilliButtons) {
