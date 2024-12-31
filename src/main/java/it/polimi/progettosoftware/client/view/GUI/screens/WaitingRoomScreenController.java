@@ -7,12 +7,15 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 public class WaitingRoomScreenController extends BaseScreenController {
     private String mode;
@@ -64,12 +67,40 @@ public class WaitingRoomScreenController extends BaseScreenController {
         playerListView.getItems().clear();
         int currentUsername = client.getPlayer().getId();
 
+        // Add players to the list
         for (User player : lobby.getPlayers()) {
             String displayName = player.getUsername();
             if (player.getId() == currentUsername) {
                 displayName += " (You)";
             }
             playerListView.getItems().add(displayName);
+        }
+
+        if (Objects.equals(mode, "load")) {
+            playerListView.setCellFactory(lv -> new ListCell<String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+
+                        // Handle the second item (index 1)
+                        if (getIndex() == 1) {
+                            // Disable only when in load mode AND not waiting
+                            boolean shouldDisable = !lobby.playersWaiting();
+                            setDisable(shouldDisable);
+                            // Update style based on disabled state
+                            setStyle(shouldDisable ? "-fx-text-fill: gray;" : "");
+                        } else {
+                            setDisable(false);
+                            setStyle("");
+                        }
+                    }
+                }
+            });
         }
     }
 

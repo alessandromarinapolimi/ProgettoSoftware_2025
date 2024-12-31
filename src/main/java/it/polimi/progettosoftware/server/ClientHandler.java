@@ -169,8 +169,8 @@ public class ClientHandler implements Runnable {
         if (deleteLobby) {
             lobby = null;
             this.player = new User();
-            sendObjects("RESETLOAD");
             this.server.deleteController(code);
+            sendObjects("RESETLOAD");
         } else
             lobby.playerLeaveWaiting();
 
