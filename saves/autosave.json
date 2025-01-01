@@ -2,19 +2,24 @@
   "game": {
     "board": {
       "availablePositions": [
+        false,
+        false,
         true,
         true,
         true,
-        true,
-        true,
-        true,
-        true,
-        true,
+        false,
+        false,
+        false,
         true
       ],
       "lapilli": [
         {
-          "id": -1
+          "color": "black",
+          "id": 0
+        },
+        {
+          "color": "black",
+          "id": 0
         },
         {
           "id": -1
@@ -26,16 +31,16 @@
           "id": -1
         },
         {
-          "id": -1
+          "color": "white",
+          "id": 1
         },
         {
-          "id": -1
+          "color": "black",
+          "id": 0
         },
         {
-          "id": -1
-        },
-        {
-          "id": -1
+          "color": "white",
+          "id": 1
         },
         {
           "id": -1
@@ -45,34 +50,33 @@
     "lobby": {
       "players": [
         {
-          "lapilli": 0,
+          "lapilli": 3,
           "username": "asd",
-          "turnToken": true,
+          "turnToken": false,
           "isMaster": true,
-          "score": 0,
+          "score": 20,
           "id": 0
         },
         {
-          "lapilli": 0,
+          "lapilli": 2,
           "username": "asd",
-          "turnToken": false,
+          "turnToken": true,
           "isMaster": false,
-          "score": 0,
+          "score": 6,
           "id": 1
         }
       ],
       "chat": [],
-      "code": "YNHPV",
+      "code": "IHYIQ",
       "ranking": [],
-      "isPreGameEnded": 0,
-      "isWaiting": true,
-      "isInGame": false,
+      "isPreGameEnded": 1,
+      "isWaiting": false,
       "rematch": 0,
       "mode": "new",
-      "playersWaiting": 2,
-      "screen": "waiting"
+      "playersWaiting": 0,
+      "screen": "game"
     }
   },
-  "currentPlayer": 0,
+  "currentPlayer": 1,
   "isEnded": false
 }

@@ -12,7 +12,6 @@ public class Lobby implements Serializable {
 
     private final ArrayList<User> players;
     private final ArrayList<Message> chat;
-    private final boolean isInGame;
     private String code;
     private ArrayList<User> ranking;
     private int isPreGameEnded;
@@ -49,7 +48,6 @@ public class Lobby implements Serializable {
         this.ranking = new ArrayList<>();
         this.isPreGameEnded = 0;
         this.isWaiting = false;
-        this.isInGame = false;
         this.code = code;
         this.mode = "new";
         this.screen = "start";
@@ -103,7 +101,7 @@ public class Lobby implements Serializable {
      * @return true if pre-game has ended for all players, false otherwise.
      */
     public boolean isPreGameEnded() {
-        return this.isInGame && this.isPreGameEnded == this.players.size();
+        return this.isPreGameEnded == this.players.size();
     }
 
     /**
