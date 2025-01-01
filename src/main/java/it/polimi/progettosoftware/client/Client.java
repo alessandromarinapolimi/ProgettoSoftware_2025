@@ -65,19 +65,6 @@ public abstract class Client {
         }
     }
 
-    /**
-     * set disconnection=true
-     * close the connection with the server
-     */
-    public void close() {
-        disconnection = true;
-        try {
-            socket.close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
 
     public Lobby getLobby() {
         return lobby;
@@ -117,10 +104,5 @@ public abstract class Client {
     public abstract void updateBoardMoveLapillus(Board boardParam, int newPosition, int oldPosition);
 
     public abstract void updateLobbyChangeScene(Lobby lobby) throws IOException, InterruptedException;
-
-
-    public void setDisconnection(boolean disconnection) {
-        this.disconnection = disconnection;
-    }
 
 }

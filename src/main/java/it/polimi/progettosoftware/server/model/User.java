@@ -1,6 +1,5 @@
 package it.polimi.progettosoftware.server.model;
 
-import com.google.gson.Gson;
 
 import java.io.Serializable;
 
@@ -49,17 +48,6 @@ public class User implements Serializable {
     }
 
     /**
-     * Converts a JSON string to a User object.
-     *
-     * @param json The JSON string to deserialize.
-     * @return The deserialized User object.
-     */
-    public static User deserialize(String json) {
-        Gson gson = new Gson();
-        return gson.fromJson(json, User.class);
-    }
-
-    /**
      * Gets the number of lapilli the user has.
      *
      * @return the number of lapilli.
@@ -77,14 +65,6 @@ public class User implements Serializable {
         return username;
     }
 
-    /**
-     * Sets the username of the user.
-     *
-     * @param username the new username.
-     */
-    public void setUsername(String username) {
-        this.username = username;
-    }
 
     /**
      * Resets the user's lapilli count to zero.

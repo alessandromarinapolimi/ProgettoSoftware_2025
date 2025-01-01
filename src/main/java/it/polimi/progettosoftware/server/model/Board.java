@@ -1,6 +1,5 @@
 package it.polimi.progettosoftware.server.model;
 
-import com.google.gson.Gson;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
@@ -22,18 +21,6 @@ public class Board implements Serializable {
         this.availablePositions = new boolean[]{true, true, true, true, true, true, true, true, true};
         this.lapilli = new ArrayList<>(Collections.nCopies(9, new Lapillus()));
     }
-
-    /**
-     * Converts a JSON string to a board object.
-     *
-     * @param json The JSON string to deserialize.
-     * @return The deserialized board object.
-     */
-    public static Board deserialize(String json) {
-        Gson gson = new Gson();
-        return gson.fromJson(json, Board.class);
-    }
-
 
     public boolean[] getAvailablePositions() {
         return this.availablePositions;

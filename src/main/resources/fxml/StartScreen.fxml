@@ -59,13 +59,11 @@
                         disable="true"/>
             </HBox>
             <HBox spacing="15" alignment="CENTER">
-                <Button fx:id="loadGameButton"
-                        text="Host loaded Game"
+                <Button text="Host loaded Game"
                         onAction="#onLoadGame"
                         styleClass="base-button"/>
 
-                <Button fx:id="joinLoadGameButton"
-                        text="Join loaded Game"
+                <Button text="Join loaded Game"
                         onAction="#onJoinLoadGame"
                         styleClass="base-button"/>
             </HBox>
@@ -84,6 +82,6 @@
                 <Font size="14"/>
             </font>
         </Label>
- 
+
     </VBox>
 </StackPane>

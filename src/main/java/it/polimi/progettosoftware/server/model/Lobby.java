@@ -1,9 +1,9 @@
 package it.polimi.progettosoftware.server.model;
 
-import com.google.gson.Gson;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 /**
  * Represents a lobby in the system, managing players, chat, and game state.
@@ -12,11 +12,11 @@ public class Lobby implements Serializable {
 
     private final ArrayList<User> players;
     private final ArrayList<Message> chat;
+    private final boolean isInGame;
     private String code;
     private ArrayList<User> ranking;
     private int isPreGameEnded;
     private boolean isWaiting;
-    private boolean isInGame;
     private int rematch;
     private String mode;
     private int playersWaiting;
@@ -57,16 +57,6 @@ public class Lobby implements Serializable {
         this.chat = new ArrayList<>();
     }
 
-    /**
-     * Converts a JSON string to a Lobby object.
-     *
-     * @param json The JSON string to deserialize.
-     * @return The deserialized Lobby object.
-     */
-    public static Lobby deserialize(String json) {
-        Gson gson = new Gson();
-        return gson.fromJson(json, Lobby.class);
-    }
 
     /**
      * Adds a player to the lobby if the maximum number of players is not exceeded.
@@ -85,13 +75,16 @@ public class Lobby implements Serializable {
      * @param id the ID of the player to remove.
      */
     public void removePlayer(int id) {
-        if (!players.isEmpty()) {
-            for (int i = 0; i < players.size(); i++) {
-                if (players.get(i).getId() == id)
-                    players.remove(i);
+        if (players.isEmpty()) {
+            throw new IllegalStateException("Lobby is empty");
+        }
+
+        Iterator<User> iterator = players.iterator();
+        while (iterator.hasNext()) {
+            if (iterator.next().getId() == id) {
+                iterator.remove();
+                return;
             }
-        } else {
-            System.err.println("Invalid lobby size");
         }
     }
 
@@ -152,23 +145,6 @@ public class Lobby implements Serializable {
         this.isWaiting = waiting;
     }
 
-    /**
-     * Checks if the lobby is currently in a game.
-     *
-     * @return true if the lobby is in a game, false otherwise.
-     */
-    public boolean isInGame() {
-        return this.isInGame;
-    }
-
-    /**
-     * Sets the in-game state of the lobby.
-     *
-     * @param isInGame the new in-game state.
-     */
-    public void isInGame(boolean isInGame) {
-        this.isInGame = isInGame;
-    }
 
     /**
      * Gets the ranking of players in the lobby.
@@ -298,15 +274,6 @@ public class Lobby implements Serializable {
      */
     public boolean playersWaiting() {
         return this.playersWaiting == 2;
-    }
-
-    /**
-     * Checks if there is exactly one player waiting.
-     *
-     * @return true if one player is waiting, false otherwise.
-     */
-    public boolean playerWaiting() {
-        return this.playersWaiting == 1;
     }
 
     /**

@@ -48,7 +48,6 @@ public class GameScreenController extends BaseScreenController {
     @FXML
     private Region cornerResize;
     private double dragDeltaX, dragDeltaY;
-    private double initialX, initialY;
     private double initialWidth, initialHeight;
 
     public GameScreenController() {

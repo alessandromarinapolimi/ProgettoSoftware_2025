@@ -4,14 +4,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-
 class BoardTest {
     Board board;
     User user;
 
     @BeforeEach
-    public void setUp() throws IOException {
+    public void setUp() {
         board = new Board();
         user = new User(0);
 

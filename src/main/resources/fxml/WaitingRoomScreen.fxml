@@ -47,8 +47,7 @@
 
         <HBox spacing="15" alignment="CENTER">
 
-            <Button fx:id="backButton"
-                    text="BACK"
+            <Button text="BACK"
                     onAction="#switchToMainMenu"
                     styleClass="base-button, secondary-button"/>
 
@@ -82,8 +81,7 @@
                            promptText="Type your message..."
                            HBox.hgrow="ALWAYS"/>
 
-                <Button fx:id="sendButton"
-                        text="SEND"
+                <Button text="SEND"
                         onAction="#onSendMessage"
                         styleClass="send-message"/>
             </HBox>

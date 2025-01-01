@@ -57,7 +57,7 @@ public class ClientHandler implements Runnable {
             List<Object> streamObjects = readObjects(in);
             if (!streamObjects.isEmpty()) {
                 //    System.out.println(streamObjects.get(0));
-                if (streamObjects.get(0).toString() == null) {
+                if (streamObjects.getFirst().toString() == null) {
                     streamObjects.set(0, "CLOSE");
                 }
                 handleServerResponse(streamObjects);
@@ -196,7 +196,7 @@ public class ClientHandler implements Runnable {
 
         lobby.playerLeaveWaiting();
 
-        if (!lobby.getPlayers().isEmpty()) lobby.getPlayers().get(0).setMaster(true);
+        if (!lobby.getPlayers().isEmpty()) lobby.getPlayers().getFirst().setMaster(true);
         else this.server.deleteController(code);
 
         if (lobby.getScreen().equals("game")) this.server.broadcastLobby("DISABLEALL", code, true);
@@ -215,7 +215,7 @@ public class ClientHandler implements Runnable {
 
     private void joinLoadLobby(String code) {
         Lobby lobby = this.server.getLobby(code);
-        if (lobby == null || lobby.getMode().equals("new")) return;
+        if (lobby == null || lobby.getMode().equals("new") || lobby.playersWaiting()) return;
 
         this.code = code;
         this.player = lobby.getPlayers().get(1);
@@ -272,14 +272,12 @@ public class ClientHandler implements Runnable {
         this.server.addController(gameController);
 
         Lobby lobby = gameController.getGame().getLobby();
-        lobby.setCode(this.code);
         lobby.firstPlayerWaiting();
         lobby.setMode("load");
         lobby.isWaiting(true);
-        lobby.isInGame(false);
         lobby.setScreen("waiting");
 
-        this.player = lobby.getPlayers().get(0);
+        this.player = lobby.getPlayers().getFirst();
 
         sendObjects("UPDATELOBBYCHANGESCENE", lobby);
     }
@@ -326,7 +324,6 @@ public class ClientHandler implements Runnable {
     }
 
     private void startGame(@NotNull GameController gameController, @NotNull Lobby lobby) {
-        lobby.isInGame(true);
         lobby.isWaiting(false);
 
         lobby.resetPlayersWaiting();
@@ -414,7 +411,6 @@ public class ClientHandler implements Runnable {
         if (!players.isEmpty() && players.contains(this.player)) {
             removePlayerFromLobby(lobby);
             if (lobby.getPlayersNumber() == 0) {
-                lobby.isInGame(false);
                 lobby.isWaiting(false);
 
                 this.server.deleteController(this.code);

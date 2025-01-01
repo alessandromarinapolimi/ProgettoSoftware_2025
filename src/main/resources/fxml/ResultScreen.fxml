@@ -46,9 +46,8 @@
                 styleClass="base-button"/>
 
         <HBox spacing="15" alignment="CENTER">
-            
-            <Button fx:id="mainMenuButton"
-                    text="Main Menu"
+
+            <Button text="Main Menu"
                     onAction="#switchToMainMenu"
                     styleClass="base-button"/>
 

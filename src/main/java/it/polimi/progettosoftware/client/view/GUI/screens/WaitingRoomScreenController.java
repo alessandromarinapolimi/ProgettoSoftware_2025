@@ -50,7 +50,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
     public void updateLobbyView(Lobby lobby) {
         Platform.runLater(() -> {
             updatePlayerList(lobby);
-            boolean isMaster = client.getPlayer().isMaster() || client.getPlayer().getId() == client.getLobby().getPlayers().get(0).getId();
+            boolean isMaster = client.getPlayer().isMaster() || client.getPlayer().getId() == client.getLobby().getPlayers().getFirst().getId();
             updateStartGameButton(startNewGameButton, "new", isMaster, !lobby.playersWaiting());
             updateStartGameButton(startLoadGameButton, "load", isMaster, !lobby.playersWaiting());
             updateCode(lobby.getCode());
@@ -77,7 +77,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
         }
 
         if (Objects.equals(mode, "load")) {
-            playerListView.setCellFactory(lv -> new ListCell<String>() {
+            playerListView.setCellFactory(lv -> new ListCell<>() {
                 @Override
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
@@ -172,8 +172,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
             try {
                 Thread.sleep(1000);
                 Platform.runLater(() -> copyButton.setText("Copy"));
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+            } catch (InterruptedException ignored) {
             }
         }).start();
     }

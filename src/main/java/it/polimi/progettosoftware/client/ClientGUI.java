@@ -123,7 +123,7 @@ public class ClientGUI extends Client implements Runnable {
             List<Object> streamObjects = readObjects(in);
             if (!streamObjects.isEmpty()) {
                 //  System.out.println(streamObjects.get(0));
-                if (streamObjects.get(0) == null) {
+                if (streamObjects.getFirst() == null) {
                     streamObjects.set(0, "CLOSE");
                 }
                 handleResponse(streamObjects);
@@ -302,14 +302,7 @@ public class ClientGUI extends Client implements Runnable {
     public void startGame() {
         GUIController.changeScene("/fxml/GameScreen.fxml");
     }
-
-    /**
-     * show alert into GUI
-     */
-    public void showAlert(String alert) {
-        GUIApplication.showAlert(alert);
-    }
-
+ 
     public void setScreenController(@NotNull BaseScreenController controller) {
         switch (controller) {
             case StartScreenController c -> startScreenController = c;

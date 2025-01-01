@@ -1,21 +1,14 @@
 package it.polimi.progettosoftware.client.view.GUI;
 
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
-import org.jetbrains.annotations.NotNull;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
-import java.util.Optional;
 
 
 /**
@@ -55,59 +48,5 @@ public class GUIController extends GUIApplication {
     public void initialize() {
         stage = new Stage();
         client.setStage(stage);
-    }
-
-    /**
-     * Method that exits the game when triggered the button "Exit".
-     *
-     * @param actionEvent the action event that triggered the exit
-     */
-    public void exitGame(@NotNull ActionEvent actionEvent) {
-        handleExitGame(actionEvent, null);
-    }
-
-
-    /**
-     * Method that exits the game when triggered the window button [X].
-     *
-     * @param windowEvent the window event that triggered the exit
-     */
-    public void exitGame(WindowEvent windowEvent) {
-        handleExitGame(null, windowEvent);
-    }
-
-
-    /**
-     * Method that handles the exit game process, showing a confirmation dialog.
-     *
-     * @param actionEvent the action event that triggered the exit
-     * @param windowEvent the window event that triggered the exit
-     */
-    public void handleExitGame(ActionEvent actionEvent, WindowEvent windowEvent) {
-        Alert alert = new Alert(Alert.AlertType.NONE);
-        alert.setHeaderText("EXIT");
-        alert.setTitle("Exit Game");
-        alert.setContentText("Are you sure you want to exit the game?");
-
-        ButtonType buttonTypeOK = new ButtonType("Yes");
-
-        alert.getButtonTypes().setAll(buttonTypeOK);
-
-        Optional<ButtonType> result = alert.showAndWait();
-        if (result.isPresent() && result.get() == buttonTypeOK) {
-            client.sendMessages("CLOSE");
-            client.setDisconnection(true);
-            if (actionEvent != null) {
-                stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-            } else {
-                stage = (Stage) windowEvent.getSource();
-            }
-            stage.close();
-            System.exit(0);
-        } else {
-            if (windowEvent != null) {
-                windowEvent.consume();
-            }
-        }
     }
 }

@@ -25,10 +25,6 @@ public class StartScreenController extends BaseScreenController {
     @FXML
     private Button joinGameButton;
     @FXML
-    private Button loadGameButton;
-    @FXML
-    private Button joinLoadGameButton;
-    @FXML
     private Label usernameWarningLabel;
     @FXML
     private TextField usernameField;
@@ -164,9 +160,7 @@ public class StartScreenController extends BaseScreenController {
     private void onJoinNewGame() {
         Dialog<String> dialog = createLobbyCodeDialog("Join Game", "Join an existing game lobby");
 
-        dialog.showAndWait().ifPresent(result -> {
-            client.sendMessages("JOINNEWLOBBY", usernameField.getText(), result);
-        });
+        dialog.showAndWait().ifPresent(result -> client.sendMessages("JOINNEWLOBBY", usernameField.getText(), result));
     }
 
     @FXML
@@ -193,9 +187,7 @@ public class StartScreenController extends BaseScreenController {
     private void onJoinLoadGame() {
         Dialog<String> dialog = createLobbyCodeDialog("Join Game", "Join an existing game lobby");
 
-        dialog.showAndWait().ifPresent(result -> {
-            client.sendMessages("JOINLOADLOBBY", result);
-        });
+        dialog.showAndWait().ifPresent(result -> client.sendMessages("JOINLOADLOBBY", result));
     }
 
     @FXML

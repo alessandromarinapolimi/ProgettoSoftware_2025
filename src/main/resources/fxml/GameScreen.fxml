@@ -80,8 +80,7 @@
               AnchorPane.rightAnchor="450.0">
 
             <HBox alignment="TOP_RIGHT" spacing="10">
-                <Button fx:id="closeMenuButton"
-                        text="X"
+                <Button text="X"
                         onAction="#closeEscMenu"
                         styleClass="base-button, tertiary-button"/>
             </HBox>

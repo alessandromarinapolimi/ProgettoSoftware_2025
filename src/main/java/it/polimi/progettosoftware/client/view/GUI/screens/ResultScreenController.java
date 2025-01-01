@@ -16,8 +16,6 @@ public class ResultScreenController extends BaseScreenController {
     private Button rematchButton;
     @FXML
     private ListView<String> resultListView;
-    @FXML
-    private Button mainMenuButton;
 
     @Override
     protected void initializeScreen() {
