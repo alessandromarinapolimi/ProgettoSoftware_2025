@@ -125,8 +125,7 @@ public abstract class BaseScreenController extends GUIController {
         windowEvent.consume();
         onQuitClicked();
     }
-
-    @FXML
+ 
     void onQuitClicked() {
         Platform.exit();
         if (client.getLobby() != null) client.sendMessages("REMOVEPLAYERFROMLOBBY");
@@ -138,7 +137,6 @@ public abstract class BaseScreenController extends GUIController {
     protected void handleEscapeKey() {
     }
 
-    @FXML
     void switchToMainMenu() {
         GUIController.changeScene("/fxml/StartScreen.fxml");
         client.sendMessages("REMOVEPLAYERFROMLOBBY");

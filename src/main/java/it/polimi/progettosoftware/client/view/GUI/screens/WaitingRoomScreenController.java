@@ -101,8 +101,8 @@ public class WaitingRoomScreenController extends BaseScreenController {
         }
     }
 
-    @Override
     @FXML
+    @Override
     void switchToMainMenu() {
         GUIController.changeScene("/fxml/StartScreen.fxml");
 
@@ -110,8 +110,8 @@ public class WaitingRoomScreenController extends BaseScreenController {
     }
 
 
-    @Override
     @FXML
+    @Override
     void onQuitClicked() {
         Platform.exit();
         if (client.getLobby() != null) {
