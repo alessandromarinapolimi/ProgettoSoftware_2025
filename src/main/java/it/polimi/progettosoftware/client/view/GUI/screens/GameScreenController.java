@@ -6,10 +6,10 @@ import it.polimi.progettosoftware.server.model.User;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
 import org.jetbrains.annotations.NotNull;
@@ -47,10 +47,6 @@ public class GameScreenController extends BaseScreenController {
     private Region bottomResize;
     @FXML
     private Region cornerResize;
-    @FXML
-    private ListView<String> chatListView;
-    @FXML
-    private TextField messageInput;
     private double dragDeltaX, dragDeltaY;
     private double initialX, initialY;
     private double initialWidth, initialHeight;
@@ -69,10 +65,24 @@ public class GameScreenController extends BaseScreenController {
         setupPlayerLabels();
         setupEscapeNotice();
         setupChat();
+        setupKeyHandling();
         turn(client.getPlayer());
         escMenu.setVisible(false);
         if (client.getLobby().getMode().equals("load"))
             loadGame();
+    }
+
+    private void setupKeyHandling() {
+        Platform.runLater(() -> {
+            Scene scene = root.getScene();
+            if (scene != null) {
+                scene.setOnKeyPressed(event -> {
+                    if (event.getCode() == KeyCode.ESCAPE) {
+                        toggleEscMenu();
+                    }
+                });
+            }
+        });
     }
 
     private void setupChat() {
@@ -114,6 +124,10 @@ public class GameScreenController extends BaseScreenController {
         });
     }
 
+    public void setEscapeLabel(String text) {
+        this.escapeLabel.setText(text);
+        this.escapeLabel.setVisible(true);
+    }
 
     private void setupResizeHandle(@NotNull Region handle, boolean allowWidth, boolean allowHeight) {
         handle.setOnMousePressed(event -> {
@@ -144,21 +158,6 @@ public class GameScreenController extends BaseScreenController {
         });
     }
 
-    @FXML
-    private void toggleChat() {
-        chatContainer.setVisible(!chatContainer.isVisible());
-    }
-
-    @FXML
-    private void sendMessage() {
-        String message = messageInput.getText().trim();
-        if (!message.isEmpty()) {
-            chatListView.getItems().add(client.getPlayer().getUsername() + ": " + message);
-            messageInput.clear();
-            // Here you would also send the message to other players
-            // client.sendMessages("CHAT", message);
-        }
-    }
 
     @Override
     protected void handleEscapeKey() {
@@ -170,7 +169,7 @@ public class GameScreenController extends BaseScreenController {
         initialDelay.setOnFinished(event -> {
             escapeLabel.setVisible(true);
 
-            PauseTransition hideDelay = new PauseTransition(Duration.seconds(5));
+            PauseTransition hideDelay = new PauseTransition(Duration.seconds(10));
             hideDelay.setOnFinished(e -> escapeLabel.setVisible(false));
             hideDelay.play();
         });
@@ -306,14 +305,12 @@ public class GameScreenController extends BaseScreenController {
         centerTitleLabel.setText(turnText);
     }
 
-
     public void clearLapillusButtons() {
         for (LapillusButton b : lapilliButtons) {
             b.getStyleClass().remove("available-position");
             b.getStyleClass().remove("selected-lapillus");
         }
     }
-
 
     private void updateButtonPositions() {
         double containerWidth = circularButtonContainer.getWidth();
@@ -393,7 +390,6 @@ public class GameScreenController extends BaseScreenController {
     public void placeLapillus(int newPosition, String style) {
         lapilliButtons.get(newPosition).getStyleClass().add(style);
     }
-
 
     public Button getBackButton() {
         return backButton;

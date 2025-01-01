@@ -24,7 +24,7 @@
 
     <VBox alignment="CENTER"
           spacing="25"
-          styleClass="result-overlay"
+          styleClass="menu"
           maxWidth="500"
           minWidth="400">
 
@@ -40,7 +40,13 @@
                   focusTraversable="false"
         />
 
+        <Button fx:id="rematchButton"
+                text="Rematch"
+                onAction="#onRematchedClicked"
+                styleClass="base-button"/>
+
         <HBox spacing="15" alignment="CENTER">
+            
             <Button fx:id="mainMenuButton"
                     text="Main Menu"
                     onAction="#switchToMainMenu"
@@ -49,12 +55,7 @@
             <Button fx:id="quitButton"
                     text="Quit"
                     onAction="#onQuitClicked"
-                    styleClass="base-button"/>
-
-            <Button fx:id="rematchButton"
-                    text="Rematch"
-                    onAction="#onRematchedClicked"
-                    styleClass="base-button"/>
+                    styleClass="quit-button"/>
         </HBox>
 
     </VBox>

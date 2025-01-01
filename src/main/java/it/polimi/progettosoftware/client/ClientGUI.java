@@ -7,6 +7,7 @@ import it.polimi.progettosoftware.client.view.GUI.screens.*;
 import it.polimi.progettosoftware.server.ConnectionUtil;
 import it.polimi.progettosoftware.server.model.Board;
 import it.polimi.progettosoftware.server.model.Lobby;
+import it.polimi.progettosoftware.server.model.Message;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.stage.Stage;
@@ -174,6 +175,12 @@ public class ClientGUI extends Client implements Runnable {
             case "LAPILLUSMOVED":
                 updateBoardMoveLapillus((Board) streamObjects.get(1), (int) streamObjects.get(2), (int) streamObjects.get(3));
                 break;
+            case "MESSSAGE":
+                if (this.getLobby().getScreen().equals("game"))
+                    mainGameController.sendMessage((Message) streamObjects.get(1));
+                else
+                    waitingRoomController.sendMessage((Message) streamObjects.get(1));
+                break;
             case "STARTGAME":
                 startGame();
                 break;
@@ -237,11 +244,12 @@ public class ClientGUI extends Client implements Runnable {
      */
     public void disableAll() {
         Platform.runLater(() -> {
-            if (lobby != null && lobby.isInGame()) {
+            if (lobby != null && lobby.getScreen().equals("game")) {
                 mainGameController.getCircularButtonContainer().setDisable(true);
                 mainGameController.getSaveButton().setDisable(true);
                 mainGameController.getBackButton().setText("Return Home");
-                mainGameController.setCenterTitleLabel("YOU WIN\nYour opponent has surrendered");
+                mainGameController.setEscapeLabel("YOU WIN");
+                mainGameController.setCenterTitleLabel("Your opponent has surrendered");
             }
         });
     }

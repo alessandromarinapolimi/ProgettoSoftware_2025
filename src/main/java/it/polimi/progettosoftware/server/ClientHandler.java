@@ -1,10 +1,7 @@
 package it.polimi.progettosoftware.server;
 
 
-import it.polimi.progettosoftware.server.model.Board;
-import it.polimi.progettosoftware.server.model.Game;
-import it.polimi.progettosoftware.server.model.Lobby;
-import it.polimi.progettosoftware.server.model.User;
+import it.polimi.progettosoftware.server.model.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -143,6 +140,12 @@ public class ClientHandler implements Runnable {
                 break;
             case "REMOVEPLAYERFROMLOBBY":
                 removePlayerFromLobby(lobby);
+                break;
+            case "CHAT":
+                Message newMessage = (Message) streamObjects.get(1);
+                lobby.newMessage(newMessage);
+                this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
+                this.server.broadcastLobby("MESSSAGE", this.code, newMessage);
                 break;
             case "STARTNEWGAME":
                 startNewGame(gameController, lobby);
@@ -398,6 +401,7 @@ public class ClientHandler implements Runnable {
 
     public void rematchLobby() throws Exception {
         Lobby lobby = this.server.getLobby(this.code);
+        if (lobby.getPlayers().size() < 2) return;
         lobby.rematch();
         if (lobby.getRematch())
             startNewGame(this.server.getGameController(this.code), lobby);

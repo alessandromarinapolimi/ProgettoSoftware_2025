@@ -33,11 +33,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
     private static void playerQuit() {
         if (client.getLobby().getMode().equals("new")) client.sendMessages("REMOVEPLAYERFROMLOBBY");
         else client.sendMessages("LOADQUIT", client.getPlayer().isMaster());
-    }
-
-    @FXML
-    private void onSendMessage() {
-        // Implementazione del metodo di invio da aggiungere qui
+        client.setPlayer(new User());
     }
 
     @Override

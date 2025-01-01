@@ -11,7 +11,7 @@ import java.util.ArrayList;
 public class Lobby implements Serializable {
 
     private final ArrayList<User> players;
-    private final ArrayList<String> chat;
+    private final ArrayList<Message> chat;
     private String code;
     private ArrayList<User> ranking;
     private int isPreGameEnded;
@@ -341,7 +341,7 @@ public class Lobby implements Serializable {
      *
      * @return the list of chat messages.
      */
-    public ArrayList<String> getChat() {
+    public ArrayList<Message> getChat() {
         return this.chat;
     }
 
@@ -350,7 +350,7 @@ public class Lobby implements Serializable {
      *
      * @param newMessage the new chat message.
      */
-    public void newMessage(String newMessage) {
+    public void newMessage(Message newMessage) {
         this.chat.add(newMessage);
     }
 
