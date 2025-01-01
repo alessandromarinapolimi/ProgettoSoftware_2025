@@ -102,17 +102,14 @@ public class WaitingRoomScreenController extends BaseScreenController {
     }
 
     @FXML
-    @Override
-    void switchToMainMenu() {
+    void switchToMainMenuWaiting() {
         GUIController.changeScene("/fxml/StartScreen.fxml");
-
         playerQuit();
     }
 
 
     @FXML
-    @Override
-    void onQuitClicked() {
+    void onQuitClickedWaiting() {
         Platform.exit();
         if (client.getLobby() != null) {
             playerQuit();

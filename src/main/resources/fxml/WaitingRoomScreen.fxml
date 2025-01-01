@@ -48,7 +48,7 @@
         <HBox spacing="15" alignment="CENTER">
 
             <Button text="BACK"
-                    onAction="#switchToMainMenu"
+                    onAction="#switchToMainMenuWaiting"
                     styleClass="base-button, secondary-button"/>
 
             <Button fx:id="startNewGameButton"
@@ -67,7 +67,7 @@
 
             <Button fx:id="quitButton"
                     text="QUIT"
-                    onAction="#onQuitClicked"
+                    onAction="#onQuitClickedWaiting"
                     styleClass="quit-button, secondary-button"/>
         </HBox>
         <VBox spacing="10" styleClass="chat-container">
