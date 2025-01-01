@@ -7,7 +7,6 @@ import it.polimi.progettosoftware.client.view.GUI.screens.*;
 import it.polimi.progettosoftware.server.ConnectionUtil;
 import it.polimi.progettosoftware.server.model.Board;
 import it.polimi.progettosoftware.server.model.Lobby;
-import it.polimi.progettosoftware.server.model.Message;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.stage.Stage;
@@ -45,7 +44,6 @@ public class ClientGUI extends Client implements Runnable {
     }
 
     public static void launch(String[] args, String ipAddress) throws IOException {
-        // Use Platform.startup to ensure JavaFX Toolkit is initialized
         Platform.startup(() -> {
             try {
                 // Set up connection
@@ -124,7 +122,7 @@ public class ClientGUI extends Client implements Runnable {
         while (!disconnection) {
             List<Object> streamObjects = readObjects(in);
             if (!streamObjects.isEmpty()) {
-                System.out.println(streamObjects.get(0));
+                //  System.out.println(streamObjects.get(0));
                 if (streamObjects.get(0) == null) {
                     streamObjects.set(0, "CLOSE");
                 }
@@ -175,11 +173,12 @@ public class ClientGUI extends Client implements Runnable {
             case "LAPILLUSMOVED":
                 updateBoardMoveLapillus((Board) streamObjects.get(1), (int) streamObjects.get(2), (int) streamObjects.get(3));
                 break;
-            case "MESSSAGE":
+            case "MESSAGE":
+                this.lobby = (Lobby) streamObjects.get(1);
                 if (this.getLobby().getScreen().equals("game"))
-                    mainGameController.sendMessage((Message) streamObjects.get(1));
+                    mainGameController.sendMessage(this.lobby.getChat().getLast());
                 else
-                    waitingRoomController.sendMessage((Message) streamObjects.get(1));
+                    waitingRoomController.sendMessage(this.lobby.getChat().getLast());
                 break;
             case "STARTGAME":
                 startGame();
@@ -187,12 +186,12 @@ public class ClientGUI extends Client implements Runnable {
             case "ENDGAME":
                 endGame((Lobby) streamObjects.get(1), (Board) streamObjects.get(2));
                 break;
-            case "DISABLEALL": // todo da rifare
+            case "DISABLEALL":
                 if (mainGameController != null)
-                    disableAll();
+                    disableAll((boolean) streamObjects.get(1));
                 break;
             case "STARTPINGING":
-                //  new Thread(this::pong).start();
+                new Thread(this::pong).start();
                 break;
             case "RESETLOAD":
                 this.setPlayer(new User());
@@ -200,11 +199,6 @@ public class ClientGUI extends Client implements Runnable {
             case "STOPPINGING":
                 quit();
                 break;
-
-//            case "SHOWALERT":
-//                showAlert((String) streamObjects.get(1));
-//                break;
-
             default:
                 break;
         }
@@ -213,8 +207,8 @@ public class ClientGUI extends Client implements Runnable {
     private void quit() {
         System.out.println("Client " + this + " stopped");
         if (pingTimer != null) {
-            pingTimer.cancel();  // Ferma il timer
-            pingTimer.purge();   // Rimuove le task cancellate
+            pingTimer.cancel();
+            pingTimer.purge();
             pingTimer = null;
         }
     }
@@ -230,7 +224,7 @@ public class ClientGUI extends Client implements Runnable {
                     sendMessages("PONG");
                 } else {
                     GUIApplication.showAlert("DISCONNECTED FROM THE SERVER");
-                    disableAll();
+                    disableAll(false);
                     disconnection = true;
                     quit();
                 }
@@ -242,14 +236,18 @@ public class ClientGUI extends Client implements Runnable {
     /**
      * Disables all GUI elements when a player is disconnected.
      */
-    public void disableAll() {
+    public void disableAll(boolean notDisconnected) {
+        if (lobby == null || !lobby.getScreen().equals("game")) return;
         Platform.runLater(() -> {
-            if (lobby != null && lobby.getScreen().equals("game")) {
-                mainGameController.getCircularButtonContainer().setDisable(true);
-                mainGameController.getSaveButton().setDisable(true);
+            mainGameController.getCircularButtonContainer().setDisable(true);
+            mainGameController.getSaveButton().setDisable(true);
+            if (notDisconnected) {
                 mainGameController.getBackButton().setText("Return Home");
                 mainGameController.setEscapeLabel("YOU WIN");
                 mainGameController.setCenterTitleLabel("Your opponent has surrendered");
+            } else {
+                mainGameController.setEscapeLabel("DISCONNECTED");
+                mainGameController.setCenterTitleLabel("Connection with the server has been interrupted");
             }
         });
     }

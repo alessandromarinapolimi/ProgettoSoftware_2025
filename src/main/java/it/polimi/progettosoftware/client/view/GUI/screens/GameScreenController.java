@@ -86,7 +86,6 @@ public class GameScreenController extends BaseScreenController {
     }
 
     private void setupChat() {
-        // Setup chat dragging
         chatHeader.setOnMousePressed(event -> {
             dragDeltaX = chatContainer.getLayoutX() - event.getSceneX();
             dragDeltaY = chatContainer.getLayoutY() - event.getSceneY();
@@ -96,8 +95,7 @@ public class GameScreenController extends BaseScreenController {
             double newX = event.getSceneX() + dragDeltaX;
             double newY = event.getSceneY() + dragDeltaY;
 
-            // Mantieni la chat all'interno dei bordi della finestra
-            double maxX = root.getWidth() - chatContainer.getWidth() - 20; // 20 è il padding
+            double maxX = root.getWidth() - chatContainer.getWidth() - 20;
             double maxY = root.getHeight() - chatContainer.getHeight() - 20;
 
             newX = Math.max(20, Math.min(newX, maxX));
@@ -105,17 +103,15 @@ public class GameScreenController extends BaseScreenController {
 
             AnchorPane.setLeftAnchor(chatContainer, newX);
             AnchorPane.setTopAnchor(chatContainer, newY);
-            // Rimuovi gli anchor right e bottom quando si trascina
+
             AnchorPane.setRightAnchor(chatContainer, null);
             AnchorPane.setBottomAnchor(chatContainer, null);
         });
 
-        // Setup chat resizing
         setupResizeHandle(rightResize, true, false);
         setupResizeHandle(bottomResize, false, true);
         setupResizeHandle(cornerResize, true, true);
 
-        // Initial setup to make sure chat is properly positioned
         Platform.runLater(() -> {
             double initX = root.getWidth() - chatContainer.getPrefWidth() - 20;
             double initY = root.getHeight() - chatContainer.getPrefHeight() - 20;
@@ -216,13 +212,11 @@ public class GameScreenController extends BaseScreenController {
     }
 
     private void setupLapillusButtons() {
-        // Create all buttons (0-8) and add them to the list
         for (int i = 0; i <= 8; i++) {
             LapillusButton button = createButton(i);
             lapilliButtons.add(button);
         }
 
-        // Add all buttons to the container
         circularButtonContainer.getChildren().addAll(lapilliButtons);
 
         circularButtonContainer.widthProperty().addListener((obs, oldVal, newVal) -> updateButtonPositions());
@@ -230,16 +224,13 @@ public class GameScreenController extends BaseScreenController {
     }
 
     private void showAvailablePositions(int index) {
-        // Caso speciale per index = 8 (centro)
         if (index == 8) {
             for (int i = 0; i < 8; i++) isLapillusButtonEmpty(i);
             return;
         }
 
-        // Controllo posizione centrale e opposta
         if (isLapillusButtonEmpty(8)) isLapillusButtonEmpty(index < 4 ? index + 4 : index - 4);
 
-        // Scansione in senso orario e antiorario usando un contatore
         applyAvailable((index + 1) % 8, 1);
         applyAvailable((index + 7) % 8, 7);
     }
@@ -318,7 +309,6 @@ public class GameScreenController extends BaseScreenController {
         double scale = containerWidth / BASE_WINDOW_WIDTH;
         double currentButtonSize = BASE_BUTTON_SIZE * scale;
 
-        // Update button sizes
         for (LapillusButton button : lapilliButtons) {
             button.setPrefSize(currentButtonSize, currentButtonSize);
             button.setMinSize(currentButtonSize, currentButtonSize);
@@ -329,12 +319,10 @@ public class GameScreenController extends BaseScreenController {
         double centerY = containerHeight / 2;
         double radius = Math.min(centerX, centerY) * 0.57;
 
-        // Position center button (index 8)
         LapillusButton centerButton = lapilliButtons.get(8);
         centerButton.setLayoutX(centerX - currentButtonSize / 2);
         centerButton.setLayoutY(centerY - currentButtonSize / 2);
 
-        // Position outer buttons according to specified layout
         for (int i = 0; i < 8; i++) {
             LapillusButton button = lapilliButtons.get(i);
             double x, y;

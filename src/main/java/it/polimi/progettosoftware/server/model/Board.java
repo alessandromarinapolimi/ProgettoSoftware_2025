@@ -61,7 +61,7 @@ public class Board implements Serializable {
     public boolean hasPlayerWon(@NotNull User player) {
         int id = player.getId();
         int score = player.getScore();
- 
+
         return this.lapilli.get(8).getId() == id ? score == 12 : score == 21 || this.isTrioAtIndex(id, 0, 6, 7) || this.isTrio(id);
     }
 
@@ -81,19 +81,15 @@ public class Board implements Serializable {
     }
 
     public boolean validPosition(int newPosition, int oldPosition) {
-        // Caso speciale per la posizione centrale
         if (oldPosition == 8) return availablePositions[newPosition];
 
-        // Controlla se la nuova posizione è al centro
         if (newPosition == 8) return availablePositions[8];
 
-        // Controlla se la nuova posizione è quella opposta (attraverso il centro)
         if (availablePositions[8]) {
             int oppositeIndex = oldPosition < 4 ? oldPosition + 4 : oldPosition - 4;
             if (newPosition == oppositeIndex) return availablePositions[oppositeIndex];
         }
 
-        // Controlla le posizioni adiacenti in senso orario e in senso antiorario
         return isValid(newPosition, oldPosition, (oldPosition + 1) % 8, 1) || isValid(newPosition, oldPosition, (oldPosition + 7) % 8, 7);
     }
 

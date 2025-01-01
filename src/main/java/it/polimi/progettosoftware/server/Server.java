@@ -110,11 +110,9 @@ public class Server implements Runnable {
     }
 
     public void deleteController(String code) {
-        // Rimuove il controller dalla lista dei controller
         gameControllers.removeIf(gameController ->
                 gameController.getCode().equals(code));
 
-        // Rimuove la lobby dalla lista delle lobby
         lobbies.removeIf(lobby ->
                 lobby.getCode().equals(code));
     }

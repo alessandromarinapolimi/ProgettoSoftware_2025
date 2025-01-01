@@ -68,7 +68,6 @@ public class WaitingRoomScreenController extends BaseScreenController {
         playerListView.getItems().clear();
         int currentUsername = client.getPlayer().getId();
 
-        // Add players to the list
         for (User player : lobby.getPlayers()) {
             String displayName = player.getUsername();
             if (player.getId() == currentUsername) {
@@ -88,12 +87,9 @@ public class WaitingRoomScreenController extends BaseScreenController {
                     } else {
                         setText(item);
 
-                        // Handle the second item (index 1)
                         if (getIndex() == 1) {
-                            // Disable only when in load mode AND not waiting
                             boolean shouldDisable = !lobby.playersWaiting();
                             setDisable(shouldDisable);
-                            // Update style based on disabled state
                             setStyle(shouldDisable ? "-fx-text-fill: gray;" : "");
                         } else {
                             setDisable(false);

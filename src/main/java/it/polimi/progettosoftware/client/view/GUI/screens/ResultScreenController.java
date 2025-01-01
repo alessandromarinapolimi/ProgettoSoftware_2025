@@ -23,22 +23,15 @@ public class ResultScreenController extends BaseScreenController {
     protected void initializeScreen() {
         rematchButton.setDisable(false);
         showResults(client.getLobby().getRanking());
-        showConfetti();
-    }
-
-    public void showConfetti() {
-        // todo Confetti animation logic
     }
 
     public void showResults(@NotNull List<User> players) {
         Platform.runLater(() -> {
             resultListView.getItems().clear();
 
-            // Add winner with trophy emoji
             String winnerText = "🏆 Winner: " + players.get(0).getUsername() + (players.get(0).getId() == client.getPlayer().getId() ? " (You)" : "");
             resultListView.getItems().add(winnerText);
 
-            // Add loser
             String loserText = "Runner-up: " + players.get(1).getUsername() + (players.get(1).getId() == client.getPlayer().getId() ? " (You)" : "");
             resultListView.getItems().add(loserText);
         });

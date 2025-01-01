@@ -85,7 +85,6 @@ public class GameController {
                 throw new JsonParseException("JSON file is corrupted");
             }
 
-            // Deserializza il gioco con gestione null-safety
             JsonElement gameElement = jsonData.get("game");
             if (gameElement != null && !gameElement.isJsonNull()) {
                 this.game = gson.fromJson(gameElement, Game.class);
@@ -93,12 +92,10 @@ public class GameController {
                 throw new JsonParseException("'game' missing in JSON");
             }
 
-            // Deserializza currentPlayer con valore di default
             this.currentPlayer = Optional.ofNullable(
                             gson.fromJson(jsonData.get("currentPlayer"), Integer.class))
                     .orElse(0);
 
-            // Deserializza isEnded con valore di default
             this.isEnded = Optional.ofNullable(
                             gson.fromJson(jsonData.get("isEnded"), Boolean.class))
                     .orElse(false);
@@ -123,16 +120,10 @@ public class GameController {
      * Starts a player's turn.
      */
     private void startTurn() {
-        try {
-            getCurrentPlayer().setTurnToken(true);
-            autosaveGame();
-        } catch (IndexOutOfBoundsException e) {
-            //todo solo un player nella lobby per qualche motivo
-        }
+        getCurrentPlayer().setTurnToken(true);
+        autosaveGame();
     }
 
-
-    // PLACE LAPILLUS
 
     /**
      * Places a lapillus on the board.
@@ -234,7 +225,6 @@ public class GameController {
     /**
      * Ends the game and calculates scores.
      */
-    // End Game
     public void endGame() {
         Lobby lobby = this.game.getLobby();
         this.reorderPlayersByScore(lobby);

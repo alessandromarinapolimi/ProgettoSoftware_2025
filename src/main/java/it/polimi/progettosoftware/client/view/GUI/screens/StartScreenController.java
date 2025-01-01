@@ -38,42 +38,35 @@ public class StartScreenController extends BaseScreenController {
         dialog.setTitle(title);
         dialog.setHeaderText(headerText);
 
-        // Create the custom dialog pane
         DialogPane dialogPane = dialog.getDialogPane();
         dialogPane.getStyleClass().add("dialog-overlay");
 
-        // Safely load CSS
         URL cssUrl = StartScreenController.class.getResource("/css/StartScreen.css");
         if (cssUrl != null) {
             dialogPane.getStylesheets().add(cssUrl.toExternalForm());
         }
 
-        // Add OK and Cancel buttons
         ButtonType joinButtonType = new ButtonType("Join", ButtonBar.ButtonData.OK_DONE);
         ButtonType cancelButtonType = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
         dialogPane.getButtonTypes().addAll(joinButtonType, cancelButtonType);
 
-        // Create and configure the input field
         TextField codeField = new TextField();
         codeField.setPromptText("Enter 5-letter lobby code");
         codeField.getStyleClass().add("username-field");
 
-        // Create an error label (initially hidden)
         Label errorLabel = new Label();
         errorLabel.getStyleClass().add("warning-label");
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
 
-        // Create a VBox to hold the input field and error label
         VBox content = new VBox(10);
         content.getChildren().addAll(codeField, errorLabel);
         dialogPane.setContent(content);
 
-        // Style the dialog buttons
         Node joinButton = dialogPane.lookupButton(joinButtonType);
         if (joinButton != null) {
             joinButton.getStyleClass().add("menu-button");
-            joinButton.setDisable(true); // Initially disable
+            joinButton.setDisable(true);
         }
 
         Node cancelButton = dialogPane.lookupButton(cancelButtonType);
@@ -81,34 +74,29 @@ public class StartScreenController extends BaseScreenController {
             cancelButton.getStyleClass().add("menu-button");
         }
 
-        // Add validation listener to the input field with guard against recursive calls
         codeField.textProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) return;
 
             String processedText = newValue;
             boolean textChanged = false;
 
-            // Remove non-letters
             String lettersOnly = processedText.replaceAll("[^a-zA-Z]", "");
             if (!lettersOnly.equals(processedText)) {
                 processedText = lettersOnly;
                 textChanged = true;
             }
 
-            // Truncate to 5 characters if necessary
             if (processedText.length() > 5) {
                 processedText = processedText.substring(0, 5);
                 textChanged = true;
             }
 
-            // Only update the text field if we made changes
             if (textChanged) {
                 String finalProcessedText = processedText;
                 Platform.runLater(() -> codeField.setText(finalProcessedText));
                 return;
             }
 
-            // Update UI state
             boolean isValid = processedText.length() == 5;
             if (joinButton != null) {
                 joinButton.setDisable(!isValid);
@@ -176,7 +164,6 @@ public class StartScreenController extends BaseScreenController {
     private void onJoinNewGame() {
         Dialog<String> dialog = createLobbyCodeDialog("Join Game", "Join an existing game lobby");
 
-        // Show dialog and handle result
         dialog.showAndWait().ifPresent(result -> {
             client.sendMessages("JOINNEWLOBBY", usernameField.getText(), result);
         });
@@ -206,7 +193,6 @@ public class StartScreenController extends BaseScreenController {
     private void onJoinLoadGame() {
         Dialog<String> dialog = createLobbyCodeDialog("Join Game", "Join an existing game lobby");
 
-        // Show dialog and handle result
         dialog.showAndWait().ifPresent(result -> {
             client.sendMessages("JOINLOADLOBBY", result);
         });

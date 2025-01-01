@@ -75,16 +75,12 @@ public abstract class BaseScreenController extends GUIController {
         if (scene == null) return;
         Stage stage = (Stage) scene.getWindow();
         if (stage == null) return;
-        // Set initial minimum dimensions
         stage.setMinHeight(690);
 
-        // Configure background image
         backgroundImage.setPreserveRatio(true);
 
-        // Use AtomicBoolean to prevent recursive calls
         AtomicBoolean isAdjusting = new AtomicBoolean(false);
 
-        // Single listener for both width and height
         ChangeListener<Number> dimensionListener = (obs, oldVal, newVal) -> {
             if (!isAdjusting.get()) {
                 isAdjusting.set(true);
@@ -93,10 +89,9 @@ public abstract class BaseScreenController extends GUIController {
                 double height = stage.getHeight();
                 double aspectRatio = 16.0 / 9.0;
 
-                // Calcola le dimensioni target basate su quale proprietà è cambiata
                 if (obs == stage.widthProperty()) {
                     double targetHeight = width / aspectRatio;
-                    // Usa una soglia per evitare micro-aggiustamenti
+
                     if (Math.abs(height - targetHeight) > 1) {
                         stage.setHeight(targetHeight);
                     }
@@ -107,7 +102,6 @@ public abstract class BaseScreenController extends GUIController {
                     }
                 }
 
-                // Aggiorna le dimensioni dell'immagine di sfondo
                 double sceneWidth = scene.getWidth();
                 double sceneHeight = scene.getHeight();
 
@@ -123,7 +117,6 @@ public abstract class BaseScreenController extends GUIController {
             }
         };
 
-        // Aggiungi i listener una sola volta
         stage.widthProperty().addListener(dimensionListener);
         stage.heightProperty().addListener(dimensionListener);
     }
@@ -153,6 +146,5 @@ public abstract class BaseScreenController extends GUIController {
         client.setPlayer(new User());
     }
 
-    // Template method to be implemented by concrete controllers
     protected abstract void initializeScreen();
 }

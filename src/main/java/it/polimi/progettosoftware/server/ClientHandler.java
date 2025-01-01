@@ -56,7 +56,7 @@ public class ClientHandler implements Runnable {
         while (!this.disconnection) {
             List<Object> streamObjects = readObjects(in);
             if (!streamObjects.isEmpty()) {
-                System.out.println(streamObjects.get(0));
+                //    System.out.println(streamObjects.get(0));
                 if (streamObjects.get(0).toString() == null) {
                     streamObjects.set(0, "CLOSE");
                 }
@@ -108,7 +108,7 @@ public class ClientHandler implements Runnable {
                 joinNewLobby((String) streamObjects.get(1), (String) streamObjects.get(2));
                 return;
             case "CONNECTION":
-                //    new Thread(this::ping).start();
+                new Thread(this::ping).start();
                 sendObjects("STARTPINGING");
                 return;
             case "QUIT":
@@ -144,8 +144,7 @@ public class ClientHandler implements Runnable {
             case "CHAT":
                 Message newMessage = (Message) streamObjects.get(1);
                 lobby.newMessage(newMessage);
-                this.server.broadcastLobby("UPDATELOBBY", this.code, lobby);
-                this.server.broadcastLobby("MESSSAGE", this.code, newMessage);
+                this.server.broadcastLobby("MESSAGE", this.code, lobby);
                 break;
             case "STARTNEWGAME":
                 startNewGame(gameController, lobby);
@@ -200,7 +199,7 @@ public class ClientHandler implements Runnable {
         if (!lobby.getPlayers().isEmpty()) lobby.getPlayers().get(0).setMaster(true);
         else this.server.deleteController(code);
 
-        if (lobby.getScreen().equals("game")) this.server.broadcastLobby("DISABLEALL", code);
+        if (lobby.getScreen().equals("game")) this.server.broadcastLobby("DISABLEALL", code, true);
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", code, lobby);
     }
 
@@ -288,7 +287,7 @@ public class ClientHandler implements Runnable {
     private void quit() {
         if (pingTimer != null) {
             pingTimer.cancel();
-            pingTimer.purge();   // Rimuove le task cancellate
+            pingTimer.purge();
             pingTimer = null;
         }
     }
@@ -309,9 +308,8 @@ public class ClientHandler implements Runnable {
                 int index = random.nextInt(alphabet.length());
                 result.append(alphabet.charAt(index));
             }
-            // todo usare getGameController()
             String currentCode = result.toString();
-            // Verifica se il codice già esiste
+
             boolean codeExists = server.getLobbies().stream()
                     .anyMatch(lobby -> lobby.getCode().equals(currentCode));
 
@@ -412,7 +410,7 @@ public class ClientHandler implements Runnable {
         ArrayList<User> players = lobby.getPlayers();
         this.disconnection = true;
         this.server.getClientList().remove(this);
-        this.server.broadcastLobby("DISABLEALL", this.code);
+        this.server.broadcastLobby("DISABLEALL", this.code, false);
         if (!players.isEmpty() && players.contains(this.player)) {
             removePlayerFromLobby(lobby);
             if (lobby.getPlayersNumber() == 0) {
