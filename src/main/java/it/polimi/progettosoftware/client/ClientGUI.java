@@ -236,6 +236,8 @@ public class ClientGUI extends Client implements Runnable {
         Platform.runLater(() -> {
             mainGameController.getCircularButtonContainer().setDisable(true);
             mainGameController.getSaveButton().setDisable(true);
+            mainGameController.getBackButton().setDisable(true);
+            mainGameController.getSurrenderButton().setDisable(true);
 
             mainGameController.setEscapeLabel("DISCONNECTED");
             mainGameController.setCenterTitleLabel("Connection with the server has been interrupted");

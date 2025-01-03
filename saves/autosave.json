@@ -47,7 +47,7 @@
       "players": [
         {
           "lapilli": 0,
-          "username": "asd",
+          "username": "sad",
           "turnToken": true,
           "isMaster": true,
           "score": 0,
@@ -62,14 +62,14 @@
           "id": 1
         }
       ],
-      "code": "GNDAO",
+      "code": "PMEQB",
       "ranking": [],
       "isPreGameEnded": 0,
-      "isWaiting": true,
+      "isWaiting": false,
       "rematch": 0,
       "mode": "new",
-      "playersWaiting": 2,
-      "screen": "waiting"
+      "playersWaiting": 0,
+      "screen": "result"
     }
   },
   "currentPlayer": 0,
