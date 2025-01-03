@@ -183,15 +183,6 @@ public class Lobby implements Serializable {
     }
 
     /**
-     * Sets the ranking of players in the lobby.
-     *
-     * @param ranking the new ranking.
-     */
-    public void setRanking(ArrayList<User> ranking) {
-        this.ranking = ranking;
-    }
-
-    /**
      * Gets the number of players in the lobby.
      *
      * @return the number of players.
@@ -362,11 +353,5 @@ public class Lobby implements Serializable {
         this.ranking = this.players.stream()
                 .sorted(Comparator.comparingInt(User::getScore).reversed())
                 .collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    public int getPlayerByIndex(int id) {
-        for (int i = 0; i < players.size(); i++)
-            if (players.get(i).getId() == id) return i;
-        return -1;
     }
 }

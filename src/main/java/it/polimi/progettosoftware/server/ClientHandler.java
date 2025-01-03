@@ -56,7 +56,7 @@ public class ClientHandler implements Runnable {
         while (!this.disconnection) {
             List<Object> streamObjects = readObjects(in);
             if (!streamObjects.isEmpty()) {
-                System.out.println(streamObjects.get(0));
+                // System.out.println(streamObjects.get(0));
                 if (streamObjects.getFirst().toString() == null) {
                     streamObjects.set(0, "CLOSE");
                 }
@@ -114,7 +114,7 @@ public class ClientHandler implements Runnable {
                 joinLoadLobby((String) streamObjects.get(1));
                 return;
             case "CONNECTION":
-                //    new Thread(this::ping).start();
+                new Thread(this::ping).start();
                 sendObjects("STARTPINGING");
                 return;
             case "QUIT":

@@ -122,7 +122,7 @@ public class ClientGUI extends Client implements Runnable {
         while (!disconnection) {
             List<Object> streamObjects = readObjects(in);
             if (!streamObjects.isEmpty()) {
-                System.out.println(streamObjects.get(0));
+                // System.out.println(streamObjects.get(0));
                 if (streamObjects.getFirst() == null) {
                     streamObjects.set(0, "CLOSE");
                 }
@@ -191,7 +191,7 @@ public class ClientGUI extends Client implements Runnable {
                 this.setPlayer(new User());
                 break;
             case "STARTPINGING":
-                //   new Thread(this::pong).start();
+                new Thread(this::pong).start();
                 break;
             case "STOPPINGING":
                 quit();
