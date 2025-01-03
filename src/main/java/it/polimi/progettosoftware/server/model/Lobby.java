@@ -354,4 +354,9 @@ public class Lobby implements Serializable {
                 .sorted(Comparator.comparingInt(User::getScore).reversed())
                 .collect(Collectors.toCollection(ArrayList::new));
     }
+
+    public void resetTurns() {
+        players.getFirst().setTurnToken(true);
+        players.getLast().setTurnToken(false);
+    }
 }

@@ -208,7 +208,7 @@ public class ClientHandler implements Runnable {
     public void joinNewLobby(String username, String code) {
         Lobby lobby = this.server.getLobby(code);
         if (lobby == null || lobby.getMode().equals("load")) return;
-        this.code = code;
+        this.code = lobby.getCode();
         this.player = new User(username, lobby.newId());
         lobby.playerJoinWaiting();
         lobby.addPlayer(this.player);
@@ -219,7 +219,7 @@ public class ClientHandler implements Runnable {
         Lobby lobby = this.server.getLobby(code);
         if (lobby == null || lobby.getMode().equals("new") || lobby.playersWaiting()) return;
 
-        this.code = code;
+        this.code = lobby.getCode();
         this.player = lobby.getPlayers().get(1);
         lobby.playerJoinWaiting();
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", this.code, lobby);
@@ -258,7 +258,7 @@ public class ClientHandler implements Runnable {
 
     private void createLobby(User player) throws IOException {
         this.player = player;
-        this.code = createLobbyCode();
+        this.code = "HOSTED" + createLobbyCode();
 
         Lobby lobby = createNewLobby(this.code);
         lobby.addPlayer(this.player);
@@ -320,8 +320,8 @@ public class ClientHandler implements Runnable {
     }
 
     private void startNewGame(@NotNull GameController gameController, @NotNull Lobby lobby) throws IOException {
-        gameController.newGame();
         lobby.resetChat();
+        gameController.newGame();
         startGame(gameController, lobby);
     }
 
@@ -400,8 +400,7 @@ public class ClientHandler implements Runnable {
         Lobby lobby = this.server.getLobby(this.code);
         if (lobby.getPlayers().size() < 2) return;
         lobby.rematch();
-        if (lobby.getRematch())
-            startNewGame(this.server.getGameController(this.code), lobby);
+        if (lobby.getRematch()) startNewGame(this.server.getGameController(this.code), lobby);
     }
 
 

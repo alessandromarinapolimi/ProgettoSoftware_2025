@@ -44,6 +44,7 @@ public class GameController {
         this.giveLapilliToPlayers();
         Lobby lobby = this.game.getLobby();
         lobby.resetRanking();
+        lobby.resetTurns();
         lobby.resetRematch();
         this.startTurn();
         this.game = new Game(lobby);

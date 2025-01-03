@@ -387,9 +387,7 @@ public class ClientGUI extends Client implements Runnable {
 
     private @NotNull User player() {
         ArrayList<User> players = lobby.getPlayers();
-        for (User user : players) {
-            if (user.getId() == Client.player.getId()) return user;
-        }
+        for (User user : players) if (Client.player != null && user.getId() == Client.player.getId()) return user;
 
         User firstPlayer = players.get(0);
 

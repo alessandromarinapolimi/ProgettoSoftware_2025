@@ -75,8 +75,16 @@ public class Server implements Runnable {
     }
 
     public Lobby getLobby(String code) {
+        if (code == null || code.length() != 5) {
+            return null;
+        }
+
         return this.lobbies.stream()
-                .filter(lobby -> lobby.getCode().equals(code))
+                .filter(lobby -> {
+                    String lobbyCode = lobby.getCode();
+                    String lastFiveLetters = lobbyCode.substring(lobbyCode.length() - 5);
+                    return lastFiveLetters.equals(code);
+                })
                 .findFirst()
                 .orElse(null);
     }
@@ -123,10 +131,9 @@ public class Server implements Runnable {
 
 
     public Lobby getFreeLobby() {
-        for (Lobby lobby : lobbies) {
-            if (lobby.getPlayers().size() < 2 && (lobby.getScreen().equals("waiting")))
+        for (Lobby lobby : lobbies)
+            if (!lobby.getCode().startsWith("HOSTED") && lobby.getPlayers().size() < 2 && lobby.getScreen().equals("waiting"))
                 return lobby;
-        }
         return null;
     }
 }

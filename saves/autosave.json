@@ -2,19 +2,24 @@
   "game": {
     "board": {
       "availablePositions": [
+        false,
+        false,
         true,
         true,
         true,
         true,
         true,
-        true,
-        true,
-        true,
-        true
+        false,
+        false
       ],
       "lapilli": [
         {
-          "id": -1
+          "color": "black",
+          "id": 0
+        },
+        {
+          "color": "white",
+          "id": 1
         },
         {
           "id": -1
@@ -32,13 +37,12 @@
           "id": -1
         },
         {
-          "id": -1
+          "color": "black",
+          "id": 0
         },
         {
-          "id": -1
-        },
-        {
-          "id": -1
+          "color": "white",
+          "id": 1
         }
       ]
     },
@@ -46,30 +50,30 @@
       "chat": [],
       "players": [
         {
-          "lapilli": 0,
+          "lapilli": 2,
           "username": "asd",
           "turnToken": true,
           "isMaster": true,
-          "score": 0,
+          "score": 13,
           "id": 0
         },
         {
-          "lapilli": 0,
-          "username": "asd",
+          "lapilli": 2,
+          "username": "zcx",
           "turnToken": false,
           "isMaster": false,
-          "score": 0,
+          "score": 12,
           "id": 1
         }
       ],
-      "code": "OYDMH",
+      "code": "AFHQO",
       "ranking": [],
       "isPreGameEnded": 0,
-      "isWaiting": true,
+      "isWaiting": false,
       "rematch": 0,
       "mode": "new",
-      "playersWaiting": 2,
-      "screen": "waiting"
+      "playersWaiting": 0,
+      "screen": "game"
     }
   },
   "currentPlayer": 0,

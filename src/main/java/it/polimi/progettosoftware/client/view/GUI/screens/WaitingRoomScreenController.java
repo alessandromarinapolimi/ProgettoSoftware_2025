@@ -58,9 +58,15 @@ public class WaitingRoomScreenController extends BaseScreenController {
         });
     }
 
-    private void updateCode(String code) {
-        if (lobbyCodeLabel != null)
-            lobbyCodeLabel.setText("Lobby code: " + code);
+    private void updateCode(@NotNull String code) {
+        String displayCode = code;
+        if (code.startsWith("HOSTED")) {
+            displayCode = code.substring(6);
+        }
+
+        if (lobbyCodeLabel != null) {
+            lobbyCodeLabel.setText("Lobby code: " + displayCode);
+        }
     }
 
     private void updatePlayerList(Lobby lobby) {
@@ -157,7 +163,9 @@ public class WaitingRoomScreenController extends BaseScreenController {
     @FXML
     private void onCopyCode() {
         String code = client.getLobby().getCode();
-
+        if (code.startsWith("HOSTED")) {
+            code = code.substring(6);
+        }
         final ClipboardContent content = new ClipboardContent();
         content.putString(code);
         Clipboard.getSystemClipboard().setContent(content);
