@@ -86,11 +86,16 @@
             </HBox>
 
             <VBox spacing="15" alignment="CENTER">
-                <Button fx:id="backButton"
+                <Button fx:id="surrenderButton"
                         text="Surrender"
-                        onAction="#switchToMainMenu"
+                        onAction="#onSurrenderClicked"
                         styleClass="base-button"/>
 
+                <Button fx:id="backButton"
+                        text="Leave Match"
+                        onAction="#switchToMainMenu"
+                        styleClass="base-button"/>
+                
                 <Button fx:id="saveButton"
                         text="SAVE"
                         onAction="#onSaveCLicked"

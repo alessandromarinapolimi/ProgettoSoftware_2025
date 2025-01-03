@@ -1,6 +1,8 @@
 package it.polimi.progettosoftware.server.model;
 
 
+import org.jetbrains.annotations.NotNull;
+
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -358,5 +360,15 @@ public class Lobby implements Serializable {
     public void resetTurns() {
         players.getFirst().setTurnToken(true);
         players.getLast().setTurnToken(false);
+    }
+
+    public void playerSurrender(@NotNull User user) {
+        if (players.get(0).getId() == user.getId()) {
+            players.get(0).setScore(0);
+            players.get(1).setScore(21);
+        } else {
+            players.get(0).setScore(21);
+            players.get(1).setScore(0);
+        }
     }
 }

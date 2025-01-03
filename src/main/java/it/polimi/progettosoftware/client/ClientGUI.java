@@ -184,8 +184,8 @@ public class ClientGUI extends Client implements Runnable {
             case "DISABLEALL":
                 disableAll();
                 break;
-            case "SURRENDER":
-                surrender((Lobby) streamObjects.get(1));
+            case "LEAVE":
+                leave((Lobby) streamObjects.get(1));
                 break;
             case "RESETLOAD":
                 this.setPlayer(new User());
@@ -262,15 +262,16 @@ public class ClientGUI extends Client implements Runnable {
         return delayThread;
     }
 
-    public void surrender(Lobby lobby) {
+    public void leave(Lobby lobby) {
         if (lobby == null || !lobby.getScreen().equals("game")) return;
         Platform.runLater(() -> {
             mainGameController.getCircularButtonContainer().setDisable(true);
             mainGameController.getSaveButton().setDisable(true);
             mainGameController.getBackButton().setDisable(true);
+            mainGameController.getSurrenderButton().setDisable(true);
 
             mainGameController.setEscapeLabel("YOU WIN");
-            mainGameController.setCenterTitleLabel("Your opponent has surrendered");
+            mainGameController.setCenterTitleLabel("Your opponent has left");
             Thread delayThread = bringToResultScreen(lobby);
             delayThread.start();
         });

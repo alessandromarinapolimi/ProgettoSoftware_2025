@@ -148,6 +148,9 @@ public class ClientHandler implements Runnable {
             case "STARTNEWGAME":
                 startNewGame(gameController, lobby);
                 break;
+            case "SURRENDER":
+                surrender(gameController, lobby, (User) streamObjects.get(1));
+                break;
             case "CLOSE":
                 close(lobby);
                 break;
@@ -158,6 +161,11 @@ public class ClientHandler implements Runnable {
                 loadQuit(this.server.getLobby(this.code), (boolean) streamObjects.get(1));
                 break;
         }
+    }
+
+    private void surrender(@NotNull GameController gameController, @NotNull Lobby lobby, User user) {
+        lobby.playerSurrender(user);
+        endGame(lobby, gameController);
     }
 
 
@@ -201,7 +209,7 @@ public class ClientHandler implements Runnable {
 
         if (lobby.getScreen().equals("game")) {
             lobby.setScreen("result");
-            this.server.broadcastLobby("SURRENDER", code, lobbySurrender);
+            this.server.broadcastLobby("LEAVE", code, lobbySurrender);
         }
     }
 

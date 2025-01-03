@@ -22,6 +22,8 @@ public class GameScreenController extends BaseScreenController {
     private static final double BASE_WINDOW_WIDTH = 1280.0;
     private final List<LapillusButton> lapilliButtons;
     @FXML
+    private Button surrenderButton;
+    @FXML
     private Button saveButton;
     @FXML
     private Button backButton;
@@ -388,6 +390,14 @@ public class GameScreenController extends BaseScreenController {
 
     public void onSaveCLicked() {
         client.sendMessages("SAVEGAME");
+    }
+
+    public void onSurrenderClicked() {
+        client.sendMessages("SURRENDER", client.getPlayer());
+    }
+
+    public Button getSurrenderButton() {
+        return surrenderButton;
     }
 
 }
