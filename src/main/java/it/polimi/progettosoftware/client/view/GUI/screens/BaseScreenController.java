@@ -2,6 +2,7 @@ package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
 import it.polimi.progettosoftware.client.view.GUI.GUIResourceManager;
+import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.Message;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
@@ -133,6 +134,7 @@ public abstract class BaseScreenController extends GUIController {
         client.sendMessages("QUIT");
 
         client.setPlayer(new User());
+        client.setLobby(new Lobby());
     }
 
     protected void handleEscapeKey() {
@@ -144,6 +146,7 @@ public abstract class BaseScreenController extends GUIController {
         client.sendMessages("REMOVEPLAYERFROMLOBBY");
 
         client.setPlayer(new User());
+        client.setLobby(new Lobby());
     }
 
     protected abstract void initializeScreen();

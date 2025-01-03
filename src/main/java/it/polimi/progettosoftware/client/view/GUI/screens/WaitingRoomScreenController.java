@@ -34,6 +34,7 @@ public class WaitingRoomScreenController extends BaseScreenController {
         if (client.getLobby().getMode().equals("new")) client.sendMessages("REMOVEPLAYERFROMLOBBY");
         else client.sendMessages("LOADQUIT", client.getPlayer().isMaster());
         client.setPlayer(new User());
+        client.setLobby(new Lobby());
     }
 
     @Override

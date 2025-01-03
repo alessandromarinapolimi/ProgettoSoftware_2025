@@ -1,17 +1,18 @@
 package it.polimi.progettosoftware.server.model;
 
 
-import java.io.Serializable;
+import java.io.*;
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 
 /**
  * Represents a lobby in the system, managing players, chat, and game state.
  */
 public class Lobby implements Serializable {
 
-    private final ArrayList<User> players;
     private final ArrayList<Message> chat;
+    private ArrayList<User> players;
     private String code;
     private ArrayList<User> ranking;
     private int isPreGameEnded;
@@ -55,6 +56,24 @@ public class Lobby implements Serializable {
         this.chat = new ArrayList<>();
     }
 
+    public <T extends Serializable> T deepCopy() {
+        try {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            ObjectOutputStream oos = new ObjectOutputStream(bos);
+            oos.writeObject(this);
+            oos.flush();
+            oos.close();
+
+            ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
+            ObjectInputStream ois = new ObjectInputStream(bis);
+            @SuppressWarnings("unchecked")
+            T copy = (T) ois.readObject();
+            ois.close();
+            return copy;
+        } catch (IOException | ClassNotFoundException e) {
+            throw new RuntimeException("Error during deep copy", e);
+        }
+    }
 
     /**
      * Adds a player to the lobby if the maximum number of players is not exceeded.
@@ -69,21 +88,27 @@ public class Lobby implements Serializable {
 
     /**
      * Removes a player from the lobby based on their ID.
-     *
-     * @param id the ID of the player to remove.
      */
-    public void removePlayer(int id) {
+    public void removePlayer(int index) {
         if (players.isEmpty()) {
             throw new IllegalStateException("Lobby is empty");
         }
 
-        Iterator<User> iterator = players.iterator();
-        while (iterator.hasNext()) {
-            if (iterator.next().getId() == id) {
-                iterator.remove();
-                return;
+        this.players.remove(index);
+    }
+
+    public int removePlayerScore(int id) {
+        if (players.isEmpty()) {
+            throw new IllegalStateException("Lobby is empty");
+        }
+
+        for (int i = 0; i < players.size(); i++) {
+            if (players.get(i).getId() == id) {
+                players.get(i).setScore(-1);
+                return i;
             }
         }
+        return -1;
     }
 
     /**
@@ -93,6 +118,11 @@ public class Lobby implements Serializable {
      */
     public ArrayList<User> getPlayers() {
         return this.players;
+    }
+
+    public void setPlayers(User player) {
+        this.players = new ArrayList<>();
+        this.players.add(player);
     }
 
     /**
@@ -142,7 +172,6 @@ public class Lobby implements Serializable {
     public void isWaiting(boolean waiting) {
         this.isWaiting = waiting;
     }
-
 
     /**
      * Gets the ranking of players in the lobby.
@@ -324,5 +353,20 @@ public class Lobby implements Serializable {
      */
     public void resetChat() {
         this.chat.clear();
+    }
+
+    /**
+     * Reorders players based on their scores.
+     */
+    public void reorderPlayersByScore() {
+        this.ranking = this.players.stream()
+                .sorted(Comparator.comparingInt(User::getScore).reversed())
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public int getPlayerByIndex(int id) {
+        for (int i = 0; i < players.size(); i++)
+            if (players.get(i).getId() == id) return i;
+        return -1;
     }
 }

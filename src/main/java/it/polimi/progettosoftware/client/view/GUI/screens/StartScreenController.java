@@ -1,6 +1,7 @@
 package it.polimi.progettosoftware.client.view.GUI.screens;
 
 import it.polimi.progettosoftware.client.view.GUI.GUIController;
+import it.polimi.progettosoftware.server.model.Lobby;
 import it.polimi.progettosoftware.server.model.User;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -117,6 +118,8 @@ public class StartScreenController extends BaseScreenController {
 
     @Override
     protected void initializeScreen() {
+        client.setPlayer(null);
+        client.setLobby(null);
         setupUsernameValidation();
     }
 
@@ -194,6 +197,7 @@ public class StartScreenController extends BaseScreenController {
     private void onQuickPlay() {
         User player = new User(usernameField.getText(), -1);
         client.setPlayer(player);
+        client.setLobby(new Lobby());
         client.sendMessages("QUICKPLAY", player);
     }
 

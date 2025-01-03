@@ -122,7 +122,7 @@ public class ClientGUI extends Client implements Runnable {
         while (!disconnection) {
             List<Object> streamObjects = readObjects(in);
             if (!streamObjects.isEmpty()) {
-                //  System.out.println(streamObjects.get(0));
+                System.out.println(streamObjects.get(0));
                 if (streamObjects.getFirst() == null) {
                     streamObjects.set(0, "CLOSE");
                 }
@@ -159,11 +159,6 @@ public class ClientGUI extends Client implements Runnable {
             case "UPDATELOBBYCHANGESCENE":
                 updateLobbyChangeScene((Lobby) streamObjects.get(1));
                 break;
-            case "UPDATELOBBY":
-                Lobby lobby = (Lobby) streamObjects.get(1);
-                if (lobby == null) return;
-                updateLobby(lobby);
-                break;
             case "UPDATEBOARD":
                 updateBoard((Board) streamObjects.get(1));
                 break;
@@ -187,19 +182,19 @@ public class ClientGUI extends Client implements Runnable {
                 endGame((Lobby) streamObjects.get(1), (Board) streamObjects.get(2));
                 break;
             case "DISABLEALL":
-                if (mainGameController != null)
-                    disableAll((boolean) streamObjects.get(1));
+                disableAll();
                 break;
-            case "STARTPINGING":
-                new Thread(this::pong).start();
+            case "SURRENDER":
+                surrender((Lobby) streamObjects.get(1));
                 break;
             case "RESETLOAD":
                 this.setPlayer(new User());
                 break;
+            case "STARTPINGING":
+                //   new Thread(this::pong).start();
+                break;
             case "STOPPINGING":
                 quit();
-                break;
-            default:
                 break;
         }
     }
@@ -224,7 +219,7 @@ public class ClientGUI extends Client implements Runnable {
                     sendMessages("PONG");
                 } else {
                     GUIApplication.showAlert("DISCONNECTED FROM THE SERVER");
-                    disableAll(false);
+                    disableAll();
                     disconnection = true;
                     quit();
                 }
@@ -236,20 +231,72 @@ public class ClientGUI extends Client implements Runnable {
     /**
      * Disables all GUI elements when a player is disconnected.
      */
-    public void disableAll(boolean notDisconnected) {
+    public void disableAll() {
         if (lobby == null || !lobby.getScreen().equals("game")) return;
         Platform.runLater(() -> {
             mainGameController.getCircularButtonContainer().setDisable(true);
             mainGameController.getSaveButton().setDisable(true);
-            if (notDisconnected) {
-                mainGameController.getBackButton().setText("Return Home");
-                mainGameController.setEscapeLabel("YOU WIN");
-                mainGameController.setCenterTitleLabel("Your opponent has surrendered");
-            } else {
-                mainGameController.setEscapeLabel("DISCONNECTED");
-                mainGameController.setCenterTitleLabel("Connection with the server has been interrupted");
+
+            mainGameController.setEscapeLabel("DISCONNECTED");
+            mainGameController.setCenterTitleLabel("Connection with the server has been interrupted");
+            Thread delayThread = bringToStartScreen();
+            delayThread.start();
+        });
+    }
+
+    private @NotNull Thread bringToStartScreen() {
+        Thread delayThread = new Thread(() -> {
+            try {
+                Thread.sleep(10000);
+                if (lobby == null) return;
+                if (!lobby.getScreen().equals("start")) {
+                    Platform.runLater(() -> GUIController.changeScene("/fxml/StartScreen.fxml"));
+                    lobby = null;
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.err.println("Delayed thread interrupted: " + e.getMessage());
             }
         });
+        delayThread.setDaemon(true);
+        return delayThread;
+    }
+
+    public void surrender(Lobby lobby) {
+        if (lobby == null || !lobby.getScreen().equals("game")) return;
+        Platform.runLater(() -> {
+            mainGameController.getCircularButtonContainer().setDisable(true);
+            mainGameController.getSaveButton().setDisable(true);
+            mainGameController.getBackButton().setDisable(true);
+
+            mainGameController.setEscapeLabel("YOU WIN");
+            mainGameController.setCenterTitleLabel("Your opponent has surrendered");
+            Thread delayThread = bringToResultScreen(lobby);
+            delayThread.start();
+        });
+    }
+
+    private @NotNull Thread bringToResultScreen(Lobby lobbySurrender) {
+        Thread delayThread = new Thread(() -> {
+            try {
+                Thread.sleep(5000);
+                if (lobbySurrender == null) return;
+                lobby = lobbySurrender;
+                if (lobby.getScreen().equals("game")) {
+                    lobby.reorderPlayersByScore();
+
+                    lobby.setPlayers(this.getPlayer());
+
+                    Platform.runLater(() -> GUIController.changeScene("/fxml/ResultScreen.fxml"));
+                    lobby.setScreen("result");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.err.println("Delayed thread interrupted: " + e.getMessage());
+            }
+        });
+        delayThread.setDaemon(true);
+        return delayThread;
     }
 
     @Override
@@ -302,7 +349,7 @@ public class ClientGUI extends Client implements Runnable {
     public void startGame() {
         GUIController.changeScene("/fxml/GameScreen.fxml");
     }
- 
+
     public void setScreenController(@NotNull BaseScreenController controller) {
         switch (controller) {
             case StartScreenController c -> startScreenController = c;

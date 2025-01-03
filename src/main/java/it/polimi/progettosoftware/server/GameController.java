@@ -7,11 +7,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * GameController class handles the game logic and state transitions.
@@ -225,21 +222,11 @@ public class GameController {
      */
     public void endGame() {
         Lobby lobby = this.game.getLobby();
-        this.reorderPlayersByScore(lobby);
+        lobby.reorderPlayersByScore();
         lobby.resetScore();
         lobby.resetPreGameEnded();
     }
 
-    /**
-     * Reorders players based on their scores.
-     */
-    private void reorderPlayersByScore(@NotNull Lobby lobby) {
-        lobby.setRanking(
-                lobby.getPlayers().stream()
-                        .sorted(Comparator.comparingInt(User::getScore).reversed())
-                        .collect(Collectors.toCollection(ArrayList::new))
-        );
-    }
 
     /**
      * Gets the current player.

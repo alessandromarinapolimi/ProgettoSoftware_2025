@@ -56,7 +56,7 @@ public class ClientHandler implements Runnable {
         while (!this.disconnection) {
             List<Object> streamObjects = readObjects(in);
             if (!streamObjects.isEmpty()) {
-                //    System.out.println(streamObjects.get(0));
+                System.out.println(streamObjects.get(0));
                 if (streamObjects.getFirst().toString() == null) {
                     streamObjects.set(0, "CLOSE");
                 }
@@ -107,19 +107,19 @@ public class ClientHandler implements Runnable {
             case "JOINNEWLOBBY":
                 joinNewLobby((String) streamObjects.get(1), (String) streamObjects.get(2));
                 return;
-            case "CONNECTION":
-                new Thread(this::ping).start();
-                sendObjects("STARTPINGING");
-                return;
-            case "QUIT":
-                quit();
-                sendObjects("STOPPINGING");
-                return;
             case "LOADLOBBY":
                 loadLobby((String) streamObjects.get(1));
                 return;
             case "JOINLOADLOBBY":
                 joinLoadLobby((String) streamObjects.get(1));
+                return;
+            case "CONNECTION":
+                //    new Thread(this::ping).start();
+                sendObjects("STARTPINGING");
+                return;
+            case "QUIT":
+                quit();
+                sendObjects("STOPPINGING");
                 return;
         }
 
@@ -142,8 +142,7 @@ public class ClientHandler implements Runnable {
                 removePlayerFromLobby(lobby);
                 break;
             case "CHAT":
-                Message newMessage = (Message) streamObjects.get(1);
-                lobby.newMessage(newMessage);
+                lobby.newMessage((Message) streamObjects.get(1));
                 this.server.broadcastLobby("MESSAGE", this.code, lobby);
                 break;
             case "STARTNEWGAME":
@@ -157,8 +156,6 @@ public class ClientHandler implements Runnable {
                 break;
             case "LOADQUIT":
                 loadQuit(this.server.getLobby(this.code), (boolean) streamObjects.get(1));
-                break;
-            default:
                 break;
         }
     }
@@ -188,19 +185,24 @@ public class ClientHandler implements Runnable {
     public void removePlayerFromLobby(@NotNull Lobby lobby) {
         User player = this.player;
         String code = this.code;
+        int playerIndex = lobby.removePlayerScore(player.getId());
 
-        lobby.removePlayer(player.getId());
-
-        this.player = new User();
-        this.code = "";
-
+        Lobby lobbySurrender = lobby.deepCopy();
+        lobby.removePlayer(playerIndex);
         lobby.playerLeaveWaiting();
 
         if (!lobby.getPlayers().isEmpty()) lobby.getPlayers().getFirst().setMaster(true);
         else this.server.deleteController(code);
 
-        if (lobby.getScreen().equals("game")) this.server.broadcastLobby("DISABLEALL", code, true);
+        this.player = new User();
+        this.code = "";
+
         this.server.broadcastLobby("UPDATELOBBYCHANGESCENE", code, lobby);
+
+        if (lobby.getScreen().equals("game")) {
+            lobby.setScreen("result");
+            this.server.broadcastLobby("SURRENDER", code, lobbySurrender);
+        }
     }
 
     public void joinNewLobby(String username, String code) {
@@ -407,7 +409,7 @@ public class ClientHandler implements Runnable {
         ArrayList<User> players = lobby.getPlayers();
         this.disconnection = true;
         this.server.getClientList().remove(this);
-        this.server.broadcastLobby("DISABLEALL", this.code, false);
+        this.server.broadcastLobby("DISABLEALL", this.code);
         if (!players.isEmpty() && players.contains(this.player)) {
             removePlayerFromLobby(lobby);
             if (lobby.getPlayersNumber() == 0) {

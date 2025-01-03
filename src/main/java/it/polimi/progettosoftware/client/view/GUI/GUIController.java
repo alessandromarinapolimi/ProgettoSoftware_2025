@@ -30,6 +30,10 @@ public class GUIController extends GUIApplication {
             try {
 
                 URL fxmlUrl = GUIApplication.class.getResource(fxmlFileName);
+                if (fxmlFileName.endsWith("/fxml/StartScreen.fxml")) {
+                    client.setPlayer(null);
+                    client.setLobby(null);
+                }
                 if (fxmlUrl == null) throw new FileNotFoundException("FXML file not found: " + fxmlFileName);
 
                 FXMLLoader loader = new FXMLLoader(fxmlUrl);

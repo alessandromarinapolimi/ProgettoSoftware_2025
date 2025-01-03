@@ -124,7 +124,7 @@ public class Server implements Runnable {
 
     public Lobby getFreeLobby() {
         for (Lobby lobby : lobbies) {
-            if (lobby.getPlayers().size() < 2)
+            if (lobby.getPlayers().size() < 2 && (lobby.getScreen().equals("waiting")))
                 return lobby;
         }
         return null;

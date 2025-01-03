@@ -32,6 +32,9 @@ public class ResultScreenController extends BaseScreenController {
 
             String loserText = "Runner-up: " + players.get(1).getUsername() + (players.get(1).getId() == client.getPlayer().getId() ? " (You)" : "");
             resultListView.getItems().add(loserText);
+
+            if (players.get(1).getScore() == -1)
+                rematchButton.setDisable(true);
         });
     }
 
