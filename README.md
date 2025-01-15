@@ -63,7 +63,7 @@ The game consists in a jar file named ROTA.jar](deliveries/ROTA.jar) that can be
 
 #### Client
 ```shell 
-     & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" [ipParameter]
+      & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" [ipParameter]
 ```
 ```shell 
       & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "gui" [ipParameter]
