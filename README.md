@@ -30,7 +30,7 @@ Legend:
 | Persistence                     | 🟢     |
 | Multiple Games                  | 🟢     |
 | Chat                            | 🟢     |
-| Resilience to Disconnections    | 🔴     |
+| Resilience to Disconnections    | 🟡     |
 
 
 ## About the Project
