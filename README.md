@@ -58,15 +58,15 @@ The game consists in a jar file named ROTA.jar](deliveries/ROTA.jar) that can be
 
 #### Server
 ```shell 
-      & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "server"
+& "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "server"
 ```
 
 #### Client
 ```shell 
-      & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" [ipParameter]
+& "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" [ipParameter]
 ```
 ```shell 
-      & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "gui" [ipParameter]
+& "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "gui" [ipParameter]
 ```
 
 (If ipParameter is not given localhost "127.0.0.1" is used instead)
