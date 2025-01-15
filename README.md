@@ -51,3 +51,22 @@ Game Elements:
 - Board: A circular layout divided into 8 outer positions and 1 central position.
 - 3 White pebbles
 - 3 Black pebbles
+
+
+### How to play
+The game consists in a jar file named ROTA.jar](deliveries/ROTA.jar) that can be started by command line. In order to start playing you'll need to start the Server and at least two Clients.
+
+#### Server
+```shell 
+      & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "server"
+```
+
+#### Client
+```shell 
+     & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" [ipParameter]
+```
+```shell 
+      & "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "gui" [ipParameter]
+```
+
+(If ipParameter is not given localhost "127.0.0.1" is used instead)
