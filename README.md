@@ -1,6 +1,6 @@
 # Progetto Software 2025
 
-- Voto finale: 
+- Voto finale: 24
 
 Members of the project:
 - Alessandro Marina (alessandro.marina@mail.polimi.it)
