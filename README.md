@@ -1,7 +1,7 @@
 # ProgettoSoftware2025 - ROTA (Terni Lapilli)
 
 Multiplayer implementation of ROTA, the ancient Roman board game that predates Tic-Tac-Toe, with
-client-server networking, MVC architecture, graphical and command-line clients, in-game chat,
+client-server networking, MVC architecture, graphical client, in-game chat,
 multiple concurrent games and match persistence.
 
 - Course: Progetto Software (Software Project)
