@@ -4,7 +4,7 @@ Multiplayer implementation of ROTA, the ancient Roman board game that predates T
 client-server networking, MVC architecture, graphical and command-line clients, in-game chat,
 multiple concurrent games and match persistence.
 
-- Course: Software Engineering
+- Course: Progetto Software (Software Project)
 - Academic year: 2024/2025
 - Language: Java 21
 
