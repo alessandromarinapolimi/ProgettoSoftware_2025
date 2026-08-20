@@ -1,72 +1,106 @@
-# Progetto Software 2025
+# ProgettoSoftware2025 - ROTA (Terni Lapilli)
 
-- Voto finale: 24
+Multiplayer implementation of ROTA, the ancient Roman board game that predates Tic-Tac-Toe, with
+client-server networking, MVC architecture, graphical and command-line clients, in-game chat,
+multiple concurrent games and match persistence.
 
-Members of the project:
+- Course: Software Engineering
+- Academic year: 2024/2025
+- Language: Java 21
+
+## Author
+
 - Alessandro Marina (alessandro.marina@mail.polimi.it)
 
-## Implemented features
+## Implementation status
+
 Legend:
 
 - 🟢: Implemented
-- 🟡: Work in Progress
-- 🔴: Not Implemented
+- 🟡: Work in progress
+- 🔴: Not implemented
 
-| Feature                        | Status |
-|--------------------------------|--------|
-| UML                            | 🟢     |
-| Network                        | 🟢     |
-| Model (Complete Rules)         | 🟢     |
-| Controller                     | 🟢     |
-| Test                           | 🟢     |
-| GUI                            | 🟢     |
-| Persistence                    | 🟢     |
-| Multiple Games                 | 🟢     |
-| Chat                           | 🟢     |
+Required features:
 
-## Advanced features
-| Feature                         | Status |
-|---------------------------------|--------|
-| Persistence                     | 🟢     |
-| Multiple Games                  | 🟢     |
-| Chat                            | 🟢     |
-| Resilience to Disconnections    | 🟡     |
+| Feature                | Status |
+|------------------------|--------|
+| UML diagrams           | 🟢     |
+| Network layer          | 🟢     |
+| Model (complete rules) | 🟢     |
+| Controller             | 🟢     |
+| GUI                    | 🟢     |
+| Tests                  | 🟢     |
 
+Advanced features:
 
-## About the Project
-The project involves developing a software version of the ancient Roman board game ROTA (also known as Terni Lapilli).
-The final project includes:
+| Feature                      | Status |
+|------------------------------|--------|
+| Persistence                  | 🟢     |
+| Multiple games               | 🟢     |
+| Chat                         | 🟢     |
+| Resilience to disconnections | 🟡     |
 
-- High-level UML diagrams illustrating the application's architecture and structure.
-- Functional implementation of the game, ensuring it adheres to the traditional rules of ROTA.
-- Documentation of the communication protocol between client and server for multiplayer functionality.
-- Source code for the game implementation, ensuring clarity and modularity for future enhancements.
-- Javadoc documentation generated directly from the codebase for easy reference.
-- Unit tests to verify the correctness of key components and functionality.
+## Overview
 
-## About ROTA (Terni Lapilli)
-Experience the strategy and simplicity of ROTA, a traditional Roman board game and the ancient predecessor of Tic-Tac-Toe. Known for its accessibility and tactical depth, ROTA offers a compact yet engaging gameplay experience. This digital adaptation brings the ancient game to modern players, preserving its core mechanics while enhancing the experience with contemporary features such as matchmaking, lobby management, and a dynamic graphical interface.
+The project is a software version of ROTA, playable over the network by two players. The deliverable
+includes:
 
-Game Elements:
-- Board: A circular layout divided into 8 outer positions and 1 central position.
-- 3 White pebbles
-- 3 Black pebbles
+- High-level UML diagrams of the architecture and the structure of the application.
+- A complete implementation of the game, faithful to the traditional rules.
+- Documentation of the client-server communication protocol used for multiplayer.
+- Source code organized in modular packages, so the game can be extended later.
+- Javadoc documentation generated from the codebase.
+- Unit tests covering the key components and behaviours.
 
+## Game rules
 
-### How to play
-The game consists in a jar file named ROTA.jar](deliveries/ROTA.jar) that can be started by command line. In order to start playing you'll need to start the Server and at least two Clients.
+ROTA is simple to learn but tactical, and is considered the ancient ancestor of Tic-Tac-Toe. This
+digital adaptation keeps the original mechanics and adds matchmaking, lobby management, chat and a
+graphical interface.
 
-#### Server
-```shell 
-& "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "server"
+Elements:
+
+- Board: circular layout with 8 positions on the rim and 1 in the centre, 9 cells in total.
+- 3 white pebbles.
+- 3 black pebbles.
+
+Six pebbles on nine cells leave three cells free at any time, which is what makes movement possible
+after the placement phase.
+
+Flow of a match:
+
+1. Placement: players alternate turns and place their three pebbles on any free cell.
+2. Movement: players alternate turns and slide one pebble along a line of the board to an adjacent
+   free cell.
+3. Victory: the first player to align their three pebbles in a row wins.
+
+## How to run
+
+The deliverable is a single executable jar, [ROTA.jar](deliveries/ROTA.jar), started from the command
+line. A match needs one running server and at least two clients. Java 21 or later is required.
+
+Server:
+
+```shell
+java -jar ROTA.jar server
 ```
 
-#### Client
-```shell 
-& "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" [ipParameter]
-```
-```shell 
-& "C:\Program Files\Java\jdk-21\bin\java" "-jar" "ROTA.jar" "gui" [ipParameter]
+Command-line client:
+
+```shell
+java -jar ROTA.jar [ip]
 ```
 
-(If ipParameter is not given localhost "127.0.0.1" is used instead)
+Graphical client:
+
+```shell
+java -jar ROTA.jar gui [ip]
+```
+
+If `ip` is omitted, the client connects to `localhost` (`127.0.0.1`).
+
+On Windows, if `java` is not on the `PATH`, call the executable with its full path:
+
+```powershell
+& "C:\Program Files\Java\jdk-21\bin\java" -jar ROTA.jar server
+```
