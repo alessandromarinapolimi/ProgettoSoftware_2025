@@ -1,4 +1,7 @@
-# ProgettoSoftware2025 - ROTA (Terni Lapilli)
+# ProgettoSoftware_2025 - ROTA (Terni Lapilli)
+
+![Java](https://img.shields.io/badge/Java-21-007396?style=flat-square&logo=openjdk&logoColor=white)
+![Politecnico di Milano](https://img.shields.io/badge/Politecnico%20di%20Milano-Progetto%20Software-lightgrey?style=flat-square)
 
 Multiplayer implementation of ROTA, the ancient Roman board game that predates Tic-Tac-Toe, with
 client-server networking, MVC architecture, graphical client, in-game chat,
