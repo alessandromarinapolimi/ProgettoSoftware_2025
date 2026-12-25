@@ -1,11 +1,11 @@
-# ProgettoSoftware_2025 - ROTA (Terni Lapilli)
+# ProgettoSoftware_2025: ROTA (Terni Lapilli)
 
-![Java](https://img.shields.io/badge/Java-21-007396?style=flat-square&logo=openjdk&logoColor=white)
+![language](https://img.shields.io/badge/language-Java%2021-007396?style=flat-square&logo=openjdk&logoColor=white)
 ![Politecnico di Milano](https://img.shields.io/badge/Politecnico%20di%20Milano-Progetto%20Software-lightgrey?style=flat-square)
 
-Multiplayer implementation of ROTA, the ancient Roman board game that predates Tic-Tac-Toe, with
-client-server networking, MVC architecture, graphical client, in-game chat,
-multiple concurrent games and match persistence.
+Multiplayer implementation of ROTA, an ancient Roman board game that predates Tic-Tac-Toe. Graphical
+clients connect to one server, which runs several games at once, with in-game chat and saved
+matches. The code follows the MVC architecture.
 
 - Course: Progetto Software (Software Project)
 - Academic year: 2024/2025
@@ -49,17 +49,15 @@ The project is a software version of ROTA, playable over the network by two play
 includes:
 
 - High-level UML diagrams of the architecture and the structure of the application.
-- A complete implementation of the game, faithful to the traditional rules.
+- A complete implementation of the game, with the traditional rules.
 - Documentation of the client-server communication protocol used for multiplayer.
-- Source code organized in modular packages, so the game can be extended later.
-- Javadoc documentation generated from the codebase.
-- Unit tests covering the key components and behaviours.
+- Javadoc comments in the source code.
+- A unit test of the winning condition.
 
 ## Game rules
 
-ROTA is simple to learn but tactical, and is considered the ancient ancestor of Tic-Tac-Toe. This
-digital adaptation keeps the original mechanics and adds matchmaking, lobby management, chat and a
-graphical interface.
+ROTA is considered an ancestor of Tic-Tac-Toe. This version keeps the original rules and adds
+matchmaking, lobby management, chat and a graphical interface.
 
 Elements:
 
@@ -67,8 +65,8 @@ Elements:
 - 3 white pebbles.
 - 3 black pebbles.
 
-Six pebbles on nine cells leave three cells free at any time, which is what makes movement possible
-after the placement phase.
+After the placement phase six of the nine cells are taken, and the three free ones leave room to
+move.
 
 Flow of a match:
 
@@ -79,31 +77,34 @@ Flow of a match:
 
 ## How to run
 
-The deliverable is a single executable jar, [ROTA.jar](deliveries/ROTA.jar), started from the command
-line. A match needs one running server and at least two clients. Java 21 or later is required.
+A match needs one running server and two clients. Java 21 or later and Maven are required. All the
+commands run from the root of the repository.
 
 Server:
 
 ```shell
-java -jar ROTA.jar server
+mvn compile exec:java "-Dexec.mainClass=it.polimi.progettosoftware.Launcher" "-Dexec.args=server"
 ```
 
-Command-line client:
+Client on the same machine as the server:
 
 ```shell
-java -jar ROTA.jar [ip]
+mvn compile exec:java "-Dexec.mainClass=it.polimi.progettosoftware.Launcher"
 ```
 
-Graphical client:
+Client on another machine, with the IP address of the server:
 
 ```shell
-java -jar ROTA.jar gui [ip]
+mvn compile exec:java "-Dexec.mainClass=it.polimi.progettosoftware.Launcher" "-Dexec.args=gui 192.168.1.10"
 ```
 
-If `ip` is omitted, the client connects to `localhost` (`127.0.0.1`).
+## Repository layout
 
-On Windows, if `java` is not on the `PATH`, call the executable with its full path:
-
-```powershell
-& "C:\Program Files\Java\jdk-21\bin\java" -jar ROTA.jar server
-```
+| Path                  | Content                                                              |
+| --------------------- | -------------------------------------------------------------------- |
+| `src/main/java/`      | Server, client and graphical interface                               |
+| `src/main/resources/` | FXML screens, style sheets and images                                |
+| `src/test/java/`      | JUnit test of the board                                              |
+| `deliveries/`         | UML diagram, project document and technical presentation, in Italian |
+| `saves/`              | Saved matches, in JSON                                               |
+| `pom.xml`             | Maven build                                                          |
